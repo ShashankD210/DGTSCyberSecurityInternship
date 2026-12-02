@@ -1,0 +1,66 @@
+{
+ "1": {
+  "q": [
+   "What do C, I and A stand for in the CIA triad?",
+   "Which protocol resolves domain names to IP addresses, and on which port?",
+   "What permissions does chmod 640 give to the owner, group and others?",
+   "What is the difference between hashing and encryption?",
+   "Why are password hashes salted?"
+  ],
+  "a": [
+   "Confidentiality, Integrity, Availability.",
+   "DNS, on port 53.",
+   "Owner can read and write, group can read, others have no access.",
+   "Hashing is one-way and gives a fixed-size output used for integrity checks; encryption is reversible with a key.",
+   "Salting makes identical passwords produce different hashes and defeats precomputed rainbow tables."
+  ]
+ },
+ "2": {
+  "q": [
+   "What does an Nmap SYN scan (-sS) do, and what privilege does it need?",
+   "Name three OWASP Top 10 categories.",
+   "How do you prevent SQL injection?",
+   "What is the difference between stored and reflected XSS?",
+   "Why must you have written permission before scanning a system?"
+  ],
+  "a": [
+   "It sends a SYN, notes the response and does not complete the handshake (half-open), which makes it fast. It needs raw-packet privileges, so run it as root; otherwise Nmap uses a connect scan.",
+   "For example Broken Access Control, Security Misconfiguration, Software Supply Chain Failures, Cryptographic Failures or Injection (2025 list). Older material uses the 2021 names.",
+   "Use parameterized queries or prepared statements, validate input and use least-privilege database accounts.",
+   "Stored XSS is saved on the server and served to other users; reflected XSS comes from the request and is returned immediately.",
+   "Unauthorized scanning or access can be illegal; written permission defines the scope you may test."
+  ]
+ },
+ "3": {
+  "q": [
+   "What does a SIEM do?",
+   "Name the four phases of the classic NIST incident response lifecycle, and the six functions NIST SP 800-61 Rev. 3 uses.",
+   "What do SPF, DKIM and DMARC check in email?",
+   "What is the difference between static and dynamic malware analysis?",
+   "What is a false positive?"
+  ],
+  "a": [
+   "It collects, normalizes and correlates logs from many sources and raises alerts.",
+   "Classic (SP 800-61 Rev. 2): Preparation; Detection and Analysis; Containment, Eradication and Recovery; Post-incident Activity. Rev. 3 (2025) uses the CSF 2.0 functions: Govern, Identify, Protect, Detect, Respond, Recover.",
+   "SPF checks the sending server is authorized, DKIM checks the message signature and integrity, DMARC sets the policy and reporting based on them.",
+   "Static analysis examines a file without running it; dynamic analysis runs it in a sandbox and watches its behavior.",
+   "An alert that fires on harmless activity."
+  ]
+ },
+ "4": {
+  "q": [
+   "What is the shared responsibility model in the cloud?",
+   "What is the principle of least privilege?",
+   "Why should the root account in a cloud service have MFA?",
+   "What should every finding in a security report include?",
+   "Why keep a budget alert on a cloud free plan, and what ends the plan?"
+  ],
+  "a": [
+   "The cloud provider secures the underlying infrastructure; the customer secures their data, configuration and access.",
+   "Give users and services only the minimum permissions they need.",
+   "The root account is the most powerful, so MFA protects it against stolen passwords.",
+   "Description, evidence, impact or severity, and remediation.",
+   "The AWS Free plan ends after 6 months or when credits run out, and upgrading to the Paid plan means real charges; a budget alert warns you before surprises."
+  ]
+ }
+}

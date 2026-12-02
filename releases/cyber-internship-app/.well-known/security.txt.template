@@ -1,0 +1,6 @@
+# Copy to .well-known/security.txt once you have a real contact, and fill every field.
+# Do not publish placeholders. Expires must be less than one year ahead (RFC 9116).
+Contact: mailto:REPLACE-WITH-YOUR-SECURITY-CONTACT
+Expires: REPLACE-WITH-ISO-8601-DATE
+Preferred-Languages: en
+Canonical: https://REPLACE-WITH-YOUR-DOMAIN/.well-known/security.txt

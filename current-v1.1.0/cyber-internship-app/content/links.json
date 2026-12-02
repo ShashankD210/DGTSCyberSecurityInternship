@@ -1,0 +1,378 @@
+[
+ {
+  "id": "kali",
+  "title": "Kali Linux downloads",
+  "url": "https://www.kali.org/get-kali/",
+  "notes": "Official VM and installer images; VM default login kali/kali",
+  "status": "Confirmed",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "kalicred",
+  "title": "Kali default credentials",
+  "url": "https://www.kali.org/docs/introduction/default-credentials/",
+  "notes": "Confirms kali/kali for pre-built images",
+  "status": "Confirmed",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "dockerkali",
+  "title": "Installing Docker on Kali",
+  "url": "https://www.kali.org/docs/containers/installing-docker-on-kali",
+  "notes": "docker.io package steps",
+  "status": "Confirmed",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "vbox",
+  "title": "VirtualBox downloads",
+  "url": "https://www.virtualbox.org/wiki/Downloads",
+  "notes": "Free virtualization software",
+  "status": "Confirmed",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "vboxnet",
+  "title": "VirtualBox networking docs",
+  "url": "https://docs.oracle.com/en/virtualization/virtualbox/7.0/user/networkingdetails.html",
+  "notes": "NAT, NAT Network, host-only modes",
+  "status": "Confirmed",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "msf2",
+  "title": "Metasploitable 2 setup",
+  "url": "https://docs.rapid7.com/metasploit/metasploitable-2/",
+  "notes": "Official setup page; login msfadmin/msfadmin",
+  "status": "Confirmed",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "msf2dl",
+  "title": "Metasploitable 2 download (SourceForge)",
+  "url": "https://sourceforge.net/projects/metasploitable/",
+  "notes": "Rapid7 lists this as an official download",
+  "status": "Confirmed",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "dvwa",
+  "title": "DVWA official repository",
+  "url": "https://github.com/digininja/DVWA",
+  "notes": "Only supported version; Docker Compose on port 4280",
+  "status": "Confirmed",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "juice",
+  "title": "OWASP Juice Shop",
+  "url": "https://owasp-juice.shop",
+  "notes": "Project page",
+  "status": "Confirmed",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "juicedh",
+  "title": "Juice Shop on Docker Hub",
+  "url": "https://hub.docker.com/r/bkimminich/juice-shop",
+  "notes": "docker run --rm -p 3000:3000 bkimminich/juice-shop",
+  "status": "Confirmed",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "top10",
+  "title": "OWASP Top 10:2025",
+  "url": "https://owasp.org/Top10/2025/0x00_2025-Introduction/",
+  "notes": "Current edition (November 2025)",
+  "status": "Confirmed",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "nist",
+  "title": "NIST SP 800-61 Rev. 3",
+  "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+  "notes": "Incident response guidance (April 2025)",
+  "status": "Confirmed",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "nistpdf",
+  "title": "NIST SP 800-61 Rev. 3 PDF",
+  "url": "https://nvlpubs.nist.gov/nistpubs/specialpublications/nist.sp.800-61r3.pdf",
+  "notes": "Full text",
+  "status": "Confirmed",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "nmap",
+  "title": "Nmap book",
+  "url": "https://nmap.org/book/",
+  "notes": "Official guide and reference",
+  "status": "Confirmed",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "nmapsyn",
+  "title": "Nmap SYN scan",
+  "url": "https://nmap.org/book/synscan",
+  "notes": "Explains half-open scanning",
+  "status": "Confirmed",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "nmaptech",
+  "title": "Nmap port scanning techniques",
+  "url": "https://nmap.org/book/man-port-scanning-techniques.html",
+  "notes": "Scan types compared",
+  "status": "Confirmed",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "bandit",
+  "title": "OverTheWire Bandit",
+  "url": "https://overthewire.org/wargames/bandit/",
+  "notes": "Beginner Linux wargame",
+  "status": "Confirmed",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "psweb",
+  "title": "PortSwigger Web Security Academy",
+  "url": "https://portswigger.net/web-security",
+  "notes": "Free web security labs",
+  "status": "Confirmed",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "pspaths",
+  "title": "PortSwigger learning paths",
+  "url": "https://portswigger.net/web-security/learning-path",
+  "notes": "All topics and paths",
+  "status": "Confirmed",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "psqli",
+  "title": "PortSwigger SQL injection path",
+  "url": "https://portswigger.net/web-security/learning-paths/sql-injection",
+  "notes": "Guided path",
+  "status": "Confirmed",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "thmfree",
+  "title": "TryHackMe free rooms",
+  "url": "https://tryhackme.com/free-rooms",
+  "notes": "Free tier: free rooms only, 1 hour/day AttackBox (per third-party reviews)",
+  "status": "Confirmed",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "thmprice",
+  "title": "TryHackMe pricing",
+  "url": "https://tryhackme.com/pricing",
+  "notes": "Check current limits",
+  "status": "Confirmed",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "wazuh",
+  "title": "Wazuh quickstart",
+  "url": "https://documentation.wazuh.com/current/quickstart.html",
+  "notes": "Free open-source SIEM/XDR; recommended 8 GB RAM",
+  "status": "Confirmed",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "splunkfree",
+  "title": "About Splunk Free",
+  "url": "https://help.splunk.com/en/splunk-enterprise/administer/admin-manual/10.0/configure-splunk-licenses/about-splunk-free",
+  "notes": "500 MB/day; no alerting",
+  "status": "Confirmed",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "splunkdl",
+  "title": "Splunk Enterprise download",
+  "url": "https://www.splunk.com/en_us/download/splunk-enterprise.html",
+  "notes": "60-day trial then Free license",
+  "status": "Confirmed",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "greenbone",
+  "title": "Greenbone Community Edition docs",
+  "url": "https://greenbone.github.io/docs/latest",
+  "notes": "OpenVAS vulnerability scanner",
+  "status": "Confirmed",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "nessus",
+  "title": "Nessus Essentials",
+  "url": "https://www.tenable.com/products/nessus/nessus-essentials",
+  "notes": "Terms changed: check current license and limits",
+  "status": "Confirmed",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "awsfree",
+  "title": "AWS Free Tier",
+  "url": "https://aws.amazon.com/free/",
+  "notes": "Free plan with up to $200 credits for 6 months",
+  "status": "Confirmed",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "awsfaq",
+  "title": "AWS Free Tier FAQs",
+  "url": "https://aws.amazon.com/free/free-tier-faqs/",
+  "notes": "Plan rules and expiry",
+  "status": "Confirmed",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "google",
+  "title": "Google Cybersecurity Certificate",
+  "url": "https://grow.google/security",
+  "notes": "Paid on Coursera ($49/month US and Canada); courses can be audited",
+  "status": "Confirmed",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "comptia",
+  "title": "CompTIA Security+",
+  "url": "https://www.comptia.org/en/certifications/security",
+  "notes": "Exam versions and pricing",
+  "status": "Confirmed",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "compose",
+  "title": "Docker Compose plugin install",
+  "url": "https://docs.docker.com/compose/install/linux/",
+  "notes": "docker-compose-plugin from Docker's repository (needed for DVWA Compose)",
+  "status": "Confirmed",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "sy801",
+  "title": "Security+ V8 (SY0-801)",
+  "url": "https://www.comptia.org/en/certifications/security/v8/",
+  "notes": "CompTIA lists 17 Nov 2026 as launch date",
+  "status": "Confirmed",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "sy701",
+  "title": "Security+ V7 (SY0-701)",
+  "url": "https://www.comptia.org/en/certifications/security/v7/",
+  "notes": "Retires in English on 11 Jun 2027",
+  "status": "Confirmed",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "isc2",
+  "title": "ISC2 CC free program ended",
+  "url": "https://www.isc2.org/insights/2026/04/one-million-certified-cyber-conclusion",
+  "notes": "New participants stopped on 20 May 2026",
+  "status": "Confirmed",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "messer",
+  "title": "Professor Messer",
+  "url": "https://www.professormesser.com/",
+  "notes": "Free Security+ video course; check version",
+  "status": "Confirmed",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "wsguide",
+  "title": "Wireshark User's Guide",
+  "url": "https://www.wireshark.org/docs/wsug_html_chunked/index.html",
+  "notes": "Display filters, capture and analysis",
+  "status": "Confirmed",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "cisco",
+  "title": "Cisco Networking Academy",
+  "url": "https://www.netacad.com/",
+  "notes": "Self-paced courses are free; Networking Essentials, Linux and cybersecurity courses",
+  "status": "Confirmed",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "openssl",
+  "title": "OpenSSL documentation",
+  "url": "https://www.openssl.org/docs/",
+  "notes": "Crypto commands",
+  "status": "Domain only",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "hashcat",
+  "title": "Hashcat",
+  "url": "https://hashcat.net/hashcat/",
+  "notes": "Password recovery tool",
+  "status": "Domain only",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "john",
+  "title": "John the Ripper",
+  "url": "https://www.openwall.com/john/",
+  "notes": "Password cracking tool",
+  "status": "Domain only",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "owaspcs",
+  "title": "OWASP cheat sheets",
+  "url": "https://cheatsheetseries.owasp.org/",
+  "notes": "Defensive guidance",
+  "status": "Domain only",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "attack",
+  "title": "MITRE ATT&CK Enterprise matrix",
+  "url": "https://attack.mitre.org/matrices/enterprise/",
+  "notes": "Adversary tactics and techniques",
+  "status": "Confirmed",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "eicar",
+  "title": "EICAR test file",
+  "url": "https://www.eicar.org/download-anti-malware-testfile/",
+  "notes": "Harmless 68-byte antivirus test file",
+  "status": "Confirmed",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "hdr",
+  "title": "Google Admin Toolbox message header",
+  "url": "https://toolbox.googleapps.com/apps/messageheader/",
+  "notes": "Email header analysis",
+  "status": "Domain only",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "cisa",
+  "title": "CISA",
+  "url": "https://www.cisa.gov/",
+  "notes": "Government security guidance",
+  "status": "Domain only",
+  "checked": "2026-11-27"
+ },
+ {
+  "id": "github",
+  "title": "GitHub",
+  "url": "https://github.com/",
+  "notes": "Portfolio hosting",
+  "status": "Domain only",
+  "checked": "2026-11-27"
+ }
+]

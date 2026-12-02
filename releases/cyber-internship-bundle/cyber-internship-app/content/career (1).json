@@ -1,0 +1,67 @@
+{
+ "roles": [
+  [
+   "SOC analyst (Tier 1)",
+   "Monitor alerts, triage, escalate incidents",
+   "11-15"
+  ],
+  [
+   "Security analyst",
+   "Vulnerability management, reviews, reports",
+   "6-10"
+  ],
+  [
+   "Junior penetration tester",
+   "Authorized testing and reports; usually needs more practice first",
+   "6-10, 17-19"
+  ],
+  [
+   "GRC analyst",
+   "Policies, risk registers, audits",
+   "Capstone D"
+  ],
+  [
+   "Cloud security associate",
+   "IAM, configuration reviews",
+   "16"
+  ],
+  [
+   "IT support moving into security",
+   "Help desk with security duties",
+   "0-5"
+  ]
+ ],
+ "certifications": [
+  {
+   "goal": "Widely requested entry credential",
+   "option": "CompTIA Security+",
+   "notes": "SY0-801 (V8): CompTIA lists 17 Nov 2026 as launch; SY0-701 is available in English until 11 Jun 2027",
+   "link": "comptia"
+  },
+  {
+   "goal": "Structured beginner course",
+   "option": "Google Cybersecurity Certificate (Coursera)",
+   "notes": "Paid after a trial; individual courses can be audited",
+   "link": "google"
+  },
+  {
+   "goal": "Vendor-neutral foundation",
+   "option": "ISC2 Certified in Cybersecurity",
+   "notes": "The free program for new participants ended on 20 May 2026",
+   "link": "isc2"
+  },
+  {
+   "goal": "Hands-on",
+   "option": "TryHackMe, PortSwigger Academy (free), Hack The Box Academy",
+   "notes": "TryHackMe's free plan is limited",
+   "link": "thmprice"
+  }
+ ],
+ "ethics": [
+  "Only test systems you own or have written permission to test. Unauthorized scanning or access can be illegal in most countries.",
+  "Run vulnerable machines in an isolated network. Never expose them to the internet.",
+  "Handle malware only in a disconnected sandbox VM, and prefer harmless training samples such as the EICAR test file.",
+  "Never share real personal data or credentials. Mask sensitive details in reports.",
+  "If you find a real vulnerability in someone else's system, report it through their disclosure process and do not exploit it."
+ ]
+}
