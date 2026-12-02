@@ -2,7 +2,7 @@ const KEY='cyberint.v1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-let S=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}})();
+let S=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}})();
 S.pace=S.pace||{start:today(),hpw:10,hpm:5};S.m=S.m||{};S.kc=S.kc||{};S.fin=S.fin||{ans:{}};S.skill=S.skill||{};S.port=S.port||{};S.com=S.com||{};S.lab=S.lab||{};S.jr=S.jr||[];S.refl=S.refl||{};S.cap=S.cap||{sc:{},chk:{}};S.cert=S.cert||{};S.qs=S.qs||{};S.cr=S.cr||{};S.org=S.org||{};S.f=S.f||{};S.inc=S.inc||{tl:[{},{},{}]};S.m0=S.m0||{};S.iq=S.iq||{};S.gh=S.gh||{};
 if(!Array.isArray(S.log))S.log=[];['extras','fc'].forEach(k=>{if(!S[k]||typeof S[k]!=='object'||Array.isArray(S[k]))S[k]={}});
 let tm;const flush=()=>{clearTimeout(tm);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};const save=()=>{clearTimeout(tm);tm=setTimeout(flush,150)};
@@ -320,54 +320,7 @@ V.search=()=>{const q=String(S.f.sq||'').trim().toLowerCase();let h=head('Search
 const summaryText=()=>{const p=pace();return ['# Cybersecurity internship progress summary','Date: '+today(),'Modules completed: '+p.dn+' of '+p.tm,'Hours logged in modules: '+n1(p.log),'Hours in study log: '+n1(logs().reduce((a,e)=>a+e.h,0))+' (streak '+streak()+' days)','Pace track: '+p.track+', planned finish '+p.fin,'','## Modules',...M.map(m=>'- Module '+m.n+': '+m.t+' - '+mm(m.n).status),'','## Knowledge checks (best of 5)',...[1,2,3,4].map(w=>'- Week '+w+': '+(bestKC(w)==null?'not taken':bestKC(w)+'/5')),'','Final assessment: '+(S.fin.score!=null?(+S.fin.score||0)+'/20':'not taken'),'Portfolio items done: '+PORT.filter((_,i)=>S.port[i]&&S.port[i].d).length+' of '+PORT.length].join('\n')};
 /* ===== end v1.1 additions ===== */
 
-import { getAllUsers, deleteUser, updateUserRole } from './auth.js';
-
-V.users=()=>{
-  const isAdmin = document.body.dataset.admin === 'true';
-  if (!isAdmin) return head('Access denied','Superadmin access required.');
-  const users = getAllUsers();
-  const rows = users.map(u => [
-    `<b>${esc(u.username)}</b>`,
-    `<span class="pill ${u.role==='superadmin'?'acc':''}">${u.role}</span>`,
-    esc(fmt(new Date(u.created).toISOString().split('T')[0])),
-    `<div class="row">
-      <select ${B('admin.role.'+u.username)} aria-label="Change role for ${esc(u.username)}">
-        <option value="participant" ${u.role==='participant'?'selected':''}>Participant</option>
-        <option value="superadmin" ${u.role==='superadmin'?'selected':''}>Superadmin</option>
-      </select>
-      <button class="btn sm" data-act="deluser" data-user="${esc(u.username)}" ${u.role==='superadmin'?'disabled':''} aria-label="Delete ${esc(u.username)}">Delete</button>
-    </div>`
-  ]);
-  return head('User Management','Manage user accounts. Only superadmins can access this page.')+
-    `<div class="panel"><h2>All Users <span class="pill">${users.length}</span></h2>${table(['Username','Role','Created','Actions'],rows)}</div>`+
-    `<div class="panel"><h2>Create New User</h2><div class="grid">
-      ${inp('admin.new.username','Username','text','minlength="3" maxlength="30" pattern="[a-zA-Z0-9_-]+"')}
-      ${inp('admin.new.password','Password','password','minlength="8"')}
-      ${sel('admin.new.role',['participant','superadmin'],'Role')}
-    </div><button class="btn pri" data-act="adduser">Create User</button></div>`
-};
-
-Object.assign(ACT,{
-  adduser:()=>{const f=S.f;const u=f['admin.new.username']?.trim();const p=f['admin.new.password'];const r=f['admin.new.role'];
-    if(!u||!p||!r){toast('Fill all fields');return}
-    signup(u,p,r).then(res=>{if(res.ok){toast('User created');render(true)}else{toast(res.error)}})
-  },
-  deluser:e=>{const u=e.dataset.user;if(confirm('Delete user '+u+'?')){const res=deleteUser(u);if(res.ok){toast('User deleted');render(true)}else{toast(res.error)}}}
-});
-
-import { signup } from './auth.js';
-
-function renderRoleSelects(){
-  document.querySelectorAll('[data-bind^="admin.role."]').forEach(sel=>{
-    sel.addEventListener('change',async e=>{
-      const u=sel.dataset.bind.split('.')[2];
-      const res=await updateUserRole(u,sel.value);
-      if(res.ok){toast('Role updated')}else{toast(res.error);render(true)}
-    })
-  })
-}
-
-import { getCurrentUser, isSuperadmin, getAllUsers, deleteUser, updateUserRole, logout } from './auth.js';
+import { getCurrentUser, isSuperadmin, getAllUsers, deleteUser, updateUserRole, logout, signup } from './auth.js';
 
 V.users=()=>{
   const isAdmin = isSuperadmin();
