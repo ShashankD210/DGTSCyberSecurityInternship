@@ -166,6 +166,46 @@ img{max-width:100%}
 /* v1.1: skip link and print */
 .skip{position:absolute;left:8px;top:-60px;z-index:100;background:var(--accent);color:var(--accent-fg);padding:8px 12px;border-radius:6px;font-weight:600;text-decoration:none}
 .skip:focus{top:8px}
+
+/* Login page styles */
+.login-page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg)}
+.login-card{width:100%;max-width:420px;background:linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);border:1px solid var(--line);border-radius:16px;padding:32px;box-shadow:0 8px 32px rgba(0,0,0,0.08)}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .login-card, :root[data-theme="dark"] .login-card { background:linear-gradient(180deg, #1e293b 0%, #0f172a 100%); box-shadow:0 8px 32px rgba(0,0,0,0.3); } }
+.login-header{text-align:center;margin-bottom:24px}
+.login-header svg{margin-bottom:12px}
+.login-header h1{font-size:1.5rem;margin-bottom:4px}
+.login-form{display:flex;flex-direction:column;gap:16px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group label{font-weight:600;font-size:.85rem;color:var(--muted)}
+.form-group input{font:400 .92rem var(--f-body);color:var(--ink);background:white;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .form-group input, :root[data-theme="dark"] .form-group input { background:#1e293b;border-color:#334155;color:var(--ink); } }
+.form-group input:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,0.15);outline:none}
+.form-hint{font-size:.75rem;color:var(--muted)}
+.btn.full-width{width:100%;justify-content:center;margin-top:8px}
+.login-error{color:var(--bad);font-size:.85rem;margin-top:12px;padding:8px 12px;background:var(--bad-soft);border-radius:8px;text-align:center}
+.login-demo{margin-top:20px;padding:16px;background:var(--accent-soft);border-radius:8px;border:1px solid var(--line)}
+.login-demo summary{cursor:pointer;font-weight:600;color:var(--accent)}
+.demo-creds{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:left}
+.demo-role{padding:12px;background:white;border-radius:8px;border:1px solid var(--line)}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="dark"]) .demo-role, :root[data-theme="dark"] .demo-role { background:#1e293b; } }
+.demo-role code{background:var(--code-bg);color:var(--code-fg);padding:2px 6px;border-radius:4px;font-size:.85rem}
+.login-footer{margin-top:20px;text-align:center;font-size:.85rem;color:var(--muted)}
+.login-footer .divider{margin:0 8px;color:var(--line)}
+.login-footer a{color:var(--accent);text-decoration:none}
+.login-footer a:hover{text-decoration:underline}
+
+/* Modal styles */
+.modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px}
+.modal-backdrop{position:absolute;inset:0;background:rgba(0,0,0,0.5)}
+.modal-content{position:relative;background:linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);border:1px solid var(--line);border-radius:16px;padding:24px;width:100%;max-width:420px;box-shadow:0 16px 48px rgba(0,0,0,0.12);animation:modal-in .2s ease-out}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .modal-content, :root[data-theme="dark"] .modal-content { background:linear-gradient(180deg, #1e293b 0%, #0f172a 100%); } }
+@keyframes modal-in{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.modal-header h2{font-size:1.2rem}
+.modal-close{background:none;border:none;font-size:1.5rem;color:var(--muted);cursor:pointer;padding:4px;line-height:1}
+.modal-close:hover{color:var(--ink)}
+.modal-form{display:flex;flex-direction:column;gap:16px}
+
 @media print{
   .top,.rail,.toast,.skip,.btn,button,.row:has(button){display:none!important}
   body{background:#fff!important;color:#000!important}
@@ -174,4 +214,5 @@ img{max-width:100%}
   .panel,.note,details{break-inside:avoid;box-shadow:none!important;border:1px solid #999!important;background:#fff!important;color:#000!important}
   a{color:#000!important;text-decoration:underline}
   details>*{display:block!important}
+  .login-page,.modal{display:none!important}
 }

@@ -1,10 +1,44 @@
 // Behaviour tests against the Excel tracker rules and handbook gates. Run: npm run test:behaviour (server started by tests/run.js)
 const {chromium}=require('playwright');
+const http = require('http');
 const URL=process.env.APP_URL||'http://localhost:8080/index.html';
+const LOGIN_URL=URL.replace('index.html','login.html');
+
+function checkServer(url) {
+  return new Promise((resolve, reject) => {
+    const req = http.get(url, (res) => {
+      resolve(res.statusCode);
+    });
+    req.on('error', reject);
+    req.setTimeout(5000, () => reject(new Error('timeout')));
+  });
+}
+
 let fail=0;const ok=(c,m)=>{if(!c){fail++;console.log('FAIL',m)}};
-(async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1280,height:900}});
+async function login(pg,user='learner',pass='learn123'){
+  await checkServer(LOGIN_URL);
+  for(let i=0;i<10;i++){
+    try{
+      await pg.goto(LOGIN_URL, { waitUntil: 'networkidle', timeout: 30000 });
+      await pg.fill('#username',user);
+      await pg.fill('#password',pass);
+      await Promise.all([
+        pg.waitForURL('**/index.html**', { timeout: 30000 }),
+        pg.click('button[type=submit]')
+      ]);
+      return;
+    }catch(e){
+      if(i===9)throw e;
+      await new Promise(r=>setTimeout(r,2000));
+    }
+  }
+}
+  }
+}
+(async()=>{const b=await chromium.launch({ args: ['--no-sandbox', '--disable-setuid-sandbox'] });const pg=await b.newPage({viewport:{width:1280,height:900}});
 const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{const t=m.text();if(m.type()==='error'&&!/fonts\.(googleapis|gstatic)|ERR_TUNNEL|ERR_NAME|ERR_INTERNET/.test(t))errs.push(t)});
-await pg.goto(URL);const go=async h=>{await pg.evaluate(x=>location.hash=x,h);await pg.waitForTimeout(40)};
+await login(pg);
+const go=async h=>{await pg.evaluate(x=>location.hash=x,h);await pg.waitForTimeout(40)};
 const txt=()=>pg.$eval('#view',e=>e.innerText);
 // Pace planner = Excel Pace Planner (start 1 Dec 2026, 10 h/wk, 5 h/module, 20 modules => 100 h, 10 wks, finish 9 Feb 2027, Relaxed)
 await go('tracker');await pg.fill('#pace_start','2026-12-01');await pg.fill('#pace_hpw','10');await pg.fill('#pace_hpm','5');await pg.press('#pace_hpm','Tab');

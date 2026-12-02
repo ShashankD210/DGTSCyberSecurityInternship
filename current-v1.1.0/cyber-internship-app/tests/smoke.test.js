@@ -1,11 +1,44 @@
 // Smoke test. Usage: from the project root, run `python3 -m http.server 8080 &` then `node tests/smoke.test.js`
 // Requires: npm i playwright (and a Chromium install). Fails on JS errors and CSP violations.
 const {chromium}=require('playwright');
+const http = require('http');
 const URL=process.env.APP_URL||'http://localhost:8080/index.html';
-(async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1280,height:900}});
+const LOGIN_URL=URL.replace('index.html','login.html');
+
+// Verify server is reachable
+function checkServer(url) {
+  return new Promise((resolve, reject) => {
+    const req = http.get(url, (res) => {
+      resolve(res.statusCode);
+    });
+    req.on('error', reject);
+    req.setTimeout(5000, () => reject(new Error('timeout')));
+  });
+}
+
+async function login(pg,user='learner',pass='learn123'){
+  // Verify server before browser tries
+  await checkServer(LOGIN_URL);
+  for(let i=0;i<10;i++){
+    try{
+      await pg.goto(LOGIN_URL, { waitUntil: 'networkidle', timeout: 30000 });
+      await pg.fill('#username',user);
+      await pg.fill('#password',pass);
+      await Promise.all([
+        pg.waitForURL('**/index.html**', { timeout: 30000 }),
+        pg.click('button[type=submit]')
+      ]);
+      return;
+    }catch(e){
+      if(i===9)throw e;
+      await new Promise(r=>setTimeout(r,2000));
+    }
+  }
+}
+(async()=>{const b=await chromium.launch({ args: ['--no-sandbox', '--disable-setuid-sandbox'] });const pg=await b.newPage({viewport:{width:1280,height:900}});
 const errs=[];pg.on('pageerror',e=>errs.push('pageerror: '+e.message));
 pg.on('console',m=>{const t=m.text();if(m.type()==='error'&&!/fonts\.(googleapis|gstatic)|ERR_TUNNEL|ERR_NAME|ERR_INTERNET/.test(t))errs.push('console: '+t)});
-await pg.goto(URL);
+await login(pg);
 const routes=['home','start','modules','module-0','module-1','module-20','lab','reference','links','checks','workbook','capstone','final','tracker','certificate','career','organizer','updates','search','flash','log','extras','secrets'];
 let fail=0;
 for(const r of routes){await pg.evaluate(h=>location.hash=h,r);await pg.waitForTimeout(60);
@@ -34,7 +67,7 @@ const stateRoutes=routes.concat(['module-5']);
 for(const r of stateRoutes){await pg.evaluate(h=>location.hash=h,r);await pg.waitForTimeout(40);
  if(await pg.evaluate(()=>document.querySelector('#view img[src=x],#nav img[src=x],#tp img[src=x]')!==null||window.__xss===1)){fail++;console.log('FAIL hostile-state injection on',r)}}
 // mobile overflow
-const m=await b.newPage({viewport:{width:390,height:800}});await m.goto(URL);
+const m=await b.newPage({viewport:{width:390,height:800}});await login(m);
 for(const r of routes){await m.evaluate(h=>location.hash=h,r);await m.waitForTimeout(40);
  if(await m.evaluate(()=>document.documentElement.scrollWidth>innerWidth)){fail++;console.log('FAIL hscroll',r)}}
 errs.forEach(e=>{fail++;console.log(e)});

@@ -15,9 +15,22 @@
 </head>
 <body>
 <a class="skip" href="#" data-act="skip">Skip to content</a>
-<header class="top"><div class="topin"><div class="brand"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5 4 5.8v5.7c0 4.6 3.2 8.4 8 10 4.8-1.6 8-5.4 8-10V5.8L12 2.5Z" fill="var(--accent)"/><path d="m8.6 12.2 2.4 2.4 4.4-4.8" stroke="var(--accent-fg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Cyber Internship</span></div><div class="topprog" id="tp"></div><button class="btn sm" id="themebtn" aria-label="Toggle light and dark theme">Theme</button></div></header>
+<header class="top"><div class="topin"><div class="brand"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5 4 5.8v5.7c0 4.6 3.2 8.4 8 10 4.8-1.6 8-5.4 8-10V5.8L12 2.5Z" fill="var(--accent)"/><path d="m8.6 12.2 2.4 2.4 4.4-4.8" stroke="var(--accent-fg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Cyber Internship</span></div><div class="topprog" id="tp"></div><div class="user-menu" id="user-menu"></div><button class="btn sm" id="themebtn" aria-label="Toggle light and dark theme">Theme</button></div></header>
 <div class="shell"><nav class="rail" id="nav" aria-label="Sections"></nav><main id="view"></main></div>
 <noscript><p style="padding:24px">This app needs JavaScript. It runs entirely in your browser and sends no data anywhere.</p></noscript>
+<script type="module">
+import { requireAuth, logout, isSuperadmin } from './assets/auth.js';
+const user = requireAuth();
+if (user) {
+  const menu = document.getElementById('user-menu');
+  menu.innerHTML = `
+    <span class="user-name">${user.name} <small>(${user.role})</small></span>
+    <button class="btn sm" id="logoutbtn" aria-label="Sign out">Logout</button>
+    ${isSuperadmin() ? '<a class="btn sm" href="#users">Users</a>' : ''}
+  `;
+  document.getElementById('logoutbtn').addEventListener('click', logout);
+}
+</script>
 <script src="assets/data.js"></script>
 <script src="assets/app.js"></script>
 </body>

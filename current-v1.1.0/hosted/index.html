@@ -163,6 +163,46 @@ ul.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px}
 /* v1.1: skip link and print */
 .skip{position:absolute;left:8px;top:-60px;z-index:100;background:var(--accent);color:var(--accent-fg);padding:8px 12px;border-radius:6px;font-weight:600;text-decoration:none}
 .skip:focus{top:8px}
+
+/* Login page styles */
+.login-page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg)}
+.login-card{width:100%;max-width:420px;background:linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);border:1px solid var(--line);border-radius:16px;padding:32px;box-shadow:0 8px 32px rgba(0,0,0,0.08)}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .login-card, :root[data-theme="dark"] .login-card { background:linear-gradient(180deg, #1e293b 0%, #0f172a 100%); box-shadow:0 8px 32px rgba(0,0,0,0.3); } }
+.login-header{text-align:center;margin-bottom:24px}
+.login-header svg{margin-bottom:12px}
+.login-header h1{font-size:1.5rem;margin-bottom:4px}
+.login-form{display:flex;flex-direction:column;gap:16px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group label{font-weight:600;font-size:.85rem;color:var(--muted)}
+.form-group input{font:400 .92rem var(--f-body);color:var(--ink);background:white;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .form-group input, :root[data-theme="dark"] .form-group input { background:#1e293b;border-color:#334155;color:var(--ink); } }
+.form-group input:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,0.15);outline:none}
+.form-hint{font-size:.75rem;color:var(--muted)}
+.btn.full-width{width:100%;justify-content:center;margin-top:8px}
+.login-error{color:var(--bad);font-size:.85rem;margin-top:12px;padding:8px 12px;background:var(--bad-soft);border-radius:8px;text-align:center}
+.login-demo{margin-top:20px;padding:16px;background:var(--accent-soft);border-radius:8px;border:1px solid var(--line)}
+.login-demo summary{cursor:pointer;font-weight:600;color:var(--accent)}
+.demo-creds{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:left}
+.demo-role{padding:12px;background:white;border-radius:8px;border:1px solid var(--line)}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="dark"]) .demo-role, :root[data-theme="dark"] .demo-role { background:#1e293b; } }
+.demo-role code{background:var(--code-bg);color:var(--code-fg);padding:2px 6px;border-radius:4px;font-size:.85rem}
+.login-footer{margin-top:20px;text-align:center;font-size:.85rem;color:var(--muted)}
+.login-footer .divider{margin:0 8px;color:var(--line)}
+.login-footer a{color:var(--accent);text-decoration:none}
+.login-footer a:hover{text-decoration:underline}
+
+/* Modal styles */
+.modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px}
+.modal-backdrop{position:absolute;inset:0;background:rgba(0,0,0,0.5)}
+.modal-content{position:relative;background:linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);border:1px solid var(--line);border-radius:16px;padding:24px;width:100%;max-width:420px;box-shadow:0 16px 48px rgba(0,0,0,0.12);animation:modal-in .2s ease-out}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .modal-content, :root[data-theme="dark"] .modal-content { background:linear-gradient(180deg, #1e293b 0%, #0f172a 100%); } }
+@keyframes modal-in{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.modal-header h2{font-size:1.2rem}
+.modal-close{background:none;border:none;font-size:1.5rem;color:var(--muted);cursor:pointer;padding:4px;line-height:1}
+.modal-close:hover{color:var(--ink)}
+.modal-form{display:flex;flex-direction:column;gap:16px}
+
 @media print{
   .top,.rail,.toast,.skip,.btn,button,.row:has(button){display:none!important}
   body{background:#fff!important;color:#000!important}
@@ -171,10 +211,11 @@ ul.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px}
   .panel,.note,details{break-inside:avoid;box-shadow:none!important;border:1px solid #999!important;background:#fff!important;color:#000!important}
   a{color:#000!important;text-decoration:underline}
   details>*{display:block!important}
+  .login-page,.modal{display:none!important}
 }
 </style>
 <a class="skip" href="#" data-act="skip">Skip to content</a>
-<header class="top"><div class="topin"><div class="brand"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5 4 5.8v5.7c0 4.6 3.2 8.4 8 10 4.8-1.6 8-5.4 8-10V5.8L12 2.5Z" fill="var(--accent)"/><path d="m8.6 12.2 2.4 2.4 4.4-4.8" stroke="var(--accent-fg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Cyber Internship</span></div><div class="topprog" id="tp"></div><button class="btn sm" id="themebtn" aria-label="Toggle light and dark theme">Theme</button></div></header>
+<header class="top"><div class="topin"><div class="brand"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5 4 5.8v5.7c0 4.6 3.2 8.4 8 10 4.8-1.6 8-5.4 8-10V5.8L12 2.5Z" fill="var(--accent)"/><path d="m8.6 12.2 2.4 2.4 4.4-4.8" stroke="var(--accent-fg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Cyber Internship</span></div><div class="topprog" id="tp"></div><div class="user-menu" id="user-menu"></div><button class="btn sm" id="themebtn" aria-label="Toggle light and dark theme">Theme</button></div></header>
 <div class="shell"><nav class="rail" id="nav" aria-label="Sections"></nav><main id="view"></main></div>
 <script>
 const L={
@@ -325,7 +366,7 @@ const KEY='cyberint.v1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-let S=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}})();
+let S=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}})();
 S.pace=S.pace||{start:today(),hpw:10,hpm:5};S.m=S.m||{};S.kc=S.kc||{};S.fin=S.fin||{ans:{}};S.skill=S.skill||{};S.port=S.port||{};S.com=S.com||{};S.lab=S.lab||{};S.jr=S.jr||[];S.refl=S.refl||{};S.cap=S.cap||{sc:{},chk:{}};S.cert=S.cert||{};S.qs=S.qs||{};S.cr=S.cr||{};S.org=S.org||{};S.f=S.f||{};S.inc=S.inc||{tl:[{},{},{}]};S.m0=S.m0||{};S.iq=S.iq||{};S.gh=S.gh||{};
 if(!Array.isArray(S.log))S.log=[];['extras','fc'].forEach(k=>{if(!S[k]||typeof S[k]!=='object'||Array.isArray(S[k]))S[k]={}});
 let tm;const flush=()=>{clearTimeout(tm);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};const save=()=>{clearTimeout(tm);tm=setTimeout(flush,150)};
@@ -343,6 +384,13 @@ const stClass=s=>s==='Completed'?'good':s==='In progress'?'acc':'';
 const bestKC=w=>{const a=(S.kc[w]&&S.kc[w].att)||[];return a.length?Math.max(...a.map(x=>+x.s||0)):null};
 const kcNow=w=>{const g=(S.kc[w]&&S.kc[w].got)||{};return Object.values(g).filter(v=>v==='y').length};
 const gate=s=>s>=4?['good','Move on to the next week']:s===3?['warn','Review the weak topics, then retake after a day']:['bad','Redo the related module tasks, then retake'];
+
+/* auth check */
+async function checkAuth() {
+  const res = await fetch('assets/auth.js');
+  if (!res.ok) return false;
+  return true;
+}
 
 /* bindings */
 const B=(p,extra='')=>`data-bind="${p}" ${extra}`;
@@ -365,9 +413,17 @@ function pace(){const p=S.pace,tm=M.length,hpm=parseFloat(p.hpm)||5,hpw=parseFlo
  return {tm,tot,wk,fin:addDays(p.start||today(),wk*7),track:wk<=5?'Sprint':wk<=9?'Steady':'Relaxed',dn,pct:dn/tm*100,log,avg,rem,remH,remW,est:addDays(today(),remW*7)}}
 
 /* nav */
-const NAV=[["Program",[["home","Dashboard"],["start","Start Here"]]],["Learn",[["search","Search"],["modules","20 Modules"],["module-0","Module 0","optional"],["lab","Lab Setup"],["reference","Cheat Sheets"],["links","Link Directory"]]],["Practice",[["checks","Knowledge Checks"],["flash","Glossary Flashcards"],["workbook","Workbook"],["capstone","Capstone"],["final","Final Assessment"]]],["Track",[["tracker","Tracker"],["log","Study Log"],["extras","Extras and Reviews"],["certificate","Certificate"]]],["Career",[["career","Career Kit"],["secrets","Secrets Check"]]],["More",[["organizer","Organizer Kit"],["updates","Updates and Checks"]]]];
+const NAV_BASE=[["Program",[["home","Dashboard"],["start","Start Here"]]],["Learn",[["search","Search"],["modules","20 Modules"],["module-0","Module 0","optional"],["lab","Lab Setup"],["reference","Cheat Sheets"],["links","Link Directory"]]],["Practice",[["checks","Knowledge Checks"],["flash","Glossary Flashcards"],["workbook","Workbook"],["capstone","Capstone"],["final","Final Assessment"]]],["Track",[["tracker","Tracker"],["log","Study Log"],["extras","Extras and Reviews"],["certificate","Certificate"]]],["Career",[["career","Career Kit"],["secrets","Secrets Check"]]],["More",[["organizer","Organizer Kit"],["updates","Updates and Checks"]]]];
+function getNav(isAdmin) {
+  const nav = [...NAV_BASE];
+  if (isAdmin) {
+    nav.push(["Admin",[["users","User Management"]]]);
+  }
+  return nav;
+}
 function nav(r){const cur=r.startsWith('module-')&&r!=='module-0'?'modules':r;
- return NAV.map(([g,items])=>`<h4>${g}</h4>`+items.map(([id,t,s])=>`<a href="#${id}" ${id===cur?'aria-current="page"':''}>${t}${s?`<small>${s}</small>`:''}</a>`).join('')).join('')}
+  const isAdmin = document.body.dataset.admin === 'true';
+  return getNav(isAdmin).map(([g,items])=>`<h4>${g}</h4>`+items.map(([id,t,s])=>`<a href="#${id}" ${id===cur?'aria-current="page"':''}>${t}${s?`<small>${s}</small>`:''}</a>`).join('')).join('')}
 
 /* views */
 const V={};
@@ -628,15 +684,104 @@ V.search=()=>{const q=String(S.f.sq||'').trim().toLowerCase();let h=head('Search
 const summaryText=()=>{const p=pace();return ['# Cybersecurity internship progress summary','Date: '+today(),'Modules completed: '+p.dn+' of '+p.tm,'Hours logged in modules: '+n1(p.log),'Hours in study log: '+n1(logs().reduce((a,e)=>a+e.h,0))+' (streak '+streak()+' days)','Pace track: '+p.track+', planned finish '+p.fin,'','## Modules',...M.map(m=>'- Module '+m.n+': '+m.t+' - '+mm(m.n).status),'','## Knowledge checks (best of 5)',...[1,2,3,4].map(w=>'- Week '+w+': '+(bestKC(w)==null?'not taken':bestKC(w)+'/5')),'','Final assessment: '+(S.fin.score!=null?(+S.fin.score||0)+'/20':'not taken'),'Portfolio items done: '+PORT.filter((_,i)=>S.port[i]&&S.port[i].d).length+' of '+PORT.length].join('\n')};
 /* ===== end v1.1 additions ===== */
 
+import { getAllUsers, deleteUser, updateUserRole } from './auth.js';
+
+V.users=()=>{
+  const isAdmin = document.body.dataset.admin === 'true';
+  if (!isAdmin) return head('Access denied','Superadmin access required.');
+  const users = getAllUsers();
+  const rows = users.map(u => [
+    `<b>${esc(u.username)}</b>`,
+    `<span class="pill ${u.role==='superadmin'?'acc':''}">${u.role}</span>`,
+    esc(fmt(new Date(u.created).toISOString().split('T')[0])),
+    `<div class="row">
+      <select ${B('admin.role.'+u.username)} aria-label="Change role for ${esc(u.username)}">
+        <option value="participant" ${u.role==='participant'?'selected':''}>Participant</option>
+        <option value="superadmin" ${u.role==='superadmin'?'selected':''}>Superadmin</option>
+      </select>
+      <button class="btn sm" data-act="deluser" data-user="${esc(u.username)}" ${u.role==='superadmin'?'disabled':''} aria-label="Delete ${esc(u.username)}">Delete</button>
+    </div>`
+  ]);
+  return head('User Management','Manage user accounts. Only superadmins can access this page.')+
+    `<div class="panel"><h2>All Users <span class="pill">${users.length}</span></h2>${table(['Username','Role','Created','Actions'],rows)}</div>`+
+    `<div class="panel"><h2>Create New User</h2><div class="grid">
+      ${inp('admin.new.username','Username','text','minlength="3" maxlength="30" pattern="[a-zA-Z0-9_-]+"')}
+      ${inp('admin.new.password','Password','password','minlength="8"')}
+      ${sel('admin.new.role',['participant','superadmin'],'Role')}
+    </div><button class="btn pri" data-act="adduser">Create User</button></div>`
+};
+
+Object.assign(ACT,{
+  adduser:()=>{const f=S.f;const u=f['admin.new.username']?.trim();const p=f['admin.new.password'];const r=f['admin.new.role'];
+    if(!u||!p||!r){toast('Fill all fields');return}
+    signup(u,p,r).then(res=>{if(res.ok){toast('User created');render(true)}else{toast(res.error)}})
+  },
+  deluser:e=>{const u=e.dataset.user;if(confirm('Delete user '+u+'?')){const res=deleteUser(u);if(res.ok){toast('User deleted');render(true)}else{toast(res.error)}}}
+});
+
+import { signup } from './auth.js';
+
+function renderRoleSelects(){
+  document.querySelectorAll('[data-bind^="admin.role."]').forEach(sel=>{
+    sel.addEventListener('change',async e=>{
+      const u=sel.dataset.bind.split('.')[2];
+      const res=await updateUserRole(u,sel.value);
+      if(res.ok){toast('Role updated')}else{toast(res.error);render(true)}
+    })
+  })
+}
+
+import { getCurrentUser, isSuperadmin, getAllUsers, deleteUser, updateUserRole, logout } from './auth.js';
+
+V.users=()=>{
+  const isAdmin = isSuperadmin();
+  if (!isAdmin) return head('Access denied','Superadmin access required.');
+  const users = getAllUsers();
+  const rows = users.map(u => [
+    `<b>${esc(u.username)}</b>`,
+    `<span class="pill ${u.role==='superadmin'?'acc':''}">${u.role}</span>`,
+    esc(fmt(new Date(u.created).toISOString().split('T')[0])),
+    `<div class="row">
+      <select ${B('admin.role.'+u.username)} aria-label="Change role for ${esc(u.username)}">
+        <option value="participant" ${u.role==='participant'?'selected':''}>Participant</option>
+        <option value="superadmin" ${u.role==='superadmin'?'selected':''}>Superadmin</option>
+      </select>
+      <button class="btn sm" data-act="deluser" data-user="${esc(u.username)}" ${u.role==='superadmin'?'disabled':''} aria-label="Delete ${esc(u.username)}">Delete</button>
+    </div>`
+  ]);
+  return head('User Management','Manage user accounts. Only superadmins can access this page.')+
+    `<div class="panel"><h2>All Users <span class="pill">${users.length}</span></h2>${table(['Username','Role','Created','Actions'],rows)}</div>`+
+    `<div class="panel"><h2>Create New User</h2><div class="grid">
+      ${inp('admin.new.username','Username','text','minlength="3" maxlength="30" pattern="[a-zA-Z0-9_-]+"')}
+      ${inp('admin.new.password','Password','password','minlength="8"')}
+      ${sel('admin.new.role',['participant','superadmin'],'Role')}
+    </div><button class="btn pri" data-act="adduser">Create User</button></div>`
+};
+
+function renderRoleSelects(){
+  document.querySelectorAll('[data-bind^="admin.role."]').forEach(sel=>{
+    sel.addEventListener('change',async e=>{
+      const u=sel.dataset.bind.split('.')[2];
+      const res=await updateUserRole(u,sel.value);
+      if(res.ok){toast('Role updated')}else{toast(res.error);render(true)}
+    })
+  })
+}
+
 /* router */
 function route(){const h=location.hash.slice(1)||'home';return h}
-function render(keepScroll){const r=route();const y=keepScroll?window.scrollY:0;const op=keepScroll?[...document.querySelectorAll('#view details')].map(d=>d.open):[];let html;
- const mm2=r.match(/^module-(\d+)$/);
- try{ if(mm2&&mm2[1]!=='0')html=V.module(parseInt(mm2[1],10)); else html=(V[r]||V.home)(); }catch(e){html=`<div class="note safe">Something went wrong drawing this page: ${esc(e.message)}</div>`;console.error(e)}
- $('#view').innerHTML=html;$('#nav').innerHTML=nav(r);
- const p=pace();$('#tp').innerHTML=`<span>${p.dn}/20 modules</span>${bar(p.pct,'Modules completed')}`;
- if(op.length)document.querySelectorAll('#view details').forEach((d,i)=>{if(op[i])d.open=true});
- window.scrollTo(0,y)}
+function render(keepScroll){
+  const user = getCurrentUser();
+  if (!user) { location.href = 'login.html'; return; }
+  document.body.dataset.admin = isSuperadmin() ? 'true' : 'false';
+  const r=route();const y=keepScroll?window.scrollY:0;const op=keepScroll?[...document.querySelectorAll('#view details')].map(d=>d.open):[];let html;
+  const mm2=r.match(/^module-(\d+)$/);
+  try{ if(mm2&&mm2[1]!=='0')html=V.module(parseInt(mm2[1],10)); else html=(V[r]||V.home)(); }catch(e){html=`<div class="note safe">Something went wrong drawing this page: ${esc(e.message)}</div>`;console.error(e)}
+  $('#view').innerHTML=html;$('#nav').innerHTML=nav(r);
+  const p=pace();$('#tp').innerHTML=`<span>${p.dn}/20 modules</span>${bar(p.pct,'Modules completed')}`;
+  if(op.length)document.querySelectorAll('#view details').forEach((d,i)=>{if(op[i])d.open=true});
+  renderRoleSelects();
+  window.scrollTo(0,y)}
 window.addEventListener('hashchange',()=>{render(false);if(route()==='search'){const x=$('#f_sq');if(x)x.focus()}});
 
 /* events */
