@@ -409,8 +409,6 @@ function onBind(e,final){const el=e.target.closest('[data-bind]');if(!el)return;
 document.addEventListener('input',e=>{const el=e.target.closest('[data-bind]');if(!el)return;if(el.type==='radio'||el.type==='checkbox'||el.tagName==='SELECT')return;
  if(el.hasAttribute('data-live')){const s=el.selectionStart,id=el.id;onBind(e,false);const n=document.getElementById(id);if(n){n.focus();try{n.setSelectionRange(s,s)}catch(x){}}}else onBind(e,false)});
 document.addEventListener('change',e=>onBind(e,true));
-$('#themebtn').addEventListener('click',()=>{const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';try{localStorage.setItem(KEY+'.theme',r.dataset.theme)}catch(e){}});
-try{const t=localStorage.getItem(KEY+'.theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
 Object.assign(ACT,{
  logadd:()=>{const f=S.f,h=+f.lh;if(!(h>0&&h<=24)){toast('Enter hours between 0.25 and 24');return}if(!Array.isArray(S.log))S.log=[];S.log.push({d:isD(f.ld)?f.ld:today(),h:Math.round(h*100)/100,n:String(f.ln||'').slice(0,200)});delete f.lh;delete f.ln;save();render(true);toast('Logged')},
  logdel:e=>{if(Array.isArray(S.log)){S.log.splice(+e.dataset.i,1);save();render(true)}},

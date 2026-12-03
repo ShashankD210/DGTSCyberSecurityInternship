@@ -120,12 +120,10 @@ const routes=['home','start','modules','module-0','lab','reference','links','che
 for(const r of routes.concat(Array.from({length:20},(_,i)=>'module-'+(i+1)))){await go(r);
  const hs=await pg.$$eval('#view a[href^="#"]',a=>a.map(x=>x.getAttribute('href').slice(1)));hs.forEach(h=>ok(routes.includes(h)||/^module-(\d+)$/.test(h)&&+h.slice(7)>=1&&+h.slice(7)<=20,'dead internal link '+h+' on '+r));
  const ex=await pg.$$eval('#view a[href^="http"]',a=>a.map(x=>[x.href,x.rel,x.target]));ex.forEach(([h,rel,tg])=>{ok(h.startsWith('https://'),'non-https link '+h);ok(/noopener/.test(rel)&&/noreferrer/.test(rel)&&tg==='_blank','unsafe rel on '+h)})}
-// theme toggle
-await pg.click('#themebtn');const th=await pg.evaluate(()=>document.documentElement.dataset.theme);ok(th==='dark'||th==='light','theme toggles');
-// optional accessibility scan (axe-core), light and dark
+// optional accessibility scan (axe-core)
 let axeSrc=null;try{axeSrc=require('fs').readFileSync(require.resolve('axe-core/axe.min.js'),'utf8')}catch(e){}
-if(axeSrc){let n=0;for(const theme of ['light','dark'])for(const r of routes){await pg.evaluate(t=>document.documentElement.dataset.theme=t,theme);await go(r);await pg.evaluate(axeSrc);
+if(axeSrc){let n=0;for(const r of routes){await go(r);await pg.evaluate(axeSrc);
  const v=await pg.evaluate(async()=>(await axe.run('#view,header,nav',{runOnly:['wcag2a','wcag2aa']})).violations.map(v=>v.id+' x'+v.nodes.length+' '+(v.nodes[0]&&v.nodes[0].target.join(' '))));
- v.forEach(x=>{n++;console.log('AXE',theme,r,x)})}ok(n===0,n+' axe violations')}else console.log('axe-core not installed: skipping accessibility scan (npm i -D axe-core)');
+ v.forEach(x=>{n++;console.log('AXE',r,x)})}ok(n===0,n+' axe violations')}else console.log('axe-core not installed: skipping accessibility scan (npm i -D axe-core)');
 errs.forEach(e=>ok(false,'page error: '+e));
 console.log(fail?fail+' problem(s)':'BEHAVIOUR CHECKS PASSED');await b.close();process.exit(fail?1:0)})();
