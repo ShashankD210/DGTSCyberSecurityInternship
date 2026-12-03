@@ -156,15 +156,32 @@ DGTSCyberSecurityInternship/
 
 ## Deployment Steps
 
-### 1. Enable GitHub Pages (One-time)
+### Automated: Cloudflare Pages via GitHub Actions (Recommended)
 
-1. Go to: https://github.com/ShashankD210/DGTSCyberSecurityInternship/settings/pages
-2. **Source**: Select **GitHub Actions**
-3. Save → Workflow will deploy automatically on every push to `main`
+**Zero-config, auto-deploys on every push to `main`:**
 
-**Live URL**: https://shashankd210.github.io/DGTSCyberSecurityInternship/
+1. **Create Cloudflare API Token**:
+   - Go to: https://dash.cloudflare.com/profile/api-tokens
+   - "Create Token" → "Custom token"
+   - Permissions: **Account → Cloudflare Pages → Edit**
+   - Copy token
 
-### 2. Cloudflare Pages (Recommended Alternative)
+2. **Get Account ID**:
+   - Go to: https://dash.cloudflare.com/ (any page)
+   - Right sidebar → "Account ID" → Copy
+
+3. **Add GitHub Secrets**:
+   - Repo → Settings → Secrets and variables → Actions
+   - **New repository secret**: `CLOUDFLARE_API_TOKEN` = your token
+   - **New repository secret**: `CLOUDFLARE_ACCOUNT_ID` = your account ID
+
+4. **Done!** Push to `main` → GitHub Actions builds & deploys to Cloudflare Pages
+
+**Live URL**: https://dgts-cyber-internship.pages.dev
+
+---
+
+### Manual: Cloudflare Pages Dashboard (Alternative)
 
 1. Go to: https://dash.cloudflare.com/pages
 2. **Connect to Git** → Select `ShashankD210/DGTSCyberSecurityInternship`
@@ -172,11 +189,18 @@ DGTSCyberSecurityInternship/
    - Project name: `dgts-cyber-internship`
    - Build command: `npm run build:hosted`
    - Build output directory: `current-v1.1.0/hosted`
-4. **Save and Deploy** → Auto-deploys on every push to `main`
+4. **Save and Deploy**
 
-**Live URL**: https://dgts-cyber-internship.pages.dev
+---
 
-### 3. Configure Firebase for Cloud Sync (Optional, 5 minutes)
+### Legacy: GitHub Pages (Still Works)
+
+1. Settings → Pages → Source: **GitHub Actions**
+2. Live at: https://shashankd210.github.io/DGTSCyberSecurityInternship/
+
+---
+
+### Configure Firebase for Cloud Sync (Optional, 5 minutes)
 
 1. **Create project**: https://console.firebase.google.com/ → `dgts-cyber-internship`
 2. **Firestore**: Build → Firestore Database → Create database (test mode)
@@ -195,11 +219,13 @@ DGTSCyberSecurityInternship/
    ```
 6. **Deploy rules**: Firestore → Rules → Paste from `FIREBASE_SETUP.md` → Publish
 
-### 3. Custom Domain (Optional)
+---
 
-**GitHub Pages**:
-1. Settings → Pages → Custom domain: `internship.dattaguruit.co.in`
-2. DNS: Add CNAME `shashankd210.github.io`
+### Custom Domain (Optional)
+
+**Cloudflare Pages / GitHub Pages**:
+1. Dashboard → Custom domains → Add `internship.dattaguruit.co.in`
+2. DNS: Add CNAME `dgts-cyber-internship.pages.dev` (or `shashankd210.github.io`)
 
 **Firebase**:
 1. Authentication → Settings → Authorized domains → Add your domain
