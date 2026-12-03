@@ -98,8 +98,11 @@ jobs:
           echo "Hosted build size: $(du -h current-v1.1.0/hosted/index.html | cut -f1)"
 
       - name: Deploy to Cloudflare Pages
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy current-v1.1.0/hosted --project-name=dgts-cyber-internship --branch=main
+        run: |
+          npx wrangler@3.80.0 pages deploy current-v1.1.0/hosted \
+            --project-name=dgts-cyber-internship \
+            --branch=main \
+            --commit-dirty=true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
