@@ -1,9 +1,9 @@
-const AUTH_KEY = 'cyberint.auth.v1';
-const USERS_KEY = 'cyberint.users.v1';
-const SESSION_KEY = 'cyberint.session.v1';
+var AUTH_KEY = 'cyberint.auth.v1';
+var USERS_KEY = 'cyberint.users.v1';
+var SESSION_KEY = 'cyberint.session.v1';
 
 // Optional Firebase sync
-let firebaseSync = null;
+var firebaseSync = null;
 try {
   firebaseSync = window.FirebaseDB;
 } catch (e) {}
@@ -184,8 +184,5 @@ function initDefaultUsers() {
 
 initDefaultUsers();
 
-export {
-  login, signup, logout, resetPassword,
-  getCurrentUser, requireAuth, isSuperadmin, isParticipant,
-  getAllUsers, deleteUser, updateUserRole
-};
+// Export for module usage (optional - globals are set above)
+// No export statement for regular script usage

@@ -43,7 +43,7 @@ async function login(pg,user='learner',pass='learn123'){
 }
 (async()=>{const b=await chromium.launch({ args: ['--no-sandbox', '--disable-setuid-sandbox'], headless: true });const pg=await b.newPage({viewport:{width:1280,height:900}});
 const errs=[];pg.on('pageerror',e=>errs.push('pageerror: '+e.message));
-pg.on('console',m=>{const t=m.text();console.log('BROWSER CONSOLE:', m.type(), t);if(m.type()==='error'&&!/fonts\.(googleapis|gstatic)|ERR_TUNNEL|ERR_NAME|ERR_INTERNET/.test(t))errs.push('console: '+t)});
+pg.on('console',m=>{const t=m.text();console.log('BROWSER CONSOLE ['+m.type()+']:', t);if(m.type()==='error'&&!/fonts\.(googleapis|gstatic)|ERR_TUNNEL|ERR_NAME|ERR_INTERNET/.test(t))errs.push('console: '+t)});
 pg.on('requestfailed', req => console.log('REQUEST FAILED:', req.url(), req.failure()?.errorText));
 pg.on('response', res => console.log('RESPONSE:', res.url(), res.status()));
 // Collect errors in page
@@ -110,6 +110,9 @@ console.log('Session after login:', await pg.evaluate(() => sessionStorage.getIt
     }
   });
   console.log('Global var test:', testGlobal);
+  // Check if app.js code actually ran by looking for a specific global
+  const appJsRan = await pg.evaluate(() => window.__appJsLoaded);
+  console.log('app.js loaded flag:', appJsRan);
 const routes=['home','start','modules','module-0','module-1','module-20','lab','reference','links','checks','workbook','capstone','final','tracker','certificate','career','organizer','updates','search','flash','log','extras','secrets'];
 let fail=0;
 for(const r of routes){await pg.evaluate(h=>location.hash=h,r);await pg.waitForTimeout(60);

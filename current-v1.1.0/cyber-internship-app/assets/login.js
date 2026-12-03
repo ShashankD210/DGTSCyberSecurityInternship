@@ -1,5 +1,4 @@
-import { login, signup, resetPassword, logout, requireAuth, isSuperadmin } from './auth.js';
-
+// Auth functions available as globals from auth.js
 const loginForm = document.getElementById('login-form');
 const loginError = document.getElementById('login-error');
 const signupLink = document.getElementById('signup-link');

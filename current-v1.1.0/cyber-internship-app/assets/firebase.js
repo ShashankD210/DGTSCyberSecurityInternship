@@ -1,6 +1,6 @@
 // Firebase configuration for DGTSCyberSecurityInternship
 // Replace with your Firebase project config
-const FIREBASE_CONFIG = {
+var FIREBASE_CONFIG = {
   apiKey: "YOUR_API_KEY",
   authDomain: "YOUR_PROJECT.firebaseapp.com",
   projectId: "YOUR_PROJECT_ID",
@@ -10,10 +10,10 @@ const FIREBASE_CONFIG = {
 };
 
 // Initialize Firebase
-let firebaseApp = null;
-let db = null;
-let auth = null;
-let firebaseEnabled = false;
+var firebaseApp = null;
+var db = null;
+var auth = null;
+var firebaseEnabled = false;
 
 async function initFirebase() {
   if (firebaseEnabled) return true;
@@ -125,4 +125,4 @@ if (typeof window !== 'undefined') {
   }
 }
 
-export { initFirebase, syncToCloud, loadFromCloud, firebaseEnabled, getLocal, setLocal, STORAGE_KEYS };
+// No export statement for regular script usage - globals set above
