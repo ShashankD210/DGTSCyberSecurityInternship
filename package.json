@@ -6,5 +6,8 @@
   "scripts": {
     "build": "cd current-v1.1.0/cyber-internship-app && npm ci && npm run build:hosted",
     "build:hosted": "cd current-v1.1.0/cyber-internship-app && npm run build:hosted"
+  },
+  "devDependencies": {
+    "wrangler": "^3.80.0"
   }
 }
