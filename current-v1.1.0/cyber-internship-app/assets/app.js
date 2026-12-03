@@ -3,10 +3,30 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 let S=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}})();
+
+// Optional Firebase sync
+let firebaseSync = null;
+try { firebaseSync = window.FirebaseDB; } catch (e) {}
+
 S.pace=S.pace||{start:today(),hpw:10,hpm:5};S.m=S.m||{};S.kc=S.kc||{};S.fin=S.fin||{ans:{}};S.skill=S.skill||{};S.port=S.port||{};S.com=S.com||{};S.lab=S.lab||{};S.jr=S.jr||[];S.refl=S.refl||{};S.cap=S.cap||{sc:{},chk:{}};S.cert=S.cert||{};S.qs=S.qs||{};S.cr=S.cr||{};S.org=S.org||{};S.f=S.f||{};S.inc=S.inc||{tl:[{},{},{}]};S.m0=S.m0||{};S.iq=S.iq||{};S.gh=S.gh||{};
 if(!Array.isArray(S.log))S.log=[];['extras','fc'].forEach(k=>{if(!S[k]||typeof S[k]!=='object'||Array.isArray(S[k]))S[k]={}});
-let tm;const flush=()=>{clearTimeout(tm);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};const save=()=>{clearTimeout(tm);tm=setTimeout(flush,150)};
+let tm;const flush=()=>{clearTimeout(tm);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};const save=()=>{clearTimeout(tm);tm=setTimeout(flush,150);scheduleCloudSync()};
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});
+
+// Cloud sync (debounced, non-blocking)
+let cloudSyncTimer = null;
+function scheduleCloudSync() {
+  if (!firebaseSync?.isEnabled?.()) return;
+  clearTimeout(cloudSyncTimer);
+  cloudSyncTimer = setTimeout(async () => {
+    try {
+      const session = firebaseSync.getLocal('cyberint.session.v1');
+      if (session?.username) {
+        await firebaseSync.sync(session.username, { progress: S });
+      }
+    } catch (e) { console.warn('Cloud sync failed:', e); }
+  }, 5000);
+}
 const getp=(p,o=S)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
 const setp=(p,v)=>{const ks=p.split('.');let o=S;ks.slice(0,-1).forEach(k=>{o=o[k]=o[k]||{}});o[ks[ks.length-1]]=v;save()};
 const ST=['Not started','In progress','Completed'];

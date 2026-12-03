@@ -2,6 +2,12 @@ const AUTH_KEY = 'cyberint.auth.v1';
 const USERS_KEY = 'cyberint.users.v1';
 const SESSION_KEY = 'cyberint.session.v1';
 
+// Optional Firebase sync
+let firebaseSync = null;
+try {
+  firebaseSync = window.FirebaseDB;
+} catch (e) {}
+
 async function hashPassword(password, salt = null) {
   const encoder = new TextEncoder();
   const saltBytes = salt || crypto.getRandomValues(new Uint8Array(16));
@@ -45,6 +51,13 @@ function getUsers() {
 
 function saveUsers(users) {
   localStorage.setItem(USERS_KEY, JSON.stringify(users));
+  // Attempt cloud sync for user data (non-blocking)
+  if (firebaseSync?.isEnabled?.()) {
+    const session = getSession();
+    if (session?.username) {
+      firebaseSync.sync(session.username, { users }).catch(() => {});
+    }
+  }
 }
 
 function getSession() {
