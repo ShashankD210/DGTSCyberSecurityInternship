@@ -162,7 +162,21 @@ DGTSCyberSecurityInternship/
 2. **Source**: Select **GitHub Actions**
 3. Save → Workflow will deploy automatically on every push to `main`
 
-### 2. Configure Firebase for Cloud Sync (Optional, 5 minutes)
+**Live URL**: https://shashankd210.github.io/DGTSCyberSecurityInternship/
+
+### 2. Cloudflare Pages (Recommended Alternative)
+
+1. Go to: https://dash.cloudflare.com/pages
+2. **Connect to Git** → Select `ShashankD210/DGTSCyberSecurityInternship`
+3. **Configure**:
+   - Project name: `dgts-cyber-internship`
+   - Build command: `npm run build:hosted`
+   - Build output directory: `current-v1.1.0/hosted`
+4. **Save and Deploy** → Auto-deploys on every push to `main`
+
+**Live URL**: https://dgts-cyber-internship.pages.dev
+
+### 3. Configure Firebase for Cloud Sync (Optional, 5 minutes)
 
 1. **Create project**: https://console.firebase.google.com/ → `dgts-cyber-internship`
 2. **Firestore**: Build → Firestore Database → Create database (test mode)
@@ -196,10 +210,12 @@ DGTSCyberSecurityInternship/
 
 | Platform | Deploy Command | Best For |
 |----------|----------------|----------|
-| **Cloudflare Pages** | `npx wrangler pages deploy current-v1.1.0/hosted` | Edge performance |
+| **Cloudflare Pages** | Connect repo at dash.cloudflare.com/pages → Build: `npm run build:hosted`, Output: `current-v1.1.0/hosted` | **Best alternative**: Edge performance, Workers, D1 DB, free WAF |
 | **Netlify** | Drag `current-v1.1.0/hosted/` to app.netlify.com/drop | Forms, edge functions |
 | **Vercel** | `npx vercel --prod current-v1.1.0/hosted` | Analytics, edge network |
 | **Firebase Hosting** | `firebase deploy --only hosting` | Google ecosystem |
+
+See `ALTERNATIVE_PLATFORMS.md` for full comparison matrix and migration guide.
 
 ---
 
