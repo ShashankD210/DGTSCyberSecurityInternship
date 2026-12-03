@@ -21,24 +21,95 @@ async function login(pg,user='learner',pass='learn123'){
   await checkServer(LOGIN_URL);
   for(let i=0;i<10;i++){
     try{
-      await pg.goto(LOGIN_URL, { waitUntil: 'networkidle', timeout: 30000 });
+      console.log(`Attempt ${i+1}: Navigating to ${LOGIN_URL}`);
+      await pg.goto(LOGIN_URL, { waitUntil: 'domcontentloaded', timeout: 30000 });
+      console.log('Page loaded, waiting for form');
+      await pg.waitForSelector('#username', { timeout: 10000 });
+      console.log('Form found, filling credentials');
       await pg.fill('#username',user);
       await pg.fill('#password',pass);
       await Promise.all([
         pg.waitForURL('**/index.html**', { timeout: 30000 }),
         pg.click('button[type=submit]')
       ]);
+      console.log('Login successful');
       return;
     }catch(e){
+      console.log(`Attempt ${i+1} failed:`, e.message);
       if(i===9)throw e;
       await new Promise(r=>setTimeout(r,2000));
     }
   }
 }
-(async()=>{const b=await chromium.launch({ args: ['--no-sandbox', '--disable-setuid-sandbox'] });const pg=await b.newPage({viewport:{width:1280,height:900}});
+(async()=>{const b=await chromium.launch({ args: ['--no-sandbox', '--disable-setuid-sandbox'], headless: true });const pg=await b.newPage({viewport:{width:1280,height:900}});
 const errs=[];pg.on('pageerror',e=>errs.push('pageerror: '+e.message));
-pg.on('console',m=>{const t=m.text();if(m.type()==='error'&&!/fonts\.(googleapis|gstatic)|ERR_TUNNEL|ERR_NAME|ERR_INTERNET/.test(t))errs.push('console: '+t)});
+pg.on('console',m=>{const t=m.text();console.log('BROWSER CONSOLE:', m.type(), t);if(m.type()==='error'&&!/fonts\.(googleapis|gstatic)|ERR_TUNNEL|ERR_NAME|ERR_INTERNET/.test(t))errs.push('console: '+t)});
+pg.on('requestfailed', req => console.log('REQUEST FAILED:', req.url(), req.failure()?.errorText));
+pg.on('response', res => console.log('RESPONSE:', res.url(), res.status()));
+// Collect errors in page
+await pg.evaluate(() => { window.__testErrors = []; window.addEventListener('error', e => window.__testErrors.push(e.message)); });
 await login(pg);
+console.log('Session after login:', await pg.evaluate(() => sessionStorage.getItem('cyberint.session.v1')));
+  // Debug first route
+  await pg.evaluate(h=>location.hash=h,'home');
+  await pg.waitForTimeout(200);
+  const viewContent = await pg.$eval('#view', e => e.innerHTML);
+  console.log('Home view HTML length:', viewContent.length);
+  console.log('Home view preview:', viewContent.substring(0, 500));
+  // Check if V object exists
+  const vKeys = await pg.evaluate(() => Object.keys(window.V || {}));
+  console.log('V keys:', vKeys);
+  // Check getCurrentUser
+  const user = await pg.evaluate(() => {
+    try {
+      const s = sessionStorage.getItem('cyberint.session.v1');
+      return s ? JSON.parse(s) : null;
+    } catch(e) { return e.message; }
+  });
+  console.log('getCurrentUser result:', user);
+  // Check for JS errors
+  const errors = await pg.evaluate(() => window.__testErrors || []);
+  console.log('Page errors:', errors);
+  // Check if render function exists
+  const hasRender = await pg.evaluate(() => typeof window.render === 'function');
+  console.log('render function exists:', hasRender);
+  // Check S object
+  const sKeys = await pg.evaluate(() => Object.keys(window.S || {}));
+  console.log('S keys:', sKeys);
+  // Check if app.js variables are global
+  const hasKEY = await pg.evaluate(() => typeof window.KEY !== 'undefined');
+  console.log('KEY global:', hasKEY);
+  const hasDollar = await pg.evaluate(() => typeof window.$ !== 'undefined');
+  console.log('$ global:', hasDollar);
+  // Try to execute app.js code directly
+  const appJsContent = await pg.evaluate(() => {
+    const scripts = document.querySelectorAll('script[src*="app.js"]');
+    return scripts.length;
+  });
+  console.log('app.js script tags:', appJsContent);
+  // Check document.scripts
+  const scriptInfo = await pg.evaluate(() => {
+    const scripts = Array.from(document.scripts);
+    return scripts.map(s => ({ src: s.src, type: s.type, text: s.text?.substring(0, 50) }));
+  });
+  console.log('All scripts:', JSON.stringify(scriptInfo, null, 2));
+  // Try to eval app.js content
+  const appJsText = await pg.evaluate(async () => {
+    const resp = await fetch('assets/app.js');
+    return resp.text();
+  });
+  console.log('app.js first 200 chars:', appJsText.substring(0, 200));
+  // Try to execute a simple test
+  const testGlobal = await pg.evaluate(() => {
+    try {
+      // This should create a global if not in strict mode
+      var testVar = 'hello';
+      return window.testVar;
+    } catch(e) {
+      return 'Error: ' + e.message;
+    }
+  });
+  console.log('Global var test:', testGlobal);
 const routes=['home','start','modules','module-0','module-1','module-20','lab','reference','links','checks','workbook','capstone','final','tracker','certificate','career','organizer','updates','search','flash','log','extras','secrets'];
 let fail=0;
 for(const r of routes){await pg.evaluate(h=>location.hash=h,r);await pg.waitForTimeout(60);

@@ -84,7 +84,9 @@ function getCurrentUser() {
 function requireAuth() {
   const user = getCurrentUser();
   if (!user) {
-    location.href = 'login.html';
+    if (!location.pathname.endsWith('login.html')) {
+      location.href = 'login.html';
+    }
     return null;
   }
   return user;
