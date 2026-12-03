@@ -113,6 +113,68 @@ Branded for **Datta Guru Tech Solution** (https://www.dattaguruit.co.in/):
 
 ---
 
+## Deployment & Hosting (Zero-Cost)
+
+### Recommended: GitHub Pages (Free Forever)
+
+**Already configured** — automatic deployment on every push to `main`:
+
+1. Go to: https://github.com/ShashankD210/DGTSCyberSecurityInternship/settings/pages
+2. Source: **GitHub Actions** (already selected by workflow)
+3. Your site will be live at: **https://shashankd210.github.io/DGTSCyberSecurityInternship/**
+
+The workflow (`.github/workflows/pages.yml`) builds the single-file `hosted/index.html` and deploys it automatically.
+
+---
+
+### Alternative Zero-Cost Platforms
+
+| Platform | Free Tier Limits | Best For | Deploy Command |
+|----------|------------------|----------|----------------|
+| **GitHub Pages** | Unlimited bandwidth, 1GB storage | GitHub repos, custom domains | Auto via Actions |
+| **Cloudflare Pages** | Unlimited requests, 500 builds/mo | Edge performance, Workers | `wrangler pages deploy current-v1.1.0/hosted` |
+| **Netlify** | 100GB bandwidth, 300 build mins/mo | Forms, edge functions | Drag `current-v1.1.0/hosted/` to dashboard |
+| **Vercel** | 100GB bandwidth, unlimited personal | Edge network, analytics | `vercel --prod current-v1.1.0/hosted` |
+| **Firebase Hosting** | 10GB storage, 360MB/day transfer | Google ecosystem | `firebase deploy --only hosting` |
+
+**All support:** Custom domains, HTTPS, global CDN, zero server maintenance.
+
+---
+
+### Quick Deploy (Manual)
+
+```bash
+# GitHub Pages (after enabling in repo settings)
+# Just push to main - workflow handles it
+
+# Cloudflare Pages
+npx wrangler pages deploy current-v1.1.0/hosted --project-name=dgts-cyber-internship
+
+# Netlify (drag-and-drop)
+# 1. Go to app.netlify.com/drop
+# 2. Drop current-v1.1.0/hosted/ folder
+
+# Vercel
+npx vercel --prod current-v1.1.0/hosted
+
+# Firebase
+firebase init hosting  # select current-v1.1.0/hosted as public dir
+firebase deploy --only hosting
+```
+
+---
+
+### Security Headers
+
+The `_headers` file (in `cyber-internship-app/`) provides CSP, HSTS, and other security headers. Copy to your platform:
+
+- **Netlify/Cloudflare Pages**: Works automatically from `_headers`
+- **GitHub Pages**: Add via `_headers` in repo root or use `next.js` middleware equivalent
+- **Vercel**: Create `vercel.json` with headers
+- **Firebase**: Configure in `firebase.json`
+
+---
+
 ## Testing
 
 ```bash
@@ -130,16 +192,6 @@ npm run test:all       # All three suites
 ```
 
 Expected output: `ALL CHECKS PASSED`
-
----
-
-## Deployment
-
-See `current-v1.1.0/cyber-internship-app/docs/DEPLOYMENT.md` for:
-- Static hosting (Netlify, Cloudflare Pages, GitHub Pages, Vercel)
-- Security headers (`_headers` file)
-- Release checklist
-- Licence selection
 
 ---
 
