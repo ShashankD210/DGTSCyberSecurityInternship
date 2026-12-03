@@ -1,0 +1,14 @@
+# GitHub Pages robots.txt
+User-agent: *
+Allow: /
+
+# Sitemap (optional - create if needed)
+# Sitemap: https://shashankd210.github.io/DGTSCyberSecurityInternship/sitemap.xml
+
+# Disallow admin/auth pages
+Disallow: /login.html
+Disallow: /assets/firebase.js
+Disallow: /assets/auth.js
+Disallow: /content/
+Disallow: /tests/
+Disallow: /scripts/

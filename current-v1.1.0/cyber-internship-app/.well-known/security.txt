@@ -1,0 +1,7 @@
+# Security contact for DGTSCyberSecurityInternship
+Contact: mailto:security@dattaguruit.co.in
+Expires: 2027-12-31T23:59:59.000Z
+Preferred-Languages: en
+Canonical: https://github.com/ShashankD210/DGTSCyberSecurityInternship/.well-known/security.txt
+Policy: https://github.com/ShashankD210/DGTSCyberSecurityInternship/blob/main/SECURITY.md
+Acknowledgments: https://github.com/ShashankD210/DGTSCyberSecurityInternship/security/advisories
