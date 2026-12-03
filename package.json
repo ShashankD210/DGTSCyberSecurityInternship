@@ -1,0 +1,10 @@
+{
+  "name": "dgts-cyber-internship",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Root package.json for Cloudflare Pages deployment",
+  "scripts": {
+    "build": "cd current-v1.1.0/cyber-internship-app && npm ci && npm run build:hosted",
+    "build:hosted": "cd current-v1.1.0/cyber-internship-app && npm run build:hosted"
+  }
+}
