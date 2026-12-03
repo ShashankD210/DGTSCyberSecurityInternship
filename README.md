@@ -187,9 +187,17 @@ DGTSCyberSecurityInternship/
 2. **Connect to Git** → Select `ShashankD210/DGTSCyberSecurityInternship`
 3. **Configure**:
    - Project name: `dgts-cyber-internship`
-   - Build command: `npm run build:hosted`
+   - Build command: `npm run build`
    - Build output directory: `current-v1.1.0/hosted`
-4. **Save and Deploy**
+   - Root directory: (leave blank)
+4. **Settings → Builds & deployments → Edit**:
+   - Change **Deploy command** from `npx wrangler deploy` to:
+     ```
+     npx wrangler pages deploy current-v1.1.0/hosted --project-name=dgts-cyber-internship --branch=main
+     ```
+5. **Save and Deploy**
+
+> **Note**: The default Cloudflare Pages deploy command (`npx wrangler deploy`) is for Workers, not Pages. You must change it to `npx wrangler pages deploy` for static site deployment.
 
 ---
 
