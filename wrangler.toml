@@ -1,0 +1,6 @@
+name = "dgts-cyber-internship"
+compatibility_date = "2024-12-01"
+pages_build_output_dir = "current-v1.1.0/hosted"
+
+[build]
+command = "npm run build"
