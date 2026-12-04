@@ -71,7 +71,8 @@ async function restoreProgress(token, originalProgress) {
     if (result.response.status !== 204) throw new Error("A staging test progress cleanup request failed.");
   } else {
     const result = await apiRequest("/v1/progress", token, {
-      method: "PUT", body: JSON.stringify({ progress: originalProgress })
+      method: "PUT", body: JSON.stringify({ progress: originalProgress?.schema_version === 1
+        ? originalProgress : { schema_version: 1, data: originalProgress } })
     });
     if (!result.response.ok) throw new Error("A staging test progress restoration request failed.");
   }
@@ -133,10 +134,10 @@ try {
 
   const [writeA, writeB] = await Promise.all([
     apiRequest("/v1/progress", tokenA, {
-      method: "PUT", body: JSON.stringify({ progress: { staging_acceptance_marker: markerA } })
+      method: "PUT", body: JSON.stringify({ progress: { schema_version: 1, data: { staging_acceptance_marker: markerA } } })
     }),
     apiRequest("/v1/progress", tokenB, {
-      method: "PUT", body: JSON.stringify({ progress: { staging_acceptance_marker: markerB } })
+      method: "PUT", body: JSON.stringify({ progress: { schema_version: 1, data: { staging_acceptance_marker: markerB } } })
     })
   ]);
   assert(writeA.response.ok && writeA.body?.saved === true, "Learner A progress write failed.");
@@ -145,12 +146,12 @@ try {
   const [readA, readB] = await Promise.all([
     apiRequest("/v1/progress", tokenA), apiRequest("/v1/progress", tokenB)
   ]);
-  assert(readA.response.ok && readA.body?.progress?.staging_acceptance_marker === markerA,
+  assert(readA.response.ok && readA.body?.progress?.schema_version === 1 && readA.body?.progress?.data?.staging_acceptance_marker === markerA,
     "Learner A did not read back their own progress.");
-  assert(readB.response.ok && readB.body?.progress?.staging_acceptance_marker === markerB,
+  assert(readB.response.ok && readB.body?.progress?.schema_version === 1 && readB.body?.progress?.data?.staging_acceptance_marker === markerB,
     "Learner B did not read back their own progress.");
-  assert(readA.body.progress.staging_acceptance_marker !== markerB &&
-         readB.body.progress.staging_acceptance_marker !== markerA,
+  assert(readA.body.progress.data.staging_acceptance_marker !== markerB &&
+         readB.body.progress.data.staging_acceptance_marker !== markerA,
     "Cross-learner progress isolation failed.");
 
   const forged = await apiRequest("/v1/progress", tokenA, {

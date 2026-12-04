@@ -46,3 +46,8 @@ The authenticated acceptance step also writes a redacted evidence report to the 
 
 
 The post-apply verifier is intentionally stricter than a presence-only check. It validates each required policy's table, command and authenticated role; checks that triggers are attached to the expected relation and call the expected function; verifies the exact application-role enum; checks that security-definer routines pin an empty `search_path`; and checks anonymous, authenticated and function execution grants (including the restricted profile-column update). It is catalog verification only: it does not prove row-level outcomes. The disposable PostgreSQL pgTAP matrix and a separate staging run remain required for behavioral authorization evidence.
+
+
+## Learner progress API contract
+
+New progress writes use a versioned envelope: `{ "progress": { "schema_version": 1, "data": { ... } } }`. The API rejects unversioned writes and unknown schema versions. The `data` value must be a JSON object; nested structures are bounded (maximum depth 12, 5,000 visited values, 1,000 items per array, 200 keys per object, 128-character keys and 16,384-character strings), and prototype-sensitive keys are rejected. The request body remains subject to the 64 KiB limit. This is a transport/storage contract, not a claim that journals or reflections are approved for cloud collection. Existing records can still be read; the staging acceptance helper wraps a legacy snapshot in version 1 when restoring it. Any future schema change must add explicit compatibility/migration tests before deployment.

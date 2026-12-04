@@ -80,7 +80,7 @@ The highest-risk gap is the boundary between the existing static demo and the pr
 ### Phase 5 — consent-based learner progress synchronization
 
 - [ ] Add explicit opt-in before any progress is sent to the cloud.
-- [ ] Define a versioned progress schema and payload validation.
+- [x] Define a versioned progress schema and payload validation (Worker API v1 envelope, bounded nesting/collections/strings, prototype-key rejection and regression coverage).
 - [ ] Implement initial pull, push, conflict handling and offline retry behavior.
 - [ ] Keep journals/reflections local-only unless a separate informed choice is approved.
 - [ ] Implement export, account deletion and sync revocation flows.

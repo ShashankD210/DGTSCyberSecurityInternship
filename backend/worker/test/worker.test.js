@@ -120,14 +120,39 @@ test("progress endpoint returns an empty result without creating a record", asyn
 
 test("progress writes derive ownership from verified token", async () => {
   const response = await worker.fetch(request("/v1/progress", "PUT", "Bearer " + signedToken, {
-    progress: { completed: ["module-1"] }
+    progress: { schema_version: 1, data: { completed: ["module-1"] } }
   }), env);
   assert.equal(response.status, 200);
   const call = upstreamCalls.at(-1);
   const written = JSON.parse(call.init.body);
   assert.equal(written.user_id, userId);
-  assert.deepEqual(written.progress, { completed: ["module-1"] });
+  assert.deepEqual(written.progress, { schema_version: 1, data: { completed: ["module-1"] } });
   assert.equal(Object.hasOwn(written, "role"), false);
+});
+
+
+test("progress writes require the supported versioned envelope", async () => {
+  let deeplyNested = "x";
+  for (let depth = 0; depth < 14; depth += 1) deeplyNested = { next: deeplyNested };
+  for (const progress of [
+    { completed: ["legacy-unversioned"] },
+    { schema_version: 2, data: {} },
+    { schema_version: 1, data: [] },
+    { schema_version: 1, data: { nested: deeplyNested } }
+  ]) {
+    const response = await worker.fetch(request("/v1/progress", "PUT", "Bearer " + signedToken, { progress }), env);
+    assert.equal(response.status, 400);
+    assert.deepEqual(await response.json(), { error: "invalid_payload" });
+  }
+});
+
+test("progress writes reject prototype-sensitive keys", async () => {
+  const data = JSON.parse('{"__proto__":{"polluted":true}}');
+  const response = await worker.fetch(request("/v1/progress", "PUT", "Bearer " + signedToken, {
+    progress: { schema_version: 1, data }
+  }), env);
+  assert.equal(response.status, 400);
+  assert.deepEqual(await response.json(), { error: "invalid_payload" });
 });
 
 test("progress payloads above the body limit are rejected", async () => {
