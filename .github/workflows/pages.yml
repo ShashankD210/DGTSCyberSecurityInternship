@@ -44,6 +44,7 @@ jobs:
           node --check assets/auth.js
           node --check assets/login.js
           node --check assets/firebase.js
+          node --check scripts/verify-pages-deployment.js
         working-directory: current-v1.1.0/cyber-internship-app
 
       - name: Check security configuration
