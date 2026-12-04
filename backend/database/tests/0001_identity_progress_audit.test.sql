@@ -210,8 +210,13 @@ SELECT extensions.ok(
   AND NOT has_table_privilege('anon', 'public.user_roles', 'SELECT')
   AND NOT has_table_privilege('anon', 'public.mentor_assignments', 'SELECT')
   AND NOT has_table_privilege('anon', 'public.learner_progress', 'SELECT')
-  AND NOT has_table_privilege('anon', 'public.audit_events', 'SELECT'),
-  'anonymous role has no SELECT grants on protected tables'
+  AND NOT has_table_privilege('anon', 'public.audit_events', 'SELECT')
+  AND NOT has_table_privilege('anon', 'public.profiles', 'INSERT')
+  AND NOT has_table_privilege('anon', 'public.user_roles', 'INSERT')
+  AND NOT has_table_privilege('anon', 'public.mentor_assignments', 'INSERT')
+  AND NOT has_table_privilege('anon', 'public.learner_progress', 'INSERT')
+  AND NOT has_table_privilege('anon', 'public.audit_events', 'INSERT'),
+  'anonymous role has no read or insert grants on protected tables'
 );
 
 SET LOCAL ROLE anon;
