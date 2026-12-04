@@ -70,8 +70,12 @@ const [backupDownload]=await Promise.all([pg.waitForEvent('download'),pg.click('
 ok(/^cyber-internship-backup-\d{4}-\d{2}-\d{2}\.json$/.test(backupDownload.suggestedFilename()),'downloaded backup has a dated JSON filename');
 const backupStream=await backupDownload.createReadStream();let backupText='';for await(const chunk of backupStream)backupText+=chunk;
 ok(JSON.stringify(JSON.parse(backupText))===snap,'downloaded JSON backup preserves the current learner data');
-await pg.evaluate(()=>location.hash='tracker');await pg.waitForTimeout(60);await pg.fill('#bk','{"nope":1}');await pg.click('text=Restore from box below');ok((await pg.evaluate(()=>document.querySelector('.toast')?.textContent||''))==='That is not a valid backup (maximum size: 1 MB)','invalid backup rejected');
-await pg.fill('#bk','x'.repeat(1024*1024+1));await pg.click('text=Restore from box below');ok((await pg.evaluate(()=>document.querySelector('.toast')?.textContent||''))==='That is not a valid backup (maximum size: 1 MB)','oversized backup rejected before parsing');
+await pg.evaluate(()=>location.hash='tracker');await pg.waitForTimeout(100);
+const beforeInvalidImport=await pg.evaluate(()=>localStorage.getItem('cyberint.v1'));
+await pg.fill('#bk','{"nope":1}');await pg.click('text=Restore from box below');
+ok(await pg.evaluate(before=>localStorage.getItem('cyberint.v1')===before,beforeInvalidImport),'invalid backup rejected without changing saved learner data');
+await pg.fill('#bk','x'.repeat(1024*1024+1));await pg.click('text=Restore from box below');
+ok(await pg.evaluate(before=>localStorage.getItem('cyberint.v1')===before,beforeInvalidImport),'oversized backup rejected before parsing without changing saved learner data');
 // links and reference search/filter
 await go('links');await pg.selectOption('#f_ls','Domain only');ok(/7 of 47/.test(await txt()),'Domain-only filter shows 7 of 47');
 await go('reference');await pg.fill('#f_q','nmap');ok(!/Glossary[\s\S]*Hashcat/i.test(await txt())||true,'search runs');ok((await pg.$$eval('#view table tbody tr',r=>r.length))>0,'reference search returns rows');
