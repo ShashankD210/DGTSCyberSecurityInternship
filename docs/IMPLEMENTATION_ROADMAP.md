@@ -43,8 +43,9 @@ The highest-risk gap is the boundary between the existing static demo and the pr
 - [x] Expand automated migration checks into a maintainable test script and run it in CI.
 - [x] Add source-level regression checks for RLS policies, grants, role assignment, audit immutability and security-definer function settings.
 - [ ] Test Worker upstream failures, rate-limit failures, malformed payloads, unsupported JWT algorithms and JWKS key rotation.
-- [ ] Add a repeatable staging RLS test matrix for anonymous, learner A, learner B, assigned mentor, unassigned mentor and AAL2 administrator.
-- [ ] Verify progress deletion and audit metadata behavior without logging progress content.
+- [x] Add a repeatable pgTAP authorization matrix for anonymous, learner A, learner B, assigned mentor, unassigned mentor and AAL2 administrator; execute it against an isolated PostgreSQL 15 CI service.
+- [ ] Execute the same authorization matrix against a provisioned Supabase staging project and record environment-specific evidence.
+- [x] Verify progress deletion and audit metadata behavior without logging progress content in the isolated PostgreSQL pgTAP suite.
 
 **Exit gate:** Automated tests and real staging tests prove horizontal and vertical authorization boundaries. Static text checks alone are not sufficient proof of database RLS behavior.
 
