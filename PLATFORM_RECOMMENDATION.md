@@ -1,122 +1,87 @@
-# Platform Recommendation: GitHub Pages + Firebase (Best Zero-Cost Stack)
+# Hosting and platform decision
 
-## Why This Combination Wins
+**Decision date:** 4 December 2026  
+**Application:** Cyber Internship Companion  
+**Decision:** Cloudflare Pages (static site) + GitHub (source/CI) for the current release. Add Supabase Auth/Postgres only when multi-device accounts are genuinely required.
 
-| Requirement | GitHub Pages | Firebase | Combined |
-|-------------|--------------|----------|----------|
-| **Cost** | Free forever | Free tier | **$0/month** |
-| **Static hosting** | ✅ Native | ✅ Via SDK | ✅ Perfect |
-| **Global CDN** | ✅ Fastly | ✅ Google | ✅ Worldwide |
-| **Custom domain** | ✅ Free SSL | ✅ Free SSL | ✅ Both |
-| **Database** | ❌ None | ✅ Firestore | ✅ Serverless |
-| **Auth** | ❌ None | ✅ Built-in | ✅ Secure |
-| **CI/CD** | ✅ Actions | ❌ Not needed | ✅ Automated |
-| **Scale** | Unlimited | 1K+ users free | ✅ Grows with you |
-| **Maintenance** | Zero | Zero | ✅ Zero ops |
+## Executive recommendation
 
-## Architecture
+Use **Cloudflare Pages Free** as the primary zero-cost static host for this repository. Connect the existing private GitHub repository through Cloudflare's Git integration, set the production branch to `main`, and use branch/PR preview deployments for review. Keep GitHub Pages as a temporary fallback until the Cloudflare deployment is configured and verified.
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    USER REQUEST                              │
-└──────────────────────────┬──────────────────────────────────┘
-                           ▼
-┌─────────────────────────────────────────────────────────────┐
-│              GITHUB PAGES (Static Hosting)                   │
-│  • index.html, assets/, content/                             │
-│  • Global CDN (Fastly)                                       │
-│  • HTTPS, custom domain, zero config                         │
-└──────────────────────────┬──────────────────────────────────┘
-                           ▼
-┌─────────────────────────────────────────────────────────────┐
-│              FIREBASE FIRESTORE (Database)                   │
-│  • Real-time sync across devices                             │
-│  • User isolation via security rules                         │
-│  • Offline-first with localStorage fallback                  │
-│  • 1GB storage, 50K reads/day free                           │
-└─────────────────────────────────────────────────────────────┘
-```
+Why Cloudflare Pages is the best fit for this project:
+- It supports private GitHub repositories and automatic branch deployments/previews.
+- Static asset requests are free and unlimited on Pages; the Free plan currently allows up to 500 builds per month and one concurrent build.
+- It supports custom response headers through the `_headers` file.
+- It avoids publishing this private repository just to use a free static host.
+- It provides a low-friction path to Cloudflare Workers for a future API.
 
-## Alternatives Considered (and why not)
+**Important:** Cloudflare's current guidance recommends Workers + Workers Static Assets for new full-stack applications. Pages remains a practical fit for this existing static-only app. If the project is rebuilt as a full-stack application, use Workers Static Assets + Workers rather than adding Pages Functions to a new design.
 
-| Platform | Pros | Cons | Verdict |
-|----------|------|------|---------|
-| **Netlify + Supabase** | Great DX, forms | Build minutes limit | 2nd choice |
-| **Cloudflare Pages + D1** | Edge workers | D1 not GA, SQL only | Wait for GA |
-| **Vercel + PlanetScale** | Best DX | Costs at scale | Overkill |
-| **Azure Static Web Apps** | Integrated API | Complex pricing | Not zero-cost |
-| **AWS Amplify** | Full stack | Complex, costs | Overkill |
+## Free-tier comparison
 
-## Optimizations Already Applied
+| Platform | Fit for this repository | Important free-tier caveat | Recommendation |
+|---|---|---|---|
+| Cloudflare Pages | Static app, private GitHub integration, previews, headers | 500 builds/month; one concurrent build; Pages Functions consume Workers quota | **First choice** |
+| GitHub Pages | Very simple static site | GitHub Free Pages is for public repositories; soft 100 GB/month bandwidth and 1 GB published-site limits; not intended for SaaS or sensitive transactions | Keep as fallback only |
+| Netlify | Static site, previews, headers | Free plan quotas and feature limits can change; monitor build/bandwidth usage | Good alternative |
+| Vercel | Frontend previews and framework hosting | Hobby plan is intended for personal/non-commercial use; verify eligibility and current quotas | Not first choice |
+| Supabase | Future authentication + PostgreSQL | Free projects may pause after one week of inactivity; 500 MB DB, 50,000 MAU and 5 GB egress shown on current pricing; no automatic backups on Free | Add only when cloud accounts are required |
+| Firebase | Authentication and document database | Separate product quotas and rules; current project intentionally disables Firestore sync until UID ownership and rules are implemented | Not enabled now |
 
-### 1. GitHub Actions Workflow (`.github/workflows/pages.yml`)
-- Auto-deploys on push to `main`
-- Builds single-file `hosted/index.html`
-- Zero manual steps
+Free tiers are subject to provider policy, quotas, eligibility, and change. They are not uptime or backup guarantees. A custom domain name is normally a separate recurring cost; use the provider's free subdomain if the budget must remain exactly zero.
 
-### 2. Firebase Integration (`assets/firebase.js`)
-- Hybrid storage: localStorage + Firestore
-- Debounced sync (5s after changes)
-- Works offline automatically
-- Security rules template included
+## Target hosting stack
 
-### 3. Performance Optimizations
-- Single-file hosted build (154KB)
-- All CSS/JS inlined
-- Strict CSP headers
-- Service worker for offline
-- PWA manifest for installability
+### Phase 1 — zero-cost static release
+- **Hosting/CDN:** Cloudflare Pages Free.
+- **Source control:** Existing private GitHub repository.
+- **CI:** GitHub Actions for syntax, HTML, Playwright and security checks.
+- **Preview:** Cloudflare branch/PR preview deployments.
+- **Content:** Static files and JSON in the repository.
+- **Learner progress:** Browser-local storage with export/import backup.
+- **Identity:** No production account system in this phase. The current browser-local login is demo-only.
 
-### 4. Security
-- CSP via meta tags (works on GitHub Pages)
-- Firestore rules: user isolation
-- PBKDF2 (100k iterations) password hashing
-- No secrets in repo
+### Phase 2 — only if multi-device identity is required
+- **Authentication + data:** Supabase Auth + PostgreSQL with Row Level Security (RLS).
+- **Privileged operations:** Cloudflare Worker API or Supabase Edge Functions; never expose service-role credentials to the browser.
+- **Bot protection:** Cloudflare Turnstile with server-side token validation for public signup/contact endpoints.
+- **Uploads:** Add Cloudflare R2 only if users need file uploads; private buckets and short-lived signed URLs.
+- **Secrets:** Provider secret stores / GitHub Actions secrets; never commit secrets.
 
-## Quick Setup Checklist
+Do not introduce a database, API, or authentication provider merely to host a static learning resource. Keep the current app offline-first until there is a defined business requirement for cross-device accounts.
 
-### GitHub Pages (1 click)
-1. Repo Settings → Pages → Source: **GitHub Actions**
-2. Done! Live at `https://shashankd210.github.io/DGTSCyberSecurityInternship/`
+## Deployment configuration for current app
 
-### Firebase (5 minutes)
-1. Console → New project: `dgts-cyber-internship`
-2. Build → Firestore → Create database (test mode)
-3. Build → Authentication → Enable Email/Password
-4. Project Settings → Web app → Copy config
-5. Paste into `assets/firebase.js` (replace placeholders)
-6. Firestore → Rules → Paste from `FIREBASE_SETUP.md` → Publish
+Cloudflare Pages project settings:
+- Repository: `ShashankD210/DGTSCyberSecurityInternship`
+- Production branch: `main` (do not choose the feature branch)
+- Root directory: `current-v1.1.0/cyber-internship-app`
+- Build command: leave blank for static source publishing, or use the existing verified hosted build only if the output directory is deliberately changed.
+- Build output directory: `.` for the app root, if deploying the app source directly.
+- Preview branches: enable for feature branches / pull requests.
+- Production deployment: protected by PR review and passing CI.
 
-### Custom Domain (Optional, Free)
-1. GitHub Pages → Custom domain: `internship.dattaguruit.co.in`
-2. Add CNAME: `shashankd210.github.io`
-3. Firebase → Authentication → Authorized domains: add your domain
+The existing hosted artifact is under `current-v1.1.0/hosted`; do not set it as the output directory unless it is confirmed to contain every page and asset required by the intended user journey. Prefer publishing the app root so `landing.html`, `login.html`, assets, content and PWA files remain together.
 
-## Monitoring (Free)
+## Cutover checklist
 
-| Tool | Purpose | Cost |
-|------|---------|------|
-| **GitHub Actions** | Build status | Free |
-| **Firebase Console** | DB usage, auth | Free |
-| **PageSpeed Insights** | Performance | Free |
-| **Lighthouse CI** | CI quality gate | Free (via Actions) |
+1. Create a Cloudflare account and connect the private GitHub repository.
+2. Create the Pages project with the settings above; keep production branch as `main`.
+3. Confirm preview deployments work from the feature branch.
+4. Verify the landing page, login page, application, service worker and offline mode.
+5. Verify response headers on the deployed origin, including CSP, HSTS, nosniff and Referrer-Policy.
+6. Verify 404 routing, canonical URLs, PWA manifest and cache invalidation.
+7. Review the deployment and security checklist; only then change the public website link.
+8. Keep GitHub Pages available until Cloudflare has passed acceptance checks.
 
-## Scaling Path (When Free Tier Exceeded)
+No Cloudflare account, API token, or DNS credentials were supplied in this task. Therefore the repository documentation is prepared, but the Cloudflare project has **not** been created or deployed by this change.
 
-| Trigger | Upgrade | Cost |
-|---------|---------|------|
-| >1GB storage | Firebase Blaze (pay-as-you-go) | ~$0.18/GB |
-| >50K reads/day | Blaze | ~$0.06/100K |
-| Custom backend | Cloudflare Workers + D1 | $5/mo |
-| Enterprise SSO | Firebase Identity Platform | $0.01/MAU |
+## Official references
 
-## Verdict: **GitHub Pages + Firebase = Best Zero-Cost Stack**
-
-✅ **Zero monthly cost** at any reasonable scale
-✅ **Zero server maintenance** - fully managed
-✅ **Production-ready** - HTTPS, CDN, auth, DB
-✅ **Developer experience** - git push to deploy
-✅ **Future-proof** - scales to paid tiers seamlessly
-✅ **Skills transferable** - industry standard platforms
-
-This is the exact stack used by thousands of production apps at zero cost.
+- [Cloudflare Pages limits](https://developers.cloudflare.com/pages/platform/limits/)
+- [Cloudflare Pages Git integration](https://developers.cloudflare.com/pages/configuration/git-integration/)
+- [Cloudflare Pages build configuration](https://developers.cloudflare.com/pages/configuration/build-configuration/)
+- [Cloudflare Pages Functions pricing](https://developers.cloudflare.com/pages/functions/pricing/)
+- [GitHub Pages limits and policy](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)
+- [Supabase pricing](https://supabase.com/pricing)
+- [Cloudflare Turnstile plans](https://developers.cloudflare.com/turnstile/plans/)
