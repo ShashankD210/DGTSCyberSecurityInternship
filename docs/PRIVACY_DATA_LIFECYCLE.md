@@ -9,7 +9,7 @@ This document is an implementation checklist, not a privacy notice or legal opin
 | Public curriculum | Public static content | Repository retention |
 | Account identifier | Managed identity provider | Account lifetime, subject to deletion obligations |
 | Display name | Optional, max 80 characters | Account lifetime |
-| Progress and quiz state | Local-only until cloud sync opt-in | Define before launch |
+| Progress and quiz state | Local-only until cloud sync opt-in; proposed API writes require a versioned, bounded JSON envelope | Define before launch |
 | Journals, reflections, capstone drafts | Do not sync by default | Local-only unless a separate informed choice is approved |
 | Audit metadata | Actor, action, target and timestamp only | Define based on security and legal needs |
 | Credentials/tokens/secrets | Never stored in app progress or logs | Not applicable; never collect |
