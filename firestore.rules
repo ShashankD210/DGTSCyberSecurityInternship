@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Fail closed. The current static demo has no verified Firebase identity.
+    // Replace only after deploying the Firebase Auth integration and reviewing
+    // the UID/custom-claim rules described in FIREBASE_SETUP.md.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
