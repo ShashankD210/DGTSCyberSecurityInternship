@@ -46,6 +46,10 @@ jobs:
           node --check assets/firebase.js
         working-directory: current-v1.1.0/cyber-internship-app
 
+      - name: Check security configuration
+        run: npm run check:security-config
+        working-directory: current-v1.1.0/cyber-internship-app
+
       - name: Validate HTML structure
         run: |
           test -f index.html
