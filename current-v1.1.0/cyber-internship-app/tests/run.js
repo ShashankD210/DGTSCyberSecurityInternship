@@ -25,17 +25,17 @@ function stop(code) {
 function waitForServer(attempt = 0) {
   const req = http.get(url, res => {
     res.resume();
-    if (res.statusCode !== 200) return retry(new Error(`HTTP ${res.statusCode}`), attempt);
+    if (res.statusCode !== 200) return retry(attempt);
     console.log(`Test server ready at ${url}`);
     runSuite();
   });
-  req.on('error', err => retry(err, attempt));
+  req.on('error', () => retry(attempt));
   req.setTimeout(1000, () => req.destroy(new Error('server readiness timeout')));
 }
 
-function retry(err, attempt) {
+function retry(attempt) {
   if (attempt >= 40) {
-    console.error('Static server did not become ready:', safeLogText(err.message));
+    console.error('Static server did not become ready');
     stop(1);
     return;
   }
