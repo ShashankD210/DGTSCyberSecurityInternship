@@ -11,8 +11,14 @@ const jwk = { ...publicKey.export({ format: "jwk" }), kid: "test-key", alg: "RS2
 const b64url = (value) => Buffer.from(value).toString("base64url");
 const now = Math.floor(Date.now() / 1000);
 const claims = { iss: issuer, aud: "authenticated", sub: userId, exp: now + 600, iat: now, role: "authenticated" };
-const unsigned = [b64url(JSON.stringify({ alg: "RS256", typ: "JWT", kid: "test-key" })), b64url(JSON.stringify(claims))].join(".");
-const signedToken = unsigned + "." + sign("RSA-SHA256", Buffer.from(unsigned), privateKey).toString("base64url");
+function tokenFor(overrides = {}) {
+  const unsigned = [
+    b64url(JSON.stringify({ alg: "RS256", typ: "JWT", kid: "test-key" })),
+    b64url(JSON.stringify({ ...claims, ...overrides }))
+  ].join(".");
+  return unsigned + "." + sign("RSA-SHA256", Buffer.from(unsigned), privateKey).toString("base64url");
+}
+const signedToken = tokenFor();
 
 const originalFetch = globalThis.fetch;
 let upstreamCalls = [];
@@ -75,6 +81,17 @@ test("protected routes reject missing and invalid bearer tokens", async () => {
   assert.equal(invalid.status, 401);
 });
 
+test("rejects expired, wrong-issuer and wrong-audience JWTs", async () => {
+  for (const invalid of [
+    tokenFor({ exp: now - 1 }),
+    tokenFor({ iss: "https://attacker.example/auth/v1" }),
+    tokenFor({ aud: "admin" })
+  ]) {
+    const response = await worker.fetch(request("/v1/profile", "GET", "Bearer " + invalid), env);
+    assert.equal(response.status, 401);
+  }
+});
+
 test("protected routes fail closed when provider configuration is absent", async () => {
   const response = await worker.fetch(request("/v1/profile"), { ALLOWED_ORIGINS: origin });
   assert.equal(response.status, 503);
@@ -106,6 +123,13 @@ test("progress writes derive ownership from verified token", async () => {
   assert.equal(written.user_id, userId);
   assert.deepEqual(written.progress, { completed: ["module-1"] });
   assert.equal(Object.hasOwn(written, "role"), false);
+});
+
+test("progress payloads above the body limit are rejected", async () => {
+  const response = await worker.fetch(request("/v1/progress", "PUT", "Bearer " + signedToken, {
+    progress: { text: "x".repeat(70 * 1024) }
+  }), env);
+  assert.equal(response.status, 413);
 });
 
 test("progress writes reject role escalation and unexpected request fields", async () => {
