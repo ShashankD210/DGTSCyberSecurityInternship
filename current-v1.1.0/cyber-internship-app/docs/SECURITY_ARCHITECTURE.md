@@ -2,6 +2,8 @@
 
 Two things are covered here: **(A)** the security of the web app itself, and **(B)** the security architecture of the practice lab the program teaches learners to build. Both matter, because this program asks learners to run deliberately vulnerable machines.
 
+**Status note for the 1.1.1 refresh:** This document's earlier statements that the application has no login are historical and no longer describe the current source. The application includes a browser-local demonstration login. Its localStorage/sessionStorage identity and client-side roles are not trusted authorization controls. The public demo credentials and username-only reset flow have been removed, but this does not make the app production-ready. See [AUTHENTICATION_REMEDIATION.md](AUTHENTICATION_REMEDIATION.md) for required production controls.
+
 **Version 1.1.0 · Reviewed against the code in this repository · Not an independent audit**
 
 ---
