@@ -1,91 +1,64 @@
-# Cyber Internship Companion v1.1.1 — Security and UI refresh
+# Cyber Internship Companion v1.1.1
 
-Self-paced cybersecurity internship program as a static web app. Branded for **Datta Guru Tech Solution**.
+Self-paced cybersecurity internship learning application, branded for Datta Guru Tech Solution.
 
-## Public landing page
+## Current security status
 
-Open `landing.html` for the public-facing program overview. The landing page links into the existing internship application at `login.html`.
+The login implementation is browser-local and demonstration-only. It does not provide trusted identity, secure server-side authorization or multi-user data isolation. Public signup creates learner-level local demo accounts only. There are no default credentials. Cloud sync is disabled because the previous anonymous Firebase integration did not establish secure ownership. The repository Firestore rules deny all access.
 
-## Security status
+Do not use this static demo for real accounts, personal/confidential records or production authorization. Do not treat PBKDF2 hashes in browser storage, sessionStorage, hidden UI controls or client-side roles as production security controls.
 
-The browser-local login is a demonstration-only compatibility layer. Predictable demo credentials and username-only password reset have been removed; public registration can create learner accounts only. Cloud sync is disabled because the former anonymous Firebase flow did not securely establish document ownership. Firestore rules in the repository deny access by default.
+## Hosting
 
-Do not use this static build for real accounts, personal data, or production authorization until verified Firebase Authentication, UID-based rules and server-enforced roles are implemented. See `docs/AUTHENTICATION_REMEDIATION.md` and the root `FIREBASE_SETUP.md`.
+Recommended zero-cost static host: **Cloudflare Pages Free**, connected to the private GitHub repository with `main` as the production branch and PR previews enabled. This is a recommendation and deployment plan; the Cloudflare project has not yet been provisioned or verified.
 
-## Quick Start
+See:
+- [Hosting decision and cutover checklist](../../../PLATFORM_RECOMMENDATION.md)
+- [Target solution architecture](docs/ARCHITECTURE_TARGET.md)
+- [Target security architecture](docs/SECURITY_ARCHITECTURE_TARGET.md)
+- [Current security architecture](docs/SECURITY_ARCHITECTURE.md)
+- [Authentication remediation](docs/AUTHENTICATION_REMEDIATION.md)
+
+## Quick start
 
 ```bash
-# Run locally
-cd current-v1.1.0/cyber-internship-app && python3 -m http.server 8080
-# Open http://localhost:8080/cyber-internship-app/login.html
-
-# Or open hosted build directly
-open current-v1.1.0/hosted/index.html
+python3 -m http.server 8080
 ```
 
-## Live Demo
+Open `http://localhost:8080/landing.html` or `http://localhost:8080/login.html`.
 
-**Production**: https://shashankd210.github.io/DGTSCyberSecurityInternship/
+## Structure
 
-## Project Structure
-
-```
-cyber-internship-app/
-├── index.html              # App entry (requires login)
-├── login.html              # Login page
-├── 404.html                # SPA routing for GitHub Pages
-├── robots.txt              # SEO
-├── manifest.webmanifest    # PWA
-├── sw.js                   # Service worker
-├── _headers                # Security headers
-├── .well-known/security.txt # Vulnerability disclosure
-├── assets/
-│   ├── app.js              # Main logic
-│   ├── auth.js             # Auth (PBKDF2)
-│   ├── login.js            # Login handlers
-│   ├── firebase.js         # Disabled cloud adapter pending secure Auth
-│   ├── data.js             # All content
-│   ├── styles.css          # Navy/Gold theme
-│   └── icon.svg
-├── content/*.json          # Portable content
-├── docs/                   # Technical docs
-├── scripts/                # Build tools
-├── tests/                  # Playwright tests
-├── package.json
-├── CHANGELOG.md
-└── CONTRIBUTING.md
-```
+- `landing.html`: public program landing page.
+- `login.html`: demonstration login and learner-only local registration.
+- `index.html`: learning application shell.
+- `assets/`: application logic, styles, demo authentication adapter and disabled cloud adapter.
+- `content/`: portable curriculum content.
+- `scripts/`: build and content utilities.
+- `tests/`: Playwright smoke, behavior and offline suites.
+- `docs/`: architecture, security, deployment and QA documentation.
 
 ## Features
 
-- 20 modules across 4 weeks
-- Role-based auth (superadmin/participant)
-- PBKDF2 password hashing
-- Local progress storage with export/import backup; cloud sync disabled pending secure Firebase Auth
-- Offline-first PWA
-- CSP baseline and documented hosting security headers
-- 100-point capstone rubric
+- 20 learning modules across four weeks.
+- Learning checks, final assessment and capstone rubric.
+- Glossary, lab setup guidance and career resources.
+- Local progress storage with export/import.
+- Offline-first PWA and print styles.
 
-## Testing
+## Test and build
 
 ```bash
-npm install
+npm ci
 npx playwright install chromium
-npm test              # Smoke tests
-npm run test:behaviour # Full behaviour
-npm run test:offline   # Offline tests
-npm run test:all       # All suites
-npm run build:hosted   # Single-file build
-```
+npm run test:all
+npm run build:hosted
+``
 
-## Demo Credentials
+## Demo account setup
 
 No default demo credentials are provisioned. Create a local learner account from the login page for a non-production demonstration. Administrator provisioning is intentionally unavailable in the static client.
 
-## Theme
+## Production readiness gate
 
-Datta Guru Tech Solution: Navy `#10243a` / Cyan `#0891b2`
-
-## License
-
-See root README for license information.
+Before real user accounts or cloud learner records are enabled, implement and test managed authentication, server-side authorization, database row-level security, audit logging, privacy/retention processes, backup/restore and incident response.
