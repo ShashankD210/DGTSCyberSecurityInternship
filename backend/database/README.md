@@ -14,7 +14,7 @@ The migration is a source artifact, not an executed database change. It does not
 
 ## Automated RLS integration tests
 
-The pgTAP suite in `tests/0001_identity_progress_audit.test.sql` exercises the real PostgreSQL row-security policies under `anon` and `authenticated` roles. It covers learner-to-learner isolation, profile ownership, assigned and unassigned mentors, AAL2 administrator access, client role/assignment/audit write denial, and audit metadata on progress deletion.
+The test file sets the pgTAP extension schema on its transaction-local search path, while all application objects in the migration remain explicitly schema-qualified. The pgTAP suite in `tests/0001_identity_progress_audit.test.sql` exercises the real PostgreSQL row-security policies under `anon` and `authenticated` roles. It covers learner-to-learner isolation, profile ownership, assigned and unassigned mentors, AAL2 administrator access, client role/assignment/audit write denial, and audit metadata on progress deletion.
 
 The backend GitHub Actions workflow runs the suite against a disposable PostgreSQL 15 service. The CI-only `tests/bootstrap.sql` file supplies a minimal `auth.users`, `auth.uid()` and `auth.jwt()` surface so the repository migration can be tested without external credentials. It is a test harness, not a replacement for Supabase Auth.
 
