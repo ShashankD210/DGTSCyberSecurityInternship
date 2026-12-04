@@ -8,27 +8,28 @@
 - Pull-request CI runs JavaScript syntax, security-configuration, browser regression, accessibility and Pages-artifact checks.
 - The separate Security Analysis workflow runs CodeQL JavaScript/TypeScript analysis, an npm audit of locked direct/transitive dependencies, and dependency review on pull requests.
 - The CodeQL and dependency-audit jobs also run weekly and on demand.
-- The static app remains fail-closed: browser-local login is a demonstration, Firebase cloud sync is disabled, and Firestore rules deny all reads and writes.
+- The static app remains fail-closed: browser-local login is a demonstration, Firebase cloud sync is disabled, and Firestore rules deny all reads and writes. A separate Supabase/Cloudflare Worker backend scaffold exists under `backend/`, but it is not deployed, configured or connected to the browser application.
 - Production deployment is isolated behind the GitHub Actions `production` environment and requires Cloudflare environment secrets.
 
 A workflow being present is not proof that it has passed. Review the latest run and resolve findings before release. Configure branch protection to require the applicable validation and security checks; repository settings are outside source control and must be verified by a repository administrator.
 
-## Production identity gate — not yet enabled
+## Production identity and API gate — not yet enabled
 
-Do not activate Google sign-in, public registration for real accounts, cloud sync, or shared learner records until all items below are complete:
+The repository now contains a Supabase Auth/PostgreSQL + Cloudflare Worker implementation scaffold. It does not mean an external Supabase project, database migration, Auth provider, Worker route or frontend integration has been activated.
 
-1. Create and own the production Firebase project and web app; register the exact production hostname and approved preview domains.
-2. Enable Firebase Authentication providers intentionally (Google and/or email/password), email verification, verified email recovery, abuse protections and MFA for privileged staff.
-3. Add only public Firebase web-app runtime configuration to the deployment environment. Never commit Admin SDK service-account JSON, private keys, OAuth client secrets or service-role credentials.
-4. Implement provider SDK initialization and explicit sign-in/sign-out/error/session-expiry flows. Keep the current Google controls disabled until the integration is tested.
-5. Verify Firebase ID tokens on a trusted backend before authorizing any sensitive operation. A static site and client-side role checks cannot provide this boundary.
-6. Provision admin/mentor roles through a trusted operator process. Public signup must never accept a role or grant elevated privileges.
-7. Key user data by verified Firebase UID. Replace deny-all Firestore rules only after writing and emulator-testing ownership and field-level restrictions.
-8. Add tests for anonymous access, cross-user read/write, role escalation, expired/revoked sessions, account recovery and administrator-only actions.
-9. Add audit events, rate limiting/abuse monitoring, backup/restore, retention/deletion and an incident-response process.
-10. Complete privacy/legal review and publish an accurate privacy notice before collecting learner personal data.
+Before enabling real accounts or shared learner records:
+1. Create separate Supabase staging and production projects; configure approved redirect URLs, email verification, verified recovery, anti-abuse/CAPTCHA and MFA for mentor/admin accounts.
+2. Apply and test the reviewed SQL migration in staging. Verify the new-user trigger grants only the learner role.
+3. Provision mentor/admin roles and mentor assignments only through a trusted operator process; never accept role fields from public signup or user-editable metadata.
+4. Deploy the Worker with SUPABASE_URL, SUPABASE_ISSUER, ALLOWED_ORIGINS, and a publishable/anon key stored as a Worker secret. Never use a service-role key for normal learner requests.
+5. Configure an exact origin allowlist and a rate-limit binding; verify JWT signing keys, issuer, audience, expiry and RLS behavior.
+6. Test anonymous access, expired/invalid tokens, learner-to-learner access, mentor assignment boundaries, role escalation, audit immutability and deletion.
+7. Require Supabase AAL2/MFA for all privileged staff workflows; do not add admin endpoints until their own server-side authorization and tests exist.
+8. Integrate the frontend Auth SDK and progress sync only after staging tests and privacy approval. Keep reflections/journals local-only by default and require explicit cloud-sync consent.
+9. Add export, correction, deletion, retention and tested backup/restore procedures before collecting real learner data.
+10. Publish the privacy notice and complete an India DPDPA applicability/legal review with qualified counsel.
 
-If a trusted backend is not being built, keep cloud sync disabled and retain local export/import only. Do not treat a Firebase client SDK or hidden UI button as server-side authorization.
+The current browser-local username/password flow remains a compatibility demo and cannot authorize API or database access. Firebase sync remains disabled; do not re-enable it or loosen Firestore deny-all rules as a shortcut.
 
 ## Hosting and release gate
 
