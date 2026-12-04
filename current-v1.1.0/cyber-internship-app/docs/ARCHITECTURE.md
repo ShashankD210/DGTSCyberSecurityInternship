@@ -1,3 +1,5 @@
+> **Current status clarification (4 December 2026):** This document describes the static learning-app architecture and must be read together with [ARCHITECTURE_TARGET.md](ARCHITECTURE_TARGET.md). The current browser-local login is demo-only; cloud sync is disabled; Firestore denies all access; there is no trusted API or server-side role enforcement. The recommended zero-cost host is Cloudflare Pages Free. Phase 2 identity/API/database components are proposed, not implemented.
+
 # Architecture
 
 **Product:** Cyber Internship Companion, a self-paced cybersecurity internship program as a web app.
