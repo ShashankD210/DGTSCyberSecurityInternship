@@ -1,7 +1,7 @@
 # Target solution architecture
 
 **Application:** Cyber Internship Companion  
-**Status:** Proposed target architecture. The current release is static-only; Phase 2 services are not implemented.  
+**Status:** Phase 2 repository scaffold implemented; external services are not provisioned, deployed or connected. The current learner-facing release remains static-only.  
 **Decision date:** 4 December 2026
 
 ## 1. Principles
@@ -31,7 +31,7 @@ Current facts:
 - Browser-local login is demo-only, not a trusted identity provider.
 - Client-side roles and session storage can be modified by the user.
 - Firebase sync is disabled and Firestore rules deny all access.
-- There is no trusted application API or server-side role enforcement.
+- There is no active/deployed trusted application API or server-side role enforcement in the current learner-facing release.
 - Do not enter real personal, confidential, credential or regulated data.
 
 ## 3. Phase 1 hosting architecture
@@ -70,7 +70,17 @@ flowchart TB
 - **Database:** PostgreSQL stores accounts, enrolments, progress, assessments and audit events. Use migrations, constraints, indexes and RLS. Separate test and production projects when moving beyond experimentation.
 - **Files:** Add private object storage only when needed. Use random object keys, MIME/size validation, malware scanning where appropriate and short-lived signed URLs.
 
-## 5. Repository structure — target
+## 5. Phase 2 implementation status
+
+Implemented in the repository under `backend/`:
+- Cloudflare Worker API foundation with asymmetric RS256/ES256 Supabase JWT verification, issuer/audience/expiry checks, strict CORS allowlist, bounded progress payloads and owner-derived identity.
+- Supabase PostgreSQL migration for learner-only signup defaults, profiles, roles, mentor assignments, owner-scoped progress, RLS policies and metadata-only audit triggers.
+- Automated Worker tests and a dedicated GitHub Actions validation workflow.
+- Setup, activation, privacy, retention and recovery runbooks.
+
+Not yet implemented or activated: Supabase project/Auth configuration, actual migration execution, staging RLS integration tests, Cloudflare Worker deployment/custom domain, frontend managed-auth UI, opt-in progress synchronization, admin/mentor API endpoints, operational backups and production monitoring. Do not treat the scaffold as a live production service.
+
+## 6. Repository structure — target
 
 Adopt incrementally; do not move files just for cosmetic consistency.
 
@@ -104,7 +114,7 @@ DGTSCyberSecurityInternship/
 └── README.md
 ```
 
-## 6. Data flows and required controls
+## 7. Data flows and required controls
 
 | Flow | Source → destination | Required control |
 |---|---|---|
@@ -116,12 +126,12 @@ DGTSCyberSecurityInternship/
 | File upload | Browser → signed URL → private bucket | Short expiry, type/size allowlist, scanning |
 | Audit | Trusted service → audit store | Append-only permissions; never log secrets/tokens |
 
-## 7. Availability and recovery
+## 8. Availability and recovery
 - Keep Git history and tagged releases for source recovery.
 - Schedule database exports/backups before accepting important learner records; test restore, not just backup creation.
 - Keep static curriculum usable during API outages and preserve unsynced local work.
 - Free-tier services may pause, throttle or reject requests at quotas. Define a budget and migration trigger.
 - Do not promise RPO, RTO or SLA values until measured and contractually supported.
 
-## 8. Decision
+## 9. Decision
 Deploy the existing static app to Cloudflare Pages. Do not build Phase 2 as part of a hosting-only change. Add Supabase Auth/Postgres and a Worker API only when cross-device accounts, mentor workflows or centralized records are approved requirements.

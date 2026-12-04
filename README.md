@@ -8,7 +8,8 @@
 - Learner progress is stored locally in the browser and can be exported/imported.
 - Browser-local login is a demonstration-only compatibility layer; it is not production authentication.
 - Firebase cloud sync is disabled. Firestore rules deny all access.
-- No server-side role enforcement or production API is currently implemented.
+- A Cloudflare Worker API and Supabase PostgreSQL/RLS migration foundation now exist in `backend/`; they are not deployed or connected to the browser app.
+- No production identity provider, active API, or shared learner database is configured.
 - Do not enter real personal, confidential, credential or regulated data in the demo.
 
 ## Recommended zero-cost hosting
@@ -17,7 +18,7 @@
 
 Cloudflare Pages is appropriate for the current static application. Static asset requests are free and unlimited under the current Pages plan; the Free plan has build concurrency and monthly build limits. Free-tier limits and terms can change. A custom domain name may still cost money.
 
-No Cloudflare project or deployment has been created as part of this repository documentation update. The current published URL must not be described as Cloudflare-hosted until the deployment is verified.
+A Cloudflare Pages deployment has not yet been verified. GitHub Actions requires account-scoped Cloudflare secrets before it can deploy. Do not describe the site as production-hosted until the live smoke test passes.
 
 See [Hosting decision and deployment settings](PLATFORM_RECOMMENDATION.md).
 
@@ -26,6 +27,16 @@ See [Hosting decision and deployment settings](PLATFORM_RECOMMENDATION.md).
 - [Security policy and private vulnerability reporting](SECURITY.md)
 - Dependabot is configured to propose weekly npm and GitHub Actions dependency updates (`.github/dependabot.yml`). Review and test updates before merging.
 - The production deployment job is gated by the GitHub Actions `production` environment; configure its branch restriction and environment-scoped Cloudflare secrets before deployment.
+
+
+## Production backend foundation
+
+- [Backend implementation and activation runbook](docs/PRODUCTION_BACKEND_IMPLEMENTATION.md)
+- [Worker API and Supabase database foundation](backend/README.md)
+- [Privacy and learner data lifecycle checklist](docs/PRIVACY_DATA_LIFECYCLE.md)
+- [Supabase database migration and staging setup](backend/database/README.md)
+
+The API verifies asymmetric Supabase Auth JWTs and forwards the user token to PostgreSQL RLS. The database baseline includes learner-only signup, owner-scoped progress, trusted mentor assignments and metadata-only audit events. It is a scaffold, not a live service; Firebase sync and the browser demo login remain disabled for real accounts.
 
 ## Architecture and security
 
@@ -41,6 +52,8 @@ See [Hosting decision and deployment settings](PLATFORM_RECOMMENDATION.md).
 DGTSCyberSecurityInternship/
 ├── .github/workflows/                 # CI validation and deployment workflow
 ├── .github/dependabot.yml             # Automated dependency update schedule
+├── backend/                            # Worker API and Supabase SQL migration foundation
+├── docs/                               # Production backend and privacy runbooks
 ├── SECURITY.md                        # Vulnerability reporting policy
 ├── PLATFORM_RECOMMENDATION.md         # Hosting decision and cutover checklist
 ├── FIREBASE_SETUP.md                 # Cloud sync is disabled; future secure design

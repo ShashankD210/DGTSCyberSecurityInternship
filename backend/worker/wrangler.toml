@@ -1,0 +1,11 @@
+name = "cyber-internship-api"
+main = "src/index.js"
+compatibility_date = "2026-12-04"
+workers_dev = true
+
+[observability]
+enabled = true
+
+# Configure production routes and non-secret variables in the Cloudflare dashboard.
+# Store SUPABASE_ANON_KEY as a Worker secret; never place it in this file.
+# Optional binding: API_RATE_LIMITER (Cloudflare Rate Limiting binding).
