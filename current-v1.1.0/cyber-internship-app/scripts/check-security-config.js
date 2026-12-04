@@ -3,7 +3,7 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const headersPath = path.join(root, '_headers');
-const rulesPath = path.resolve(root, '..', '..', '..', 'firestore.rules');
+const rulesPath = path.resolve(root, '..', '..', 'firestore.rules');
 
 function fail(message) {
   console.error('SECURITY CONFIG CHECK FAILED: ' + message);
