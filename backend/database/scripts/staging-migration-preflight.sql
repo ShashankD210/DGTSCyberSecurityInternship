@@ -11,7 +11,7 @@ BEGIN
 
   SELECT array_agg(required_role)
     INTO missing_roles
-    FROM unnest(ARRAY['anon', 'authenticated']::text[]) AS required_role
+    FROM unnest(ARRAY['anon', 'authenticated']::text[]) AS roles(required_role)
    WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = required_role);
 
   IF missing_roles IS NOT NULL THEN
