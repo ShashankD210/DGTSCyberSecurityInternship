@@ -1,8 +1,8 @@
-# Cyber Internship Companion v1.1.0
+# Cyber Internship Companion v1.1.1 — Security and UI refresh
 
 Self-paced cybersecurity internship program as a static web app. Branded for **Datta Guru Tech Solution**.
 
-## Quick Start
+## Public landing page\n\nOpen `landing.html` for the public-facing program overview. The landing page links into the existing internship application at `login.html`.\n\n## Security status\n\nThe browser-local login remains a demonstration-only compatibility layer. Public demo credentials and username-only password reset have been removed, and public registration can create learner accounts only. No administrator bootstrap is provided by the static client. Do not use this build for real user accounts, personal data, or production authorization until Firebase Authentication and server-enforced roles are implemented. See `docs/AUTHENTICATION_REMEDIATION.md`.\n\n## Quick Start
 
 ```bash
 # Run locally
@@ -77,7 +77,7 @@ npm run build:hosted   # Single-file build
 
 ## Theme
 
-Datta Guru Tech Solution: Navy `#1e3a5f` / Gold `#c58d2c`
+Datta Guru Tech Solution: Navy `#10243a` / Cyan `#0891b2`
 
 ## License
 
