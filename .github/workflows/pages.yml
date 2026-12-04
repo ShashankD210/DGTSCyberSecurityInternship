@@ -61,6 +61,19 @@ jobs:
         run: npm run test:all
         working-directory: current-v1.1.0/cyber-internship-app
 
+      - name: Build and verify Pages artifact
+        run: |
+          npm run build:pages
+          test -f ../pages-dist/index.html
+          test -f ../pages-dist/landing.html
+          test -f ../pages-dist/login.html
+          test -f ../pages-dist/_headers
+          test -f ../pages-dist/_redirects
+          test -f ../pages-dist/assets/session-ui.js
+          test ! -e ../pages-dist/tests
+          test ! -e ../pages-dist/docs
+        working-directory: current-v1.1.0/cyber-internship-app
+
   # Build and deploy on main
   build-and-deploy:
     runs-on: ubuntu-latest
