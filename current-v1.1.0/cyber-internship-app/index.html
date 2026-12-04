@@ -11,13 +11,5 @@
 <header class="top"><div class="topin"><div class="brand"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5 4 5.8v5.7c0 4.6 3.2 8.4 8 10 4.8-1.6 8-5.4 8-10V5.8L12 2.5Z" fill="var(--accent)"/><path d="m8.6 12.2 2.4 2.4 4.4-4.8" stroke="var(--accent-fg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Datta Guru Tech Solution</span></div><div class="topprog" id="tp"></div><div class="user-menu" id="user-menu"></div></div></header>
 <div class="wrap" style="padding-top:10px"><div class="note warn" role="status">DEMO MODE: Browser-local sign-in and progress only. Do not enter sensitive or personal information. Cloud sync is disabled until secure account authentication is deployed.</div></div><div class="shell"><nav class="rail" id="nav" aria-label="Sections"></nav><main id="view"></main></div>
 <noscript><p style="padding:24px">This app needs JavaScript.</p></noscript>
-<script src="assets/auth.js"></script><script>
-const user = requireAuth();
-if (user) {
- const menu = document.getElementById('user-menu');
- const name = document.createElement('span'); name.className = 'user-name'; name.textContent = user.name + ' (' + user.role + ')'; menu.appendChild(name);
- const logoutButton = document.createElement('button'); logoutButton.className = 'btn sm'; logoutButton.id = 'logoutbtn'; logoutButton.textContent = 'Logout'; logoutButton.setAttribute('aria-label','Sign out'); logoutButton.addEventListener('click', logout); menu.appendChild(logoutButton);
- if (isSuperadmin()) { const usersLink = document.createElement('a'); usersLink.className='btn sm'; usersLink.href='#users'; usersLink.textContent='Users'; menu.appendChild(usersLink); }
-}
-</script><script src="assets/firebase.js"></script><script src="assets/data.js"></script><script src="assets/app.js"></script>
+<script src="assets/auth.js"></script><script src="assets/session-ui.js"></script><script src="assets/firebase.js"></script><script src="assets/data.js"></script><script src="assets/app.js"></script>
 </body></html>
