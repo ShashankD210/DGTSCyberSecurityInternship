@@ -1,6 +1,7 @@
 -- Integration tests for 0001_identity_progress_audit.sql.
 -- Run only against a disposable local PostgreSQL/Supabase test database.
 BEGIN;
+SET LOCAL search_path = extensions, public;
 SELECT extensions.plan(32);
 
 INSERT INTO auth.users (id, raw_user_meta_data) VALUES
