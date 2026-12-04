@@ -55,10 +55,12 @@ The highest-risk gap is the boundary between the existing static demo and the pr
 - [x] Add an isolated Wrangler `staging` environment and a manual, `main`-only GitHub Actions deployment workflow gated by the `staging` environment.
 - [x] Add a post-deployment smoke test for HTTPS origin, `/healthz` identity/cache headers and anonymous `/v1/profile` denial.
 - [x] Document the exact GitHub environment variables/secrets and the account-owner setup boundary.
-- [ ] Review and apply the migration to staging.
+- [x] Add a manually confirmed, clean-target-only staging migration workflow with a preflight guard and post-apply RLS/policy/trigger/grant verification; execute the workflow only after the owner configures the staging database secret.
+- [ ] Review and apply the migration to staging (external execution pending).
 - [ ] Configure email verification, recovery, anti-abuse controls and privileged-user MFA.
 - [ ] Create Cloudflare Worker staging environment, exact allowed origins, secrets and a rate-limit binding. Treat the built-in binding as an approximate per-location control; use a Durable Object if a strict global quota is required.
-- [ ] Deploy and test `/healthz`, authenticated profile and progress API routes.
+- [x] Add a two-account authenticated staging acceptance script for profile provisioning, owner-scoped progress read/write, cross-learner isolation, identity-forgery rejection and safe restoration of pre-existing test-account progress.
+- [ ] Deploy and test `/healthz`, authenticated profile and progress API routes against a provisioned staging environment (external execution pending).
 - [ ] Record staging environment identifiers and test evidence without committing secrets.
 
 **Exit gate:** Real staging requests pass the full authorization matrix. Repository-side deployment automation is prepared, but it remains dormant until the account owner provisions the staging resources and configures the `staging` GitHub environment. This phase requires account-owner access; repository commits cannot provision external accounts or create secrets.
