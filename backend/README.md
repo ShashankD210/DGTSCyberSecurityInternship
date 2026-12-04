@@ -32,7 +32,7 @@ The preflight reports missing/invalid variable names and validation errors only;
 
 ## Staging deployment automation
 
-The staging deployment and database migration workflows are intentionally manual and run only from `main`. Before invoking it, create a GitHub Actions environment named `staging`, restrict deployments to `main`, and configure the variables/secrets documented in `docs/PRODUCTION_BACKEND_IMPLEMENTATION.md`. The workflow deploys only the separate `cyber-internship-api-staging` Worker and runs health plus anonymous-denial checks. It does not apply database migrations, create Supabase projects, enable frontend authentication, or touch production resources.
+The staging deployment and database migration workflows are intentionally manual and run only from `main`. The Worker declares an `API_RATE_LIMITER` binding in both environments, with separate namespaces and an initial limit of 60 calls per learner per 60-second window. Cloudflare documents these simple limits as approximate and scoped per Cloudflare location; do not treat them as a strict global quota or a substitute for abuse monitoring. Before invoking it, create a GitHub Actions environment named `staging`, restrict deployments to `main`, and configure the variables/secrets documented in `docs/PRODUCTION_BACKEND_IMPLEMENTATION.md`. The workflow deploys only the separate `cyber-internship-api-staging` Worker and runs health plus anonymous-denial checks. It does not apply database migrations, create Supabase projects, enable frontend authentication, or touch production resources.
 
 ## Not yet enabled
 

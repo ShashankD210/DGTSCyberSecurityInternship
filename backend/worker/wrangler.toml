@@ -6,9 +6,18 @@ workers_dev = true
 [observability]
 enabled = true
 
-# Production routes and variables are configured separately in Cloudflare.
+# Production and staging use separate namespaces so their counters never overlap.
+# The Worker applies this limit per verified learner subject. Cloudflare's simple
+# rate limiter is approximate and location-scoped; it is not a strict global quota.
 # Store SUPABASE_ANON_KEY as a Worker secret; never place it in this file.
-# Required binding: API_RATE_LIMITER (Cloudflare Rate Limiting binding). Protected API routes fail closed with 503 when it is absent.
+# Protected API routes fail closed with 503 if API_RATE_LIMITER is unavailable.
+[[ratelimits]]
+name = "API_RATE_LIMITER"
+namespace_id = "81001"
+
+[ratelimits.simple]
+limit = 60
+period = 60
 
 [env.staging]
 name = "cyber-internship-api-staging"
@@ -16,3 +25,11 @@ workers_dev = true
 
 [env.staging.observability]
 enabled = true
+
+[[env.staging.ratelimits]]
+name = "API_RATE_LIMITER"
+namespace_id = "81002"
+
+[env.staging.ratelimits.simple]
+limit = 60
+period = 60
