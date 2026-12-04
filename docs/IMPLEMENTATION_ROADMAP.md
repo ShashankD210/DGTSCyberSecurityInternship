@@ -56,6 +56,7 @@ The highest-risk gap is the boundary between the existing static demo and the pr
 - [x] Add a post-deployment smoke test for HTTPS origin, `/healthz` identity/cache headers and anonymous `/v1/profile` denial.
 - [x] Document the exact GitHub environment variables/secrets and the account-owner setup boundary.
 - [x] Add a manually confirmed, clean-target-only staging migration workflow with a preflight guard and post-apply RLS/policy/trigger/grant verification; execute the workflow only after the owner configures the staging database secret.
+- [x] Strengthen post-apply catalog verification to validate policy/table/command/role mappings, trigger attachment and function targets, role enum values, SECURITY DEFINER search paths, and least-privilege table/column/function grants.
 - [ ] Review and apply the migration to staging (external execution pending).
 - [ ] Configure email verification, recovery, anti-abuse controls and privileged-user MFA.
 - [ ] Create Cloudflare Worker staging environment, exact allowed origins, secrets and a rate-limit binding. Treat the built-in binding as an approximate per-location control; use a Durable Object if a strict global quota is required.
