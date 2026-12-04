@@ -132,11 +132,13 @@ test("progress writes derive ownership from verified token", async () => {
 
 
 test("progress writes require the supported versioned envelope", async () => {
+  let deeplyNested = "x";
+  for (let depth = 0; depth < 14; depth += 1) deeplyNested = { next: deeplyNested };
   for (const progress of [
     { completed: ["legacy-unversioned"] },
     { schema_version: 2, data: {} },
     { schema_version: 1, data: [] },
-    { schema_version: 1, data: { nested: { too: { deep: { value: "x" } } } } }
+    { schema_version: 1, data: { nested: deeplyNested } }
   ]) {
     const response = await worker.fetch(request("/v1/progress", "PUT", "Bearer " + signedToken, { progress }), env);
     assert.equal(response.status, 400);
