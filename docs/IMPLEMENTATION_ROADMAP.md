@@ -59,7 +59,7 @@ The highest-risk gap is the boundary between the existing static demo and the pr
 - [ ] Review and apply the migration to staging (external execution pending).
 - [ ] Configure email verification, recovery, anti-abuse controls and privileged-user MFA.
 - [ ] Create Cloudflare Worker staging environment, exact allowed origins, secrets and a rate-limit binding. Treat the built-in binding as an approximate per-location control; use a Durable Object if a strict global quota is required.
-- [x] Add a two-account authenticated staging acceptance script for profile provisioning, owner-scoped progress read/write, cross-learner isolation, identity-forgery rejection and safe restoration of pre-existing test-account progress.
+- [x] Add a two-account authenticated staging acceptance script that binds API profile IDs to Supabase Auth user IDs, verifies owner-scoped progress read/write/delete, cross-learner isolation and identity-forgery rejection, then restores pre-existing test-account progress.
 - [ ] Deploy and test `/healthz`, authenticated profile and progress API routes against a provisioned staging environment (external execution pending).
 - [ ] Record staging environment identifiers and test evidence without committing secrets.
 

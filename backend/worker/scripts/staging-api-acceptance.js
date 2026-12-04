@@ -43,7 +43,10 @@ async function signIn(email, password) {
   if (!response.ok || typeof body?.access_token !== "string") {
     throw new Error("Staging test learner sign-in failed; verify confirmed test accounts and staging Auth configuration.");
   }
-  return body.access_token;
+  if (typeof body?.user?.id !== "string" || !body.user.id) {
+    throw new Error("Staging Auth did not return a stable learner identity.");
+  }
+  return { accessToken: body.access_token, userId: body.user.id };
 }
 
 async function apiRequest(path, token, init = {}) {
@@ -92,10 +95,14 @@ try {
   assert(anonymous.response.status === 401 && anonymous.body?.error === "unauthorized",
     "Anonymous profile access was not denied.");
 
-  [tokenA, tokenB] = await Promise.all([
+  const [identityA, identityB] = await Promise.all([
     signIn(process.env.STAGING_LEARNER_A_EMAIL, process.env.STAGING_LEARNER_A_PASSWORD),
     signIn(process.env.STAGING_LEARNER_B_EMAIL, process.env.STAGING_LEARNER_B_PASSWORD)
   ]);
+  tokenA = identityA.accessToken;
+  tokenB = identityB.accessToken;
+  assert(identityA.userId !== identityB.userId,
+    "Staging acceptance credentials must belong to two distinct Auth users.");
 
   const [profileA, profileB] = await Promise.all([
     apiRequest("/v1/profile", tokenA), apiRequest("/v1/profile", tokenB)
@@ -104,6 +111,8 @@ try {
     "Learner A profile lookup failed; check that the migration created its profile.");
   assert(profileB.response.ok && typeof profileB.body?.profile?.id === "string",
     "Learner B profile lookup failed; check that the migration created its profile.");
+  assert(profileA.body.profile.id === identityA.userId && profileB.body.profile.id === identityB.userId,
+    "API profile identity does not match the authenticated Supabase Auth subject.");
   assert(profileA.body.profile.id !== profileB.body.profile.id,
     "Staging acceptance accounts must be two distinct learners.");
 
@@ -155,7 +164,20 @@ try {
          targetedRead.body?.progress?.staging_acceptance_marker === markerA,
     "A learner could retrieve another learner's progress through a target-user query.");
 
-  console.log("Authenticated staging acceptance passed: two distinct learner identities, profile provisioning, owner-scoped progress read/write, cross-learner isolation and identity-forgery rejection.");
+  const [deleteA, deleteB] = await Promise.all([
+    apiRequest("/v1/progress", tokenA, { method: "DELETE" }),
+    apiRequest("/v1/progress", tokenB, { method: "DELETE" })
+  ]);
+  assert(deleteA.response.status === 204 && deleteB.response.status === 204,
+    "Learner-owned progress deletion did not return the expected no-content response.");
+  const [afterDeleteA, afterDeleteB] = await Promise.all([
+    apiRequest("/v1/progress", tokenA), apiRequest("/v1/progress", tokenB)
+  ]);
+  assert(afterDeleteA.response.ok && afterDeleteA.body?.progress === null &&
+         afterDeleteB.response.ok && afterDeleteB.body?.progress === null,
+    "Deleted learner progress remained readable.");
+
+  console.log("Authenticated staging acceptance passed: Auth-subject/profile binding, two distinct learner identities, owner-scoped progress read/write/delete, cross-learner isolation and identity-forgery rejection.");
 } catch (error) {
   primaryError = error;
 } finally {
