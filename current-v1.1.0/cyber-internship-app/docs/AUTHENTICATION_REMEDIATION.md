@@ -34,3 +34,6 @@ Do not deploy this application for real users or sensitive information until the
 - Run the existing Playwright and accessibility test suites.
 - Validate the generated hosted build if it is used for deployment; the source landing page alone does not update `hosted/index.html`.
 - Review the deployed CSP and hosting headers separately. Meta CSP is not a substitute for correct HTTP response headers.
+## Continuous integration
+
+The pull-request workflow now checks JavaScript syntax, required landing/login/app/security-rule files, and runs the Playwright smoke, behaviour and offline suites. A green workflow is required before merging. Firebase Emulator Rules tests remain a separate required production-readiness task.
