@@ -17,12 +17,11 @@ function checkServer(url) {
 }
 
 async function login(pg){
-  const loginUrl = LOGIN_URL;
-  await checkServer(loginUrl);
-  await pg.goto(loginUrl, { waitUntil: 'domcontentloaded', timeout: 30000 });
+  await checkServer(LOGIN_URL);
+  await pg.goto(LOGIN_URL, { waitUntil: 'domcontentloaded', timeout: 30000 });
   await pg.click('#signup-link');
   await pg.fill('#su-username', 'testlearner');
-  await pg.fill('#su-password', 'TestLearner!2026Secure');
+  await pg.fill('#su-password', 'local-test-only-password');
   await Promise.all([
     pg.waitForURL('**/index.html**', { timeout: 30000 }),
     pg.click('#signup-form button[type=submit]')
