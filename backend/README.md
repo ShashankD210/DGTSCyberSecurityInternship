@@ -7,7 +7,10 @@ This directory contains a Cloudflare Worker API and Supabase PostgreSQL migratio
 - `worker/`: token-verifying API that accepts Supabase Auth JWTs signed with asymmetric RS256 or ES256 keys, validates issuer/audience/expiry, enforces an origin allowlist, limits request size, and forwards the original user JWT to Supabase PostgREST so PostgreSQL RLS remains the data authorization boundary.
 - `worker/scripts/validate-config.js`: local and deployment-time staging configuration preflight.
 - `worker/scripts/staging-smoke.js`: post-deployment HTTPS health and anonymous-access smoke checks.
-- `.github/workflows/worker-staging.yml`: manually invoked, `main`-only Worker staging deployment gated by the GitHub `staging` environment.
+- `worker/scripts/staging-api-acceptance.js`: two-account authenticated profile/progress and cross-learner isolation checks with restoration of pre-existing test data.
+- `database/scripts/staging-migration-preflight.sql` and `verify-staging-schema.sql`: clean-target guard and read-only post-migration schema/RLS/grant verification.
+- `.github/workflows/worker-staging.yml`: manually invoked, `main`-only Worker staging deployment gated by the GitHub `staging` environment, followed by anonymous and authenticated acceptance checks.
+- `.github/workflows/staging-database-migration.yml`: separately confirmed staging-only baseline migration and verification workflow.
 - `worker/scripts/validate-config.js`: checks HTTPS provider URLs, exact CORS origins, required settings and rejects service-role credentials in the anon-key field without printing secret values.
 - `database/migrations/`: learner profile, trusted role, mentor assignment, owner-scoped progress and trigger-generated audit event tables/policies.
 - `../docs/PRODUCTION_BACKEND_IMPLEMENTATION.md`: setup, release and test runbook.
@@ -29,7 +32,7 @@ The preflight reports missing/invalid variable names and validation errors only;
 
 ## Staging deployment automation
 
-The staging deployment workflow is intentionally manual and runs only from `main`. Before invoking it, create a GitHub Actions environment named `staging`, restrict deployments to `main`, and configure the variables/secrets documented in `docs/PRODUCTION_BACKEND_IMPLEMENTATION.md`. The workflow deploys only the separate `cyber-internship-api-staging` Worker and runs health plus anonymous-denial checks. It does not apply database migrations, create Supabase projects, enable frontend authentication, or touch production resources.
+The staging deployment and database migration workflows are intentionally manual and run only from `main`. Before invoking it, create a GitHub Actions environment named `staging`, restrict deployments to `main`, and configure the variables/secrets documented in `docs/PRODUCTION_BACKEND_IMPLEMENTATION.md`. The workflow deploys only the separate `cyber-internship-api-staging` Worker and runs health plus anonymous-denial checks. It does not apply database migrations, create Supabase projects, enable frontend authentication, or touch production resources.
 
 ## Not yet enabled
 
