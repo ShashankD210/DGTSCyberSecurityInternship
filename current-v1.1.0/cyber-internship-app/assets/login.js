@@ -11,6 +11,7 @@ function openModal(modal) { modal.hidden = false; document.body.style.overflow =
 function closeModal(modal) { modal.hidden = true; document.body.style.overflow = ''; modal.querySelector('form')?.reset(); }
 function closeAllModals() { closeModal(signupModal); }
 signupLink.addEventListener('click', e => { e.preventDefault(); openModal(signupModal); });
+if (location.hash === '#signup') openModal(signupModal);
 modalCloseBtns.forEach(btn => btn.addEventListener('click', closeAllModals));
 modalBackdrops.forEach(bg => bg.addEventListener('click', closeAllModals));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAllModals(); });

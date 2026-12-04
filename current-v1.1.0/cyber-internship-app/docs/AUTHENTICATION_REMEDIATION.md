@@ -37,3 +37,19 @@ Do not deploy this application for real users or sensitive information until the
 ## Continuous integration
 
 The pull-request workflow now checks JavaScript syntax, required landing/login/app/security-rule files, and runs the Playwright smoke, behaviour and offline suites. A green workflow is required before merging. Firebase Emulator Rules tests remain a separate required production-readiness task.
+
+
+## Google registration status
+
+The login and learner-registration screens include clearly labelled, disabled Google sign-in/sign-up controls until a Firebase project is configured. This is intentional: a decorative or hard-coded OAuth link must not imply authentication is working.
+
+To enable Google authentication safely:
+1. Create or select the production Firebase project and register the exact web application origins.
+2. In Firebase Console, enable Authentication and the Google provider; configure the authorized domains, including the final production hostname and approved preview hostname(s).
+3. Add the Firebase web-app configuration as public runtime configuration (Firebase web config is not a service-account secret); never commit service-account JSON, private keys or OAuth client secrets.
+4. Integrate Firebase Authentication's Google provider using the supported SDK and redirect/popup flow, handle cancellation and provider errors, and verify the resulting Firebase ID token on trusted backend endpoints.
+5. Enforce user ownership and roles server-side; use Firebase UID-based Firestore paths and restrictive Security Rules. Keep the current deny-all rules and cloud sync disabled until emulator tests prove isolation.
+6. Add automated tests for successful sign-in, cancellation, unapproved domains, expired sessions, account linking, unauthenticated access and cross-user access attempts.
+7. Only then enable the buttons and remove the setup notice. Do not treat the current browser-local username/password demo as a fallback for real user data.
+
+No Google OAuth credentials or Firebase project settings were supplied for this change, so Google authentication remains deliberately disabled.
