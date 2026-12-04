@@ -96,7 +96,7 @@ jobs:
 
       - name: Deploy to Cloudflare Pages
         run: |
-          npx wrangler@3.80.0 pages deploy current-v1.1.0/hosted \
+          npx wrangler@3.80.0 pages deploy current-v1.1.0/pages-dist \
             --project-name=dgts-cyber-internship \
             --branch=main \
             --commit-dirty=true
