@@ -6,10 +6,10 @@
 
 ## Executive recommendation
 
-Use **Cloudflare Pages Free** as the primary zero-cost static host for this repository. Connect the existing private GitHub repository through Cloudflare's Git integration, set the production branch to `main`, and use branch/PR preview deployments for review. Keep GitHub Pages as a temporary fallback until the Cloudflare deployment is configured and verified.
+Use **Cloudflare Pages Free** as the primary zero-cost static host for this repository. Use the repository's existing GitHub Actions + Wrangler deployment workflow, with `main` as the only production branch. Keep GitHub Pages as a temporary fallback until the Cloudflare project and deployment are configured and verified.
 
 Why Cloudflare Pages is the best fit for this project:
-- It supports private GitHub repositories and automatic branch deployments/previews.
+- It can be deployed from the existing private GitHub repository through a narrowly scoped GitHub Actions secret and Wrangler.
 - Static asset requests are free and unlimited on Pages; the Free plan currently allows up to 500 builds per month and one concurrent build.
 - It supports custom response headers through the `_headers` file.
 - It avoids publishing this private repository just to use a free static host.
@@ -21,7 +21,7 @@ Why Cloudflare Pages is the best fit for this project:
 
 | Platform | Fit for this repository | Important free-tier caveat | Recommendation |
 |---|---|---|---|
-| Cloudflare Pages | Static app, private GitHub integration, previews, headers | 500 builds/month; one concurrent build; Pages Functions consume Workers quota | **First choice** |
+| Cloudflare Pages | Static app, GitHub Actions/Wrangler deployment, headers | 500 builds/month; one concurrent build; Pages Functions consume Workers quota | **First choice** |
 | GitHub Pages | Very simple static site | GitHub Free Pages is for public repositories; soft 100 GB/month bandwidth and 1 GB published-site limits; not intended for SaaS or sensitive transactions | Keep as fallback only |
 | Netlify | Static site, previews, headers | Free plan quotas and feature limits can change; monitor build/bandwidth usage | Good alternative |
 | Vercel | Frontend previews and framework hosting | Hobby plan is intended for personal/non-commercial use; verify eligibility and current quotas | Not first choice |
@@ -36,7 +36,7 @@ Free tiers are subject to provider policy, quotas, eligibility, and change. They
 - **Hosting/CDN:** Cloudflare Pages Free.
 - **Source control:** Existing private GitHub repository.
 - **CI:** GitHub Actions for syntax, HTML, Playwright and security checks.
-- **Preview:** Cloudflare branch/PR preview deployments.
+- **Preview:** CI validation on feature branches and pull requests; production deploy only from `main`. Optional Cloudflare preview deployments can be added later.
 - **Content:** Static files and JSON in the repository.
 - **Learner progress:** Browser-local storage with export/import backup.
 - **Identity:** No production account system in this phase. The current browser-local login is demo-only.
