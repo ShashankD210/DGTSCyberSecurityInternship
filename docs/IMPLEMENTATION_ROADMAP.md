@@ -33,7 +33,8 @@ The highest-risk gap is the boundary between the existing static demo and the pr
 - [x] Record this roadmap and the production release posture.
 - [x] Enforce consistency between Supabase project URL, JWT issuer and optional JWKS endpoint in the configuration preflight.
 - [x] Add regression coverage for invalid issuer/JWKS combinations.
-- [x] Run backend syntax, Worker/config tests and migration checks in CI (PR #14 backend workflow passed).\n- [ ] Complete the remaining Pages validation and CodeQL/dependency workflow checks.
+- [x] Run backend syntax, Worker/config tests and migration checks in CI (PR #14 backend workflow passed).
+- [ ] Complete the remaining Pages validation and CodeQL/dependency workflow checks.
 
 **Exit gate:** The preflight rejects configuration that could validate tokens against a mismatched issuer or key endpoint; all Worker tests pass.
 
@@ -52,7 +53,7 @@ The highest-risk gap is the boundary between the existing static demo and the pr
 - [ ] Account owner creates a dedicated Supabase staging project.
 - [ ] Review and apply the migration to staging.
 - [ ] Configure email verification, recovery, anti-abuse controls and privileged-user MFA.
-- [ ] Create Cloudflare Worker staging environment, exact allowed origins, secrets and a rate-limit binding.
+- [ ] Create Cloudflare Worker staging environment, exact allowed origins, secrets and a rate-limit binding. Treat the built-in binding as an approximate per-location control; use a Durable Object if a strict global quota is required.
 - [ ] Deploy and test `/healthz`, authenticated profile and progress API routes.
 - [ ] Record staging environment identifiers and test evidence without committing secrets.
 
