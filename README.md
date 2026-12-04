@@ -78,7 +78,7 @@ npm run build:pages
 npm run build:hosted
 ```
 
-Only report tests as passed when the corresponding CI run is complete and successful.
+Only report tests as passed when the corresponding CI run is complete and successful. The production workflow also runs a live post-deployment smoke test for key routes and security response headers.
 
 ## Release policy
 

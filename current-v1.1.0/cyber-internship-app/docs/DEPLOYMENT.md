@@ -97,3 +97,21 @@ The current repository change prepares the deployment artifact and documentation
 Static asset requests are free and unlimited under the current Pages plan; the Free plan currently allows 500 builds per month and one concurrent build. Provider limits and terms can change. Pages Functions/API requests consume Workers quotas.
 
 For platform rationale and alternatives, see [the root hosting decision](../../../PLATFORM_RECOMMENDATION.md). For the target design, see [ARCHITECTURE_TARGET.md](ARCHITECTURE_TARGET.md) and [SECURITY_ARCHITECTURE_TARGET.md](SECURITY_ARCHITECTURE_TARGET.md).
+
+
+## Automated post-deployment verification
+
+After Wrangler publishes the production artifact, GitHub Actions runs `scripts/verify-pages-deployment.js` against `https://dgts-cyber-internship.pages.dev`. The check retries briefly to allow edge propagation, then verifies:
+
+- The site root redirects to `/landing.html`.
+- Landing, login and application entry routes return successful responses with non-empty HTML.
+- The session UI JavaScript asset is reachable.
+- Every checked response includes CSP, HSTS, nosniff, Referrer-Policy, Permissions-Policy and Cross-Origin-Opener-Policy headers.
+
+To check another Pages URL locally, set `DEPLOYMENT_URL` and run:
+
+```bash
+DEPLOYMENT_URL=https://your-project.pages.dev node scripts/verify-pages-deployment.js
+```
+
+A successful deployment upload is not considered a verified release unless this smoke test also passes. The check validates the default `pages.dev` hostname; repeat the same checks against any custom domain after DNS and TLS are configured.

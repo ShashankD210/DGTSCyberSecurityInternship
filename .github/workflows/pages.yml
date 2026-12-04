@@ -44,6 +44,7 @@ jobs:
           node --check assets/auth.js
           node --check assets/login.js
           node --check assets/firebase.js
+          node --check scripts/verify-pages-deployment.js
         working-directory: current-v1.1.0/cyber-internship-app
 
       - name: Check security configuration
@@ -127,3 +128,9 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Verify deployed Pages routes and security headers
+        run: node scripts/verify-pages-deployment.js
+        env:
+          DEPLOYMENT_URL: https://dgts-cyber-internship.pages.dev
+        working-directory: current-v1.1.0/cyber-internship-app
