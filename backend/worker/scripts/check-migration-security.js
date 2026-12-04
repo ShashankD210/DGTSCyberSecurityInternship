@@ -47,10 +47,11 @@ export function checkMigrationSecurity(source) {
   requirePolicy("audit_events_select_admin", /for\s+select\s+to\s+authenticated[\s\S]*?has_app_role\s*\(\s*'admin'\s*\)/,
     "audit events must be readable only by authorized administrators");
 
+  const policyStatements = [...sql.matchAll(/create\\s+policy[\\s\\S]*?;/g)].map((match) => match[0]);
   for (const table of ["user_roles", "mentor_assignments", "audit_events"]) {
-    const mutationPolicy = new RegExp("create\\s+policy[\\s\\S]*?on\\s+public\\." + table +
-      "[\\s\\S]*?for\\s+(insert|update|delete)");
-    if (mutationPolicy.test(sql)) errors.push("client mutation policies are forbidden on public." + table);
+    const hasMutation = policyStatements.some((statement) =>
+      statement.includes("on public." + table) && /for\\s+(insert|update|delete)/.test(statement));
+    if (hasMutation) errors.push("client mutation policies are forbidden on public." + table);
   }
 
   const functions = [...sql.matchAll(/create\s+or\s+replace\s+function\s+([\w.]+)[\s\S]*?\$\$;/g)];
