@@ -75,8 +75,12 @@ jobs:
           test -f ../pages-dist/_headers
           test -f ../pages-dist/_redirects
           test -f ../pages-dist/assets/session-ui.js
+          test -f ../pages-dist/.well-known/security.txt
           test ! -e ../pages-dist/tests
           test ! -e ../pages-dist/docs
+          test ! -e ../pages-dist/scripts
+          test ! -e ../pages-dist/package.json
+          test ! -e ../pages-dist/package-lock.json
         working-directory: current-v1.1.0/cyber-internship-app
 
   # Build and deploy on main
@@ -85,6 +89,8 @@ jobs:
     timeout-minutes: 20
     needs: validate
     if: github.ref == 'refs/heads/main'
+    environment:
+      name: production
     steps:
       - name: Checkout
         uses: actions/checkout@v4
