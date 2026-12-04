@@ -90,19 +90,6 @@ jobs:
         run: timeout 300 npm run test:all
         working-directory: current-v1.1.0/cyber-internship-app
 
-      - name: Build hosted version
-        run: npm run build:hosted
-        working-directory: current-v1.1.0/cyber-internship-app
-
-      - name: Copy SPA assets to hosted
-        run: |
-          cp current-v1.1.0/cyber-internship-app/404.html current-v1.1.0/hosted/
-          cp current-v1.1.0/cyber-internship-app/robots.txt current-v1.1.0/hosted/
-          mkdir -p current-v1.1.0/hosted/.well-known
-          cp current-v1.1.0/cyber-internship-app/.well-known/security.txt current-v1.1.0/hosted/.well-known/security.txt
-          ls -la current-v1.1.0/hosted/
-          echo "Hosted build size: $(du -h current-v1.1.0/hosted/index.html | cut -f1)"
-
       - name: Deploy to Cloudflare Pages
         run: |
           npx wrangler@3.80.0 pages deploy current-v1.1.0/hosted \
