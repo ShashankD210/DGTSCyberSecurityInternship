@@ -1,0 +1,72 @@
+name: Apply and verify staging database migration
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: Type APPLY_STAGING_BASELINE to apply the reviewed baseline migration to the staging database
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-database-migration
+  cancel-in-progress: false
+
+jobs:
+  migrate-and-verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: staging
+    steps:
+      - name: Require explicit staging migration confirmation
+        env:
+          CONFIRMATION: ${{ inputs.confirmation }}
+        run: |
+          test "$CONFIRMATION" = "APPLY_STAGING_BASELINE" || {
+            echo "Confirmation did not match; no database changes were made."
+            exit 1
+          }
+          test -n "$STAGING_DATABASE_URL" || {
+            echo "Missing STAGING_DATABASE_URL environment secret."
+            exit 1
+          }
+        env:
+          STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+          CONFIRMATION: ${{ inputs.confirmation }}
+
+      - name: Checkout reviewed main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+
+      - name: Check clean staging target before applying non-idempotent baseline
+        env:
+          STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+        run: |
+          test -n "$STAGING_DATABASE_URL" || { echo "Missing STAGING_DATABASE_URL environment secret."; exit 1; }
+          psql "$STAGING_DATABASE_URL" -X -v ON_ERROR_STOP=1 \
+            -f backend/database/scripts/staging-migration-preflight.sql
+
+      - name: Apply reviewed baseline migration to staging only
+        env:
+          STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+        run: |
+          psql "$STAGING_DATABASE_URL" -X -v ON_ERROR_STOP=1 \
+            -f backend/database/migrations/0001_identity_progress_audit.sql
+
+      - name: Verify staging RLS, policies, triggers and grants
+        env:
+          STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+        run: |
+          psql "$STAGING_DATABASE_URL" -X -v ON_ERROR_STOP=1 \
+            -f backend/database/scripts/verify-staging-schema.sql
