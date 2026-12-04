@@ -25,6 +25,7 @@ jobs:
       - name: Require explicit staging migration confirmation
         env:
           STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+          STAGING_PROJECT_REF: ${{ vars.STAGING_PROJECT_REF }}
           CONFIRMATION: ${{ inputs.confirmation }}
         run: |
           test "$CONFIRMATION" = "APPLY_STAGING_BASELINE" || {
@@ -35,6 +36,21 @@ jobs:
             echo "Missing STAGING_DATABASE_URL environment secret."
             exit 1
           }
+          test -n "$STAGING_PROJECT_REF" || {
+            echo "Missing STAGING_PROJECT_REF environment variable."
+            exit 1
+          }
+          node --input-type=module -e '
+            const url = new URL(process.env.STAGING_DATABASE_URL);
+            const ref = process.env.STAGING_PROJECT_REF;
+            const direct = url.hostname === "db." + ref + ".supabase.co";
+            const pooler = url.hostname.endsWith(".pooler.supabase.com") && decodeURIComponent(url.username).endsWith("." + ref);
+            const ssl = ["require", "verify-full"].includes(url.searchParams.get("sslmode"));
+            if (!(direct || pooler) || !ssl) {
+              process.stderr.write("Database URL does not match STAGING_PROJECT_REF or does not require TLS. No migration was applied.\n");
+              process.exit(1);
+            }
+          '
 
       - name: Checkout reviewed main
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
