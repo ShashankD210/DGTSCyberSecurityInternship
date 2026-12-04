@@ -24,7 +24,9 @@ BEGIN
      OR to_regclass('public.mentor_assignments') IS NOT NULL
      OR to_regclass('public.learner_progress') IS NOT NULL
      OR to_regclass('public.audit_events') IS NOT NULL
-     OR to_regprocedure('public.handle_new_auth_user()') IS NOT NULL THEN
+     OR to_regprocedure('public.handle_new_auth_user()') IS NOT NULL
+     OR to_regprocedure('public.audit_learner_progress_change()') IS NOT NULL
+     OR to_regprocedure('public.set_updated_at()') IS NOT NULL THEN
     RAISE EXCEPTION 'Baseline objects already exist or are partially installed; refusing to reapply non-idempotent migration';
   END IF;
 END
