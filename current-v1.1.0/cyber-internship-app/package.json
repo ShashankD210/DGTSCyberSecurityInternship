@@ -11,7 +11,8 @@
     "test:offline": "node tests/run.js offline.test.js",
     "test:all": "node tests/run.js && node tests/run.js behaviour.test.js && node tests/run.js offline.test.js",
     "build:hosted": "node scripts/build-hosted.js",
-    "build:pages": "node scripts/build-pages.js"
+    "build:pages": "node scripts/build-pages.js",
+    "check:security-config": "node scripts/check-security-config.js"
   },
   "devDependencies": {
     "playwright": "^1.48.0",
