@@ -162,16 +162,22 @@ function configReady(env) {
 
 async function supabaseRequest(env, token, path, init = {}) {
   const base = env.SUPABASE_URL.replace(/\/$/, "");
-  return fetch(base + "/rest/v1/" + path, {
-    ...init,
-    headers: {
-      apikey: env.SUPABASE_ANON_KEY,
-      authorization: "Bearer " + token,
-      accept: "application/json",
-      ...(init.body ? { "content-type": "application/json" } : {}),
-      ...(init.headers || {})
-    }
-  });
+  try {
+    return await fetch(base + "/rest/v1/" + path, {
+      ...init,
+      headers: {
+        apikey: env.SUPABASE_ANON_KEY,
+        authorization: "Bearer " + token,
+        accept: "application/json",
+        ...(init.body ? { "content-type": "application/json" } : {}),
+        ...(init.headers || {})
+      }
+    });
+  } catch {
+    // Treat network-level provider failures like other upstream failures.
+    // Route handlers translate this response to a stable, sanitized 502.
+    return new Response(null, { status: 502 });
+  }
 }
 
 // Version 1 is an envelope so future progress migrations can be explicit.
