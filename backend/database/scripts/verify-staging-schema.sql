@@ -54,13 +54,31 @@ BEGIN
   END IF;
 
   IF has_table_privilege('anon', 'public.profiles', 'SELECT')
-     OR has_table_privilege('anon', 'public.learner_progress', 'SELECT') THEN
+     OR has_table_privilege('anon', 'public.profiles', 'INSERT')
+     OR has_table_privilege('anon', 'public.profiles', 'UPDATE')
+     OR has_table_privilege('anon', 'public.profiles', 'DELETE')
+     OR has_table_privilege('anon', 'public.user_roles', 'SELECT')
+     OR has_table_privilege('anon', 'public.user_roles', 'INSERT')
+     OR has_table_privilege('anon', 'public.mentor_assignments', 'SELECT')
+     OR has_table_privilege('anon', 'public.mentor_assignments', 'INSERT')
+     OR has_table_privilege('anon', 'public.learner_progress', 'SELECT')
+     OR has_table_privilege('anon', 'public.learner_progress', 'INSERT')
+     OR has_table_privilege('anon', 'public.learner_progress', 'UPDATE')
+     OR has_table_privilege('anon', 'public.learner_progress', 'DELETE')
+     OR has_table_privilege('anon', 'public.audit_events', 'SELECT')
+     OR has_table_privilege('anon', 'public.audit_events', 'INSERT') THEN
     RAISE EXCEPTION 'Anonymous table grants do not match the expected deny-by-default posture';
   END IF;
 
   IF has_table_privilege('authenticated', 'public.user_roles', 'INSERT')
+     OR has_table_privilege('authenticated', 'public.user_roles', 'UPDATE')
+     OR has_table_privilege('authenticated', 'public.user_roles', 'DELETE')
      OR has_table_privilege('authenticated', 'public.mentor_assignments', 'INSERT')
-     OR has_table_privilege('authenticated', 'public.audit_events', 'INSERT') THEN
+     OR has_table_privilege('authenticated', 'public.mentor_assignments', 'UPDATE')
+     OR has_table_privilege('authenticated', 'public.mentor_assignments', 'DELETE')
+     OR has_table_privilege('authenticated', 'public.audit_events', 'INSERT')
+     OR has_table_privilege('authenticated', 'public.audit_events', 'UPDATE')
+     OR has_table_privilege('authenticated', 'public.audit_events', 'DELETE') THEN
     RAISE EXCEPTION 'Authenticated clients have unexpected privileged-table mutation grants';
   END IF;
 
