@@ -52,16 +52,20 @@ Do not introduce a database, API, or authentication provider merely to host a st
 
 ## Deployment configuration for current app
 
-Cloudflare Pages project settings:
-- Repository: `ShashankD210/DGTSCyberSecurityInternship`
-- Production branch: `main` (do not choose the feature branch)
-- Root directory: `current-v1.1.0/cyber-internship-app`
-- Build command: leave blank for static source publishing, or use the existing verified hosted build only if the output directory is deliberately changed.
-- Build output directory: `.` for the app root, if deploying the app source directly.
-- Preview branches: enable for feature branches / pull requests.
-- Production deployment: protected by PR review and passing CI.
+The repository already contains a GitHub Actions + Wrangler deployment job targeting the Cloudflare Pages project `dgts-cyber-internship`. This is the preferred integration for this repository; do not also enable automatic Cloudflare Git deployments for the same production branch, as that would create competing deployment paths.
 
-The existing hosted artifact is under `current-v1.1.0/hosted`; do not set it as the output directory unless it is confirmed to contain every page and asset required by the intended user journey. Prefer publishing the app root so `landing.html`, `login.html`, assets, content and PWA files remain together.
+Current pipeline design:
+- Validate and run browser tests on the feature branch and pull requests.
+- Only the protected `main` branch runs the production deployment job.
+- Build output: `current-v1.1.0/hosted`.
+- Deploy command: Wrangler Pages deploy to project `dgts-cyber-internship`.
+- Required GitHub Actions secrets: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+- The Pages project must exist in the Cloudflare account before deployment can succeed.
+- The build script copies `_headers` and `_redirects` into the hosted artifact so Cloudflare can apply the security headers and root redirect.
+
+Do not put credentials in source files or workflow YAML. Use a narrowly scoped Cloudflare API token with only the permissions needed to deploy Pages. Confirm secrets are present in repository Actions settings; this repository update does not create or reveal them.
+
+If you prefer Cloudflare Git integration instead, disable the Wrangler deployment job first and choose exactly one production deployment mechanism. The current workflow is already wired for Wrangler, so keeping it avoids duplicate deployments.
 
 ## Cutover checklist
 
