@@ -145,7 +145,16 @@ BEGIN
   END IF;
 
   IF has_function_privilege('anon', 'public.has_app_role(public.app_role)', 'EXECUTE')
-     OR has_function_privilege('public', 'public.has_app_role(public.app_role)', 'EXECUTE') THEN
+     OR EXISTS (
+       SELECT 1
+       FROM pg_proc p
+       CROSS JOIN LATERAL aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) acl
+       JOIN pg_namespace n ON n.oid = p.pronamespace
+       WHERE n.nspname = 'public'
+         AND p.proname = 'has_app_role'
+         AND acl.grantee = 0
+         AND acl.privilege_type = 'EXECUTE'
+     ) THEN
     RAISE EXCEPTION 'has_app_role execution is exposed to anon or PUBLIC';
   END IF;
 END
