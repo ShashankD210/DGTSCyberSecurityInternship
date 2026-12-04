@@ -51,18 +51,15 @@ SELECT extensions.ok(
   (SELECT count(*) = 0 FROM public.profiles WHERE id = '10000000-0000-4000-8000-000000000002'),
   'learner A cannot read learner B profile'
 );
-SELECT extensions.ok(
-  (WITH changed AS (
-    UPDATE public.profiles SET display_name = 'Learner A Updated'
-    WHERE id = '10000000-0000-4000-8000-000000000001' RETURNING 1
-  ) SELECT count(*) = 1 FROM changed),
+SELECT extensions.results_eq(
+  $UPDATE public.profiles SET display_name = 'Learner A Updated'
+    WHERE id = '10000000-0000-4000-8000-000000000001' RETURNING id$,
+  $SELECT '10000000-0000-4000-8000-000000000001'::uuid$,
   'learner A can update their own profile'
 );
-SELECT extensions.ok(
-  (WITH changed AS (
-    UPDATE public.profiles SET display_name = 'Tampered'
-    WHERE id = '10000000-0000-4000-8000-000000000002' RETURNING 1
-  ) SELECT count(*) = 0 FROM changed),
+SELECT extensions.is_empty(
+  $UPDATE public.profiles SET display_name = 'Tampered'
+    WHERE id = '10000000-0000-4000-8000-000000000002' RETURNING id$,
   'learner A cannot update learner B profile'
 );
 SELECT extensions.ok((SELECT count(*) = 1 FROM public.user_roles), 'learner A sees only their own role');
@@ -75,25 +72,20 @@ SELECT extensions.ok(
   (SELECT count(*) = 0 FROM public.learner_progress WHERE user_id = '10000000-0000-4000-8000-000000000002'),
   'learner A cannot read learner B progress'
 );
-SELECT extensions.ok(
-  (WITH changed AS (
-    UPDATE public.learner_progress SET progress = '{"owner_update":true}'
-    WHERE user_id = '10000000-0000-4000-8000-000000000001' RETURNING 1
-  ) SELECT count(*) = 1 FROM changed),
+SELECT extensions.results_eq(
+  $UPDATE public.learner_progress SET progress = '{"owner_update":true}'
+    WHERE user_id = '10000000-0000-4000-8000-000000000001' RETURNING user_id$,
+  $SELECT '10000000-0000-4000-8000-000000000001'::uuid$,
   'learner A can update their own progress'
 );
-SELECT extensions.ok(
-  (WITH changed AS (
-    UPDATE public.learner_progress SET progress = '{"tampered":true}'
-    WHERE user_id = '10000000-0000-4000-8000-000000000002' RETURNING 1
-  ) SELECT count(*) = 0 FROM changed),
+SELECT extensions.is_empty(
+  $UPDATE public.learner_progress SET progress = '{"tampered":true}'
+    WHERE user_id = '10000000-0000-4000-8000-000000000002' RETURNING user_id$,
   'learner A cannot update learner B progress'
 );
-SELECT extensions.ok(
-  (WITH removed AS (
-    DELETE FROM public.learner_progress
-    WHERE user_id = '10000000-0000-4000-8000-000000000002' RETURNING 1
-  ) SELECT count(*) = 0 FROM removed),
+SELECT extensions.is_empty(
+  $DELETE FROM public.learner_progress
+    WHERE user_id = '10000000-0000-4000-8000-000000000002' RETURNING user_id$,
   'learner A cannot delete learner B progress'
 );
 SELECT extensions.throws_ok(
@@ -162,19 +154,17 @@ SELECT extensions.throws_ok(
       'learner_progress', '10000000-0000-4000-8000-000000000001')$$,
   '42501', NULL, 'learner cannot forge audit events'
 );
-SELECT extensions.ok(
-  (WITH inserted AS (
-    INSERT INTO public.learner_progress (user_id, progress)
+SELECT extensions.results_eq(
+  $INSERT INTO public.learner_progress (user_id, progress)
     VALUES ('10000000-0000-4000-8000-000000000006', '{"self_service":true}')
-    RETURNING 1
-  ) SELECT count(*) = 1 FROM inserted),
+    RETURNING user_id$,
+  $SELECT '10000000-0000-4000-8000-000000000006'::uuid$,
   'learner C can create their own progress'
 );
-SELECT extensions.ok(
-  (WITH removed AS (
-    DELETE FROM public.learner_progress
-    WHERE user_id = '10000000-0000-4000-8000-000000000001' RETURNING 1
-  ) SELECT count(*) = 1 FROM removed),
+SELECT extensions.results_eq(
+  $DELETE FROM public.learner_progress
+    WHERE user_id = '10000000-0000-4000-8000-000000000001' RETURNING user_id$,
+  $SELECT '10000000-0000-4000-8000-000000000001'::uuid$,
   'learner A can delete their own progress'
 );
 
