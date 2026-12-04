@@ -79,7 +79,7 @@ async function verifyJwt(token, env) {
   const issuer = env.SUPABASE_ISSUER || (env.SUPABASE_URL ? env.SUPABASE_URL.replace(/\/$/, "") + "/auth/v1" : "");
   if (!issuer || claims.iss !== issuer) return null;
   const audiences = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
-  if (!audiences.includes("authenticated")) return null;
+  if (!audiences.includes("authenticated") || claims.role !== "authenticated" || claims.is_anonymous === true) return null;
 
   const now = Math.floor(Date.now() / 1000);
   if (!Number.isFinite(claims.exp) || claims.exp <= now) return null;
