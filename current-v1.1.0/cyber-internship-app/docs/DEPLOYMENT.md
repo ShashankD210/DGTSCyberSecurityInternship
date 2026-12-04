@@ -67,3 +67,25 @@ There is no server data to back up. Learners back up their own progress with the
 
 ## Monitoring
 Static hosting gives you request counts and error rates from the host. The app has no telemetry by design; if you add any, update the privacy statement and the CSP (`connect-src`).
+
+
+## Recommended zero-cost host: Cloudflare Pages
+
+For this existing static application, Cloudflare Pages Free is the recommended host. Connect the private GitHub repository through Pages Git integration. Use the app folder as the root directory and keep `main` as the production branch.
+
+Suggested settings:
+- Repository: `ShashankD210/DGTSCyberSecurityInternship`
+- Root directory: `current-v1.1.0/cyber-internship-app`
+- Production branch: `main`
+- Build command: blank (this app can be served as static files)
+- Build output directory: `.`
+- Preview deployments: enable for pull requests / feature branches
+- Public entry: `_redirects` routes `/` to `/landing.html`
+
+The `_headers` file in this folder contains a restrictive CSP and baseline response headers. Cloudflare Pages applies this file at the edge; GitHub Pages does not. Verify the actual deployed response headers with browser developer tools or an HTTP header inspection before declaring the control effective.
+
+**Do not point production at the feature branch.** Create the Pages project and test the feature-branch preview first. Change the production URL only after the release has passed the checklist below. The Cloudflare account/project and DNS have not been configured by this repository change.
+
+Free-plan caveats: Pages currently documents 500 builds per month and one concurrent build. Static asset requests are free and unlimited; any Pages Functions/API requests use Workers quotas. Provider terms and limits can change.
+
+For the decision rationale and alternatives, see [the root hosting decision](../../../PLATFORM_RECOMMENDATION.md). For the target design, see [ARCHITECTURE_TARGET.md](ARCHITECTURE_TARGET.md) and [SECURITY_ARCHITECTURE_TARGET.md](SECURITY_ARCHITECTURE_TARGET.md).
