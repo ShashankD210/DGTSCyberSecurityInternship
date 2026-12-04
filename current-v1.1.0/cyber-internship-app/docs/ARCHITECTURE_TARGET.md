@@ -21,7 +21,7 @@ flowchart TB
   P --> JS[JavaScript, CSS and static curriculum]
   JS <--> LS[(Browser localStorage / sessionStorage)]
   JS --> X[External learning resources]
-  GH[Private GitHub repository] --> CI[GitHub Actions validation]
+  GH[GitHub repository] --> CI[GitHub Actions validation]
   CI --> HOST[Approved static deployment]
   FIRE[Firestore] -. disabled; deny-all rules .-> NONE[No cloud data access]
 ```
