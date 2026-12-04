@@ -154,6 +154,8 @@ SELECT extensions.throws_ok(
       'learner_progress', '10000000-0000-4000-8000-000000000001')$query$,
   '42501', NULL, 'learner cannot forge audit events'
 );
+SELECT set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000006', true);
+SELECT set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000006","aal":"aal1"}', true);
 SELECT extensions.results_eq(
   $query$INSERT INTO public.learner_progress (user_id, progress)
     VALUES ('10000000-0000-4000-8000-000000000006', '{"self_service":true}')
@@ -161,6 +163,8 @@ SELECT extensions.results_eq(
   $query$SELECT '10000000-0000-4000-8000-000000000006'::uuid$query$,
   'learner C can create their own progress'
 );
+SELECT set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000001', true);
+SELECT set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-000000000001","aal":"aal1"}', true);
 SELECT extensions.results_eq(
   $query$DELETE FROM public.learner_progress
     WHERE user_id = '10000000-0000-4000-8000-000000000001' RETURNING user_id$query$,
