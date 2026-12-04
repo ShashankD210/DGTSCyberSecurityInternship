@@ -2,7 +2,7 @@ var KEY='cyberint.v1';
 var $=s=>document.querySelector(s);
 var esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 var today=()=>{var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-var S=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}})();
+var discardLocalProgress=false;var S=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}})();
 
 // Optional Firebase sync
 var firebaseSync = null;
@@ -10,7 +10,7 @@ try { firebaseSync = window.FirebaseDB; } catch (e) {}
 
 S.pace=S.pace||{start:today(),hpw:10,hpm:5};S.m=S.m||{};S.kc=S.kc||{};S.fin=S.fin||{ans:{}};S.skill=S.skill||{};S.port=S.port||{};S.com=S.com||{};S.lab=S.lab||{};S.jr=S.jr||[];S.refl=S.refl||{};S.cap=S.cap||{sc:{},chk:{}};S.cert=S.cert||{};S.qs=S.qs||{};S.cr=S.cr||{};S.org=S.org||{};S.f=S.f||{};S.inc=S.inc||{tl:[{},{},{}]};S.m0=S.m0||{};S.iq=S.iq||{};S.gh=S.gh||{};
 if(!Array.isArray(S.log))S.log=[];['extras','fc'].forEach(k=>{if(!S[k]||typeof S[k]!=='object'||Array.isArray(S[k]))S[k]={}});
-var tm;var flush=()=>{clearTimeout(tm);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};var save=()=>{clearTimeout(tm);tm=setTimeout(flush,150);scheduleCloudSync()};
+var tm;var flush=()=>{clearTimeout(tm);if(discardLocalProgress)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){} };var save=()=>{clearTimeout(tm);tm=setTimeout(flush,150);scheduleCloudSync()};
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});
 
 // Cloud sync (debounced, non-blocking)
@@ -235,7 +235,7 @@ V.tracker=()=>{var p=pace();
  `<div class="panel"><h2>Knowledge checks</h2>${table(['Week','Best score','Result','Attempts'],[1,2,3,4].map(w=>{var b=bestKC(w);return [`Week ${w}`,b==null?'':b+' / 5',b==null?'Not taken':b>=4?'<span class="pill good">Passed</span>':'<span class="pill warn">Review and retake</span>',((S.kc[w]||{}).att||[]).length]}))}<p class="small">Weeks passed: <b>${[1,2,3,4].filter(w=>bestKC(w)>=4).length}</b> of 4 · Final assessment: <b>${S.fin.score!=null?esc(+S.fin.score||0)+'/20':'not taken'}</b></p></div>`+
  `<div class="panel"><h2>Skills matrix</h2><p class="muted small">Rate yourself 1-5 before and after. 1 = never done it, 3 = can do with notes, 5 = can teach it.</p><div class="tablewrap"><table><thead><tr><th>Skill</th><th>Before</th><th>After</th><th>Growth</th><th>Evidence</th></tr></thead><tbody>${SKILLS.map((s,i)=>{var a=S.skill[i]||{},g=a.b&&a.a?a.a-a.b:'';return `<tr><td>${s}</td><td><select id="sb${i}" ${B(`skill.${i}.b`,'data-re')} aria-label="Before: ${s}">${['','1','2','3','4','5'].map(o=>`<option ${String(a.b??'')===o?'selected':''}>${o}</option>`).join('')}</select></td><td><select id="sa${i}" ${B(`skill.${i}.a`,'data-re')} aria-label="After: ${s}">${['','1','2','3','4','5'].map(o=>`<option ${String(a.a??'')===o?'selected':''}>${o}</option>`).join('')}</select></td><td class="num">${g===''?'':(g>0?'+':'')+g}</td><td><input type="text" id="se${i}" ${B(`skill.${i}.e`)} value="${esc(a.e||'')}" aria-label="Evidence: ${s}"></td></tr>`}).join('')}</tbody></table></div>${(()=>{var gs=SKILLS.map((s,i)=>S.skill[i]).filter(a=>a&&a.a&&a.b).map(a=>a.a-a.b);return gs.length?`<p><b>Average growth: ${(gs.reduce((x,y)=>x+y,0)/gs.length).toFixed(1)}</b></p>`:''})()}</div>`+
  `<div class="panel"><h2>Portfolio checklist</h2>${PORT.map((t,i)=>`<div class="split" style="align-items:center;flex-wrap:nowrap;gap:10px">${chk(`port.${i}.d`,esc(t),'data-re')}<input type="text" id="pl${i}" ${B(`port.${i}.l`)} value="${esc((S.port[i]||{}).l||'')}" placeholder="Link or file" aria-label="Link for ${esc(t)}" style="max-width:220px"></div>`).join('')}<p class="small"><b>${PORT.filter((_,i)=>(S.port[i]||{}).d).length} of ${PORT.length}</b> items done</p></div>`+
- `<div class="panel"><h2>Back up your progress</h2><p class="muted small">Progress lives only in this browser. Copy it to keep a backup, or paste a backup to restore it.</p><div class="row"><button class="btn" data-act="export">Copy backup</button><button class="btn" data-act="summary">Copy progress summary</button><button class="btn" data-act="import">Restore from box below</button></div><textarea id="bk" rows="3" placeholder="Paste a backup here to restore"></textarea></div>`;};
+ `<div class="panel"><h2>Back up your progress</h2><p class="muted small">Progress lives only in this browser. Copy it to keep a backup, or paste a backup to restore it.</p><div class="row"><button class="btn" data-act="export">Copy backup</button><button class="btn" data-act="summary">Copy progress summary</button><button class="btn" data-act="import">Restore from box below</button></div><textarea id="bk" rows="3" placeholder="Paste a backup here to restore"></textarea><hr><h3>Delete this browser's learning data</h3><p class="muted small">Permanently clears this app's saved progress, journal entries, reflections, notes, and portfolio details from this browser. It does not delete your separate local demo sign-in account.</p><button class="btn" data-act="erase-local-progress">Delete local learning data</button></div>`;};
 
 V.certificate=()=>{var p=pace(),all=p.dn===20,ok=all&&S.fin.sub&&S.fin.score>=16;var nm=S.cert.name||S.com.name||'[Learner name]';var last=M.map(m=>mm(m.n).end).filter(Boolean).sort().pop();
  return head('Certificate of self-paced completion','Fill in your details. It unlocks as a final version once all 20 modules are complete and you have passed the final assessment.')+
@@ -416,6 +416,7 @@ var ACT={
  tladd:()=>{S.inc.tl.push({});save();render(true)},
  clearobj:e=>{S[e.dataset.o]={};save();render(true)},
  export:()=>copy(JSON.stringify(S)),
+  'erase-local-progress':()=>{if(!confirm('Delete all learning progress and notes saved by this app in this browser? This cannot be undone. Export a backup first if you may need it.'))return;discardLocalProgress=true;clearTimeout(tm);localStorage.removeItem(KEY);location.reload()},
  import:()=>{try{var o=JSON.parse($('#bk').value);if(!o||typeof o!=='object'||Array.isArray(o)||!o.pace||typeof o.pace!=='object'||(o.m&&typeof o.m!=='object')||(o.jr&&!Array.isArray(o.jr)))throw 0;S=cleanObj(o);save();location.reload()}catch(e){toast('That is not a valid backup')}}};
 document.addEventListener('click',e=>{var t=e.target.closest('[data-act]');if(t&&ACT[t.dataset.act]){if(t.tagName==='A')e.preventDefault();ACT[t.dataset.act](t)}});
 function onBind(e,final){var el=e.target.closest('[data-bind]');if(!el)return;var p=el.dataset.bind;
