@@ -51,7 +51,7 @@ jobs:
           test -f index.html
           test -f landing.html
           test -f login.html
-          test -f ../../firestore.rules
+          test -f "$GITHUB_WORKSPACE/firestore.rules"
           test -f assets/styles.css
           test -f assets/data.js
           test -f content/modules.json
