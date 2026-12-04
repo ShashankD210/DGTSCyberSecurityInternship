@@ -71,21 +71,29 @@ Static hosting gives you request counts and error rates from the host. The app h
 
 ## Recommended zero-cost host: Cloudflare Pages
 
-For this existing static application, Cloudflare Pages Free is the recommended host. Connect the private GitHub repository through Pages Git integration. Use the app folder as the root directory and keep `main` as the production branch.
+For this static application, Cloudflare Pages Free is the recommended host. The repository already has a GitHub Actions + Wrangler deployment job targeting the Pages project `dgts-cyber-internship`. Keep this as the single production deployment path; do not also enable automatic Git integration deployments for the same branch.
 
-Suggested settings:
-- Repository: `ShashankD210/DGTSCyberSecurityInternship`
-- Root directory: `current-v1.1.0/cyber-internship-app`
-- Production branch: `main`
-- Build command: blank (this app can be served as static files)
-- Build output directory: `.`
-- Preview deployments: enable for pull requests / feature branches
-- Public entry: `_redirects` routes `/` to `/landing.html`
+Current pipeline configuration:
+- Production branch: `main` only.
+- Build command: `npm run build:hosted`.
+- Generated output: `current-v1.1.0/hosted`.
+- Deployment: Wrangler Pages deploy from GitHub Actions.
+- Required GitHub Actions secrets: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+- Feature branch / pull requests: validation only; no production deployment.
+- The build script copies Cloudflare `_headers` and `_redirects` configuration into the hosted output.
 
-The `_headers` file in this folder contains a restrictive CSP and baseline response headers. Cloudflare Pages applies this file at the edge; GitHub Pages does not. Verify the actual deployed response headers with browser developer tools or an HTTP header inspection before declaring the control effective.
+Before enabling production deployment:
+1. Create the Cloudflare Pages project named `dgts-cyber-internship`.
+2. Create a narrowly scoped API token with Pages deployment permission and add it as `CLOUDFLARE_API_TOKEN`.
+3. Add the Cloudflare account ID as `CLOUDFLARE_ACCOUNT_ID`.
+4. Confirm the Pages project exists and the first deployment completes.
+5. Verify `/` redirects to `/landing.html`, login/app routes load, and assets are present.
+6. Verify CSP, HSTS, nosniff, Referrer-Policy and Permissions-Policy on actual HTTP responses.
+7. Test service-worker updates and offline behavior.
+8. Keep GitHub Pages as fallback until all checks pass.
 
-**Do not point production at the feature branch.** Create the Pages project and test the feature-branch preview first. Change the production URL only after the release has passed the checklist below. The Cloudflare account/project and DNS have not been configured by this repository change.
+The current repository change prepares the deployment artifact and documentation. It does not create the Cloudflare project, configure account secrets or prove a successful live deployment. The workflow uses Wrangler; do not also turn on Cloudflare Git auto-deploy for this same production project unless the Wrangler path is intentionally retired.
 
-Free-plan caveats: Pages currently documents 500 builds per month and one concurrent build. Static asset requests are free and unlimited; any Pages Functions/API requests use Workers quotas. Provider terms and limits can change.
+Static asset requests are free and unlimited under the current Pages plan; the Free plan currently allows 500 builds per month and one concurrent build. Provider limits and terms can change. Pages Functions/API requests consume Workers quotas.
 
-For the decision rationale and alternatives, see [the root hosting decision](../../../PLATFORM_RECOMMENDATION.md). For the target design, see [ARCHITECTURE_TARGET.md](ARCHITECTURE_TARGET.md) and [SECURITY_ARCHITECTURE_TARGET.md](SECURITY_ARCHITECTURE_TARGET.md).
+For platform rationale and alternatives, see [the root hosting decision](../../../PLATFORM_RECOMMENDATION.md). For the target design, see [ARCHITECTURE_TARGET.md](ARCHITECTURE_TARGET.md) and [SECURITY_ARCHITECTURE_TARGET.md](SECURITY_ARCHITECTURE_TARGET.md).
