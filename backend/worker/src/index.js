@@ -157,7 +157,8 @@ async function readJsonLimited(request) {
 
 function configReady(env) {
   return Boolean(env.SUPABASE_URL && env.SUPABASE_ANON_KEY &&
-    (env.SUPABASE_ISSUER || env.SUPABASE_URL) && env.ALLOWED_ORIGINS);
+    (env.SUPABASE_ISSUER || env.SUPABASE_URL) && env.ALLOWED_ORIGINS &&
+    env.API_RATE_LIMITER && typeof env.API_RATE_LIMITER.limit === "function");
 }
 
 async function supabaseRequest(env, token, path, init = {}) {

@@ -8,7 +8,7 @@ enabled = true
 
 # Production routes and variables are configured separately in Cloudflare.
 # Store SUPABASE_ANON_KEY as a Worker secret; never place it in this file.
-# Optional binding: API_RATE_LIMITER (Cloudflare Rate Limiting binding).
+# Required binding: API_RATE_LIMITER (Cloudflare Rate Limiting binding). Protected API routes fail closed with 503 when it is absent.
 
 [env.staging]
 name = "cyber-internship-api-staging"
