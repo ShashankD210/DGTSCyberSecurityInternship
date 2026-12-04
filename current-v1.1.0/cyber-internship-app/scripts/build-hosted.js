@@ -20,3 +20,9 @@ const assetsSrc=path.join(root,'assets');const assetsDst=path.join(hostedDir,'as
 fs.mkdirSync(assetsDst,{recursive:true});
 for(const f of fs.readdirSync(assetsSrc)){const s=path.join(assetsSrc,f);if(fs.statSync(s).isFile())fs.copyFileSync(s,path.join(assetsDst,f));}
 console.log('copied login.html, 404.html, assets to',hostedDir);
+
+// Copy Cloudflare Pages configuration alongside the generated site.
+for (const name of ['_headers', '_redirects']) {
+  const source = path.join(root, name);
+  if (fs.existsSync(source)) fs.copyFileSync(source, path.join(hostedDir, name));
+}
