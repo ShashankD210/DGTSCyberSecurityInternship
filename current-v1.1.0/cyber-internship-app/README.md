@@ -2,7 +2,17 @@
 
 Self-paced cybersecurity internship program as a static web app. Branded for **Datta Guru Tech Solution**.
 
-## Public landing page\n\nOpen `landing.html` for the public-facing program overview. The landing page links into the existing internship application at `login.html`.\n\n## Security status\n\nThe browser-local login remains a demonstration-only compatibility layer. Public demo credentials and username-only password reset have been removed, and public registration can create learner accounts only. No administrator bootstrap is provided by the static client. Do not use this build for real user accounts, personal data, or production authorization until Firebase Authentication and server-enforced roles are implemented. See `docs/AUTHENTICATION_REMEDIATION.md`.\n\n## Quick Start
+## Public landing page
+
+Open `landing.html` for the public-facing program overview. The landing page links into the existing internship application at `login.html`.
+
+## Security status
+
+The browser-local login is a demonstration-only compatibility layer. Predictable demo credentials and username-only password reset have been removed; public registration can create learner accounts only. Cloud sync is disabled because the former anonymous Firebase flow did not securely establish document ownership. Firestore rules in the repository deny access by default.
+
+Do not use this static build for real accounts, personal data, or production authorization until verified Firebase Authentication, UID-based rules and server-enforced roles are implemented. See `docs/AUTHENTICATION_REMEDIATION.md` and the root `FIREBASE_SETUP.md`.
+
+## Quick Start
 
 ```bash
 # Run locally
@@ -33,7 +43,7 @@ cyber-internship-app/
 │   ├── app.js              # Main logic
 │   ├── auth.js             # Auth (PBKDF2)
 │   ├── login.js            # Login handlers
-│   ├── firebase.js         # Firestore sync
+│   ├── firebase.js         # Disabled cloud adapter pending secure Auth
 │   ├── data.js             # All content
 │   ├── styles.css          # Navy/Gold theme
 │   └── icon.svg
@@ -51,9 +61,9 @@ cyber-internship-app/
 - 20 modules across 4 weeks
 - Role-based auth (superadmin/participant)
 - PBKDF2 password hashing
-- Hybrid storage: localStorage + Firestore
+- Local progress storage with export/import backup; cloud sync disabled pending secure Firebase Auth
 - Offline-first PWA
-- Strict CSP
+- CSP baseline and documented hosting security headers
 - 100-point capstone rubric
 
 ## Testing
@@ -70,10 +80,7 @@ npm run build:hosted   # Single-file build
 
 ## Demo Credentials
 
-| Role | Username | Password |
-|------|----------|----------|
-| Superadmin | admin | admin123 |
-| Participant | learner | learn123 |
+No default demo credentials are provisioned. Create a local learner account from the login page for a non-production demonstration. Administrator provisioning is intentionally unavailable in the static client.
 
 ## Theme
 
