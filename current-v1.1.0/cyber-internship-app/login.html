@@ -1,120 +1,39 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
-<title>Datta Guru Tech Solution - Cyber Internship Companion Login</title>
+<title>Datta Guru Tech Solution — Sign in</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="assets/styles.css">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#1e3a5f">
+<link rel="stylesheet" href="assets/styles.css"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#07111f">
 </head>
 <body>
 <a class="skip" href="#login-form">Skip to login</a>
 <main class="login-page" role="main">
-  <div class="login-card">
-    <div class="login-header">
-      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M12 2.5 4 5.8v5.7c0 4.6 3.2 8.4 8 10 4.8-1.6 8-5.4 8-10V5.8L12 2.5Z" fill="var(--accent)"/>
-        <path d="m8.6 12.2 2.4 2.4 4.4-4.8" stroke="var(--accent-fg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      <h1>Datta Guru Tech Solution</h1>
-      <p class="muted">Cyber Internship Companion</p>
-    </div>
-
-    <form id="login-form" class="login-form" novalidate>
-      <div class="form-group">
-        <label for="username">Username</label>
-        <input type="text" id="username" name="username" autocomplete="username" required autofocus>
-      </div>
-      <div class="form-group">
-        <label for="password">Password</label>
-        <input type="password" id="password" name="password" autocomplete="current-password" required>
-      </div>
-      <button type="submit" class="btn pri full-width">Sign In</button>
-    </form>
-
-    <div id="login-error" class="login-error" aria-live="polite" hidden></div>
-
-    <details class="login-demo" open>
-      <summary>Demo credentials</summary>
-      <div class="demo-creds">
-        <div class="demo-role">
-          <strong>Superadmin:</strong><br>
-          <code>admin</code> / <code>admin123</code>
-        </div>
-        <div class="demo-role">
-          <strong>Participant:</strong><br>
-          <code>learner</code> / <code>learn123</code>
-        </div>
-      </div>
-    </details>
-
-    <p class="login-footer">
-      <a href="#" id="forgot-link">Forgot password?</a>
-      <span class="divider">·</span>
-      <a href="#" id="signup-link">Create account</a>
-    </p>
-  </div>
-
-  <div id="signup-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="signup-title">
-    <div class="modal-backdrop" tabindex="-1"></div>
-    <div class="modal-content">
-      <header class="modal-header">
-        <h2 id="signup-title">Create Account</h2>
-        <button type="button" class="modal-close" aria-label="Close">&times;</button>
-      </header>
-      <form id="signup-form" class="modal-form" novalidate>
-        <div class="form-group">
-          <label for="su-username">Username</label>
-          <input type="text" id="su-username" name="username" autocomplete="username" required minlength="3" maxlength="30" pattern="[a-zA-Z0-9_-]+">
-          <span class="form-hint">3-30 chars, letters, numbers, underscore, hyphen</span>
-        </div>
-        <div class="form-group">
-          <label for="su-password">Password</label>
-          <input type="password" id="su-password" name="password" autocomplete="new-password" required minlength="8">
-          <span class="form-hint">At least 8 characters</span>
-        </div>
-        <div class="form-group">
-          <label for="su-role">Role</label>
-          <select id="su-role" name="role" required>
-            <option value="participant">Participant (Learner)</option>
-            <option value="superadmin">Superadmin</option>
-          </select>
-        </div>
-        <button type="submit" class="btn pri full-width">Create Account</button>
-      </form>
-    </div>
-  </div>
-
-  <div id="forgot-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="forgot-title">
-    <div class="modal-backdrop" tabindex="-1"></div>
-    <div class="modal-content">
-      <header class="modal-header">
-        <h2 id="forgot-title">Reset Password</h2>
-        <button type="button" class="modal-close" aria-label="Close">&times;</button>
-      </header>
-      <form id="forgot-form" class="modal-form" novalidate>
-        <div class="form-group">
-          <label for="fg-username">Username</label>
-          <input type="text" id="fg-username" name="username" autocomplete="username" required>
-        </div>
-        <div class="form-group">
-          <label for="fg-new-password">New Password</label>
-          <input type="password" id="fg-new-password" name="password" autocomplete="new-password" required minlength="8">
-        </div>
-        <button type="submit" class="btn pri full-width">Reset Password</button>
-      </form>
-    </div>
-  </div>
+<div class="login-card">
+<div class="login-header">
+<svg width="48" height="48" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5 4 5.8v5.7c0 4.6 3.2 8.4 8 10 4.8-1.6 8-5.4 8-10V5.8L12 2.5Z" fill="var(--accent)"/><path d="m8.6 12.2 2.4 2.4 4.4-4.8" stroke="var(--accent-fg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<h1>Datta Guru Tech Solution</h1><p class="muted">Cyber Internship Companion</p>
+</div>
+<form id="login-form" class="login-form" novalidate>
+<div class="form-group"><label for="username">Username</label><input type="text" id="username" name="username" autocomplete="username" required autofocus></div>
+<div class="form-group"><label for="password">Password</label><input type="password" id="password" name="password" autocomplete="current-password" required></div>
+<button type="submit" class="btn pri full-width">Sign In</button>
+</form>
+<div id="login-error" class="login-error" aria-live="polite" hidden></div>
+<div class="note info" style="margin-top:16px;text-align:left">This build retains a browser-local demonstration login for compatibility. It is not suitable for real accounts or sensitive data. Secure cloud authentication and server-enforced roles are required before production use.</div>
+<p class="login-footer"><a href="landing.html">Back to program overview</a><span class="divider">·</span><a href="#" id="signup-link">Create learner account</a></p>
+</div>
+<div id="signup-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="signup-title">
+<div class="modal-backdrop" tabindex="-1"></div><div class="modal-content"><header class="modal-header"><h2 id="signup-title">Create learner account</h2><button type="button" class="modal-close" aria-label="Close">&times;</button></header>
+<form id="signup-form" class="modal-form" novalidate>
+<div class="form-group"><label for="su-username">Username</label><input type="text" id="su-username" name="username" autocomplete="username" required minlength="3" maxlength="30" pattern="[a-zA-Z0-9_-]+"><span class="form-hint">3–30 characters: letters, numbers, underscore or hyphen</span></div>
+<div class="form-group"><label for="su-password">Password</label><input type="password" id="su-password" name="password" autocomplete="new-password" required minlength="12"><span class="form-hint">Use at least 12 characters for this local demo account.</span></div>
+<button type="submit" class="btn pri full-width">Create learner account</button>
+</form></div></div>
 </main>
-
-<script src="assets/auth.js"></script>
-<script src="assets/firebase.js"></script>
-<script src="assets/login.js"></script>
-</body>
-</html>
+<script src="assets/auth.js"></script><script src="assets/login.js"></script>
+</body></html>
