@@ -105,6 +105,15 @@ await go('tracker');await pg.fill('#bk',JSON.stringify(JSON.parse('{"pace":{"sta
 await pg.click('text=Restore from box below');await pg.waitForLoadState('load');await pg.waitForTimeout(200);ok(await pg.evaluate(()=>({}).polluted===undefined&&!Object.prototype.hasOwnProperty.call(S.m,'__proto__')&&!Object.getOwnPropertyNames(S.jr[0]).includes('constructor')),'restore strips nested __proto__ and constructor');
 // progress summary
 await go('tracker');await pg.evaluate(()=>{window.__c=null;navigator.clipboard&&(navigator.clipboard.writeText=t=>{window.__c=t;return Promise.resolve()})});await pg.click('text=Copy progress summary');await pg.waitForTimeout(80);ok(await pg.evaluate(()=>/Modules completed: \d+ of 20/.test(window.__c||'')&&/Week 4:/.test(window.__c)&&/Final assessment:/.test(window.__c)),'progress summary copied with modules, checks and final');
+// local data erasure: confirm clears progress storage but preserves demo sign-in
+await go('tracker');
+await pg.evaluate(()=>{S.jr.push({d:'2026-12-04',w:'local deletion test'});save();window.confirm=()=>true});
+await pg.waitForTimeout(200);
+await pg.click('button[data-act="erase-local-progress"]');
+await pg.waitForLoadState('load');await pg.waitForTimeout(120);
+ok(await pg.evaluate(()=>localStorage.getItem('cyberint.v1')===null),'local learning data key removed');
+ok(await pg.evaluate(()=>!!sessionStorage.getItem('cyberint.session.v1')),'local demo sign-in remains separate from progress deletion');
+ok(await pg.$eval('#view',e=>e.innerText.includes('Delete local learning data')),'tracker remains usable after clearing data');
 // ---- end v1.1 ----
 // internal anchors resolve; external anchors safe
 const routes=['home','start','modules','module-0','lab','reference','links','checks','workbook','capstone','final','tracker','certificate','career','organizer','updates','search','flash','log','extras','secrets'];
