@@ -1,13 +1,9 @@
 import process from "node:process";
 
 const required = [
-  "STAGING_API_URL",
-  "STAGING_SUPABASE_URL",
-  "STAGING_SUPABASE_ANON_KEY",
-  "STAGING_LEARNER_A_EMAIL",
-  "STAGING_LEARNER_A_PASSWORD",
-  "STAGING_LEARNER_B_EMAIL",
-  "STAGING_LEARNER_B_PASSWORD"
+  "STAGING_API_URL", "STAGING_SUPABASE_URL", "STAGING_SUPABASE_ANON_KEY",
+  "STAGING_LEARNER_A_EMAIL", "STAGING_LEARNER_A_PASSWORD",
+  "STAGING_LEARNER_B_EMAIL", "STAGING_LEARNER_B_PASSWORD"
 ];
 for (const name of required) {
   if (!process.env[name]) {
@@ -39,14 +35,11 @@ async function fetchJson(url, init = {}) {
 }
 
 async function signIn(email, password) {
-  const { response, body } = await fetchJson(
-    supabase + "/auth/v1/token?grant_type=password",
-    {
-      method: "POST",
-      headers: { apikey: anonKey, "content-type": "application/json" },
-      body: JSON.stringify({ email, password })
-    }
-  );
+  const { response, body } = await fetchJson(supabase + "/auth/v1/token?grant_type=password", {
+    method: "POST",
+    headers: { apikey: anonKey, "content-type": "application/json" },
+    body: JSON.stringify({ email, password })
+  });
   if (!response.ok || typeof body?.access_token !== "string") {
     throw new Error("Staging test learner sign-in failed; verify confirmed test accounts and staging Auth configuration.");
   }
@@ -68,11 +61,27 @@ function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
 
+async function restoreProgress(token, originalProgress) {
+  if (originalProgress === null) {
+    const result = await apiRequest("/v1/progress", token, { method: "DELETE" });
+    if (result.response.status !== 204) throw new Error("A staging test progress cleanup request failed.");
+  } else {
+    const result = await apiRequest("/v1/progress", token, {
+      method: "PUT", body: JSON.stringify({ progress: originalProgress })
+    });
+    if (!result.response.ok) throw new Error("A staging test progress restoration request failed.");
+  }
+}
+
 const runId = crypto.randomUUID();
 const markerA = "staging-a-" + runId;
 const markerB = "staging-b-" + runId;
 let tokenA;
 let tokenB;
+let originalProgressA = null;
+let originalProgressB = null;
+let snapshotAReady = false;
+let snapshotBReady = false;
 let primaryError;
 
 try {
@@ -89,8 +98,7 @@ try {
   ]);
 
   const [profileA, profileB] = await Promise.all([
-    apiRequest("/v1/profile", tokenA),
-    apiRequest("/v1/profile", tokenB)
+    apiRequest("/v1/profile", tokenA), apiRequest("/v1/profile", tokenB)
   ]);
   assert(profileA.response.ok && typeof profileA.body?.profile?.id === "string",
     "Learner A profile lookup failed; check that the migration created its profile.");
@@ -99,18 +107,33 @@ try {
   assert(profileA.body.profile.id !== profileB.body.profile.id,
     "Staging acceptance accounts must be two distinct learners.");
 
-  const payloadA = { progress: { staging_acceptance_marker: markerA } };
-  const payloadB = { progress: { staging_acceptance_marker: markerB } };
+  const [beforeA, beforeB] = await Promise.all([
+    apiRequest("/v1/progress", tokenA), apiRequest("/v1/progress", tokenB)
+  ]);
+  assert(beforeA.response.ok && (beforeA.body?.progress === null ||
+    (beforeA.body.progress && typeof beforeA.body.progress === "object" && !Array.isArray(beforeA.body.progress))),
+  "Could not snapshot learner A's current progress.");
+  assert(beforeB.response.ok && (beforeB.body?.progress === null ||
+    (beforeB.body.progress && typeof beforeB.body.progress === "object" && !Array.isArray(beforeB.body.progress))),
+  "Could not snapshot learner B's current progress.");
+  originalProgressA = beforeA.body.progress;
+  originalProgressB = beforeB.body.progress;
+  snapshotAReady = true;
+  snapshotBReady = true;
+
   const [writeA, writeB] = await Promise.all([
-    apiRequest("/v1/progress", tokenA, { method: "PUT", body: JSON.stringify(payloadA) }),
-    apiRequest("/v1/progress", tokenB, { method: "PUT", body: JSON.stringify(payloadB) })
+    apiRequest("/v1/progress", tokenA, {
+      method: "PUT", body: JSON.stringify({ progress: { staging_acceptance_marker: markerA } })
+    }),
+    apiRequest("/v1/progress", tokenB, {
+      method: "PUT", body: JSON.stringify({ progress: { staging_acceptance_marker: markerB } })
+    })
   ]);
   assert(writeA.response.ok && writeA.body?.saved === true, "Learner A progress write failed.");
   assert(writeB.response.ok && writeB.body?.saved === true, "Learner B progress write failed.");
 
   const [readA, readB] = await Promise.all([
-    apiRequest("/v1/progress", tokenA),
-    apiRequest("/v1/progress", tokenB)
+    apiRequest("/v1/progress", tokenA), apiRequest("/v1/progress", tokenB)
   ]);
   assert(readA.response.ok && readA.body?.progress?.staging_acceptance_marker === markerA,
     "Learner A did not read back their own progress.");
@@ -137,17 +160,16 @@ try {
   primaryError = error;
 } finally {
   const cleanupErrors = [];
-  for (const token of [tokenA, tokenB]) {
-    if (!token) continue;
-    try {
-      const cleanup = await apiRequest("/v1/progress", token, { method: "DELETE" });
-      if (cleanup.response.status !== 204) cleanupErrors.push("A staging test progress cleanup request failed.");
-    } catch {
-      cleanupErrors.push("A staging test progress cleanup request could not complete.");
-    }
+  if (tokenA && snapshotAReady) {
+    try { await restoreProgress(tokenA, originalProgressA); }
+    catch { cleanupErrors.push("Learner A staging progress could not be restored."); }
+  }
+  if (tokenB && snapshotBReady) {
+    try { await restoreProgress(tokenB, originalProgressB); }
+    catch { cleanupErrors.push("Learner B staging progress could not be restored."); }
   }
   if (primaryError) throw primaryError;
   if (cleanupErrors.length) throw new Error(cleanupErrors.join(" "));
 }
 
-console.log("Staging acceptance cleanup passed: test progress records were deleted.");
+console.log("Staging acceptance cleanup passed: pre-existing learner progress was restored.");
