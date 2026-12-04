@@ -1,7 +1,7 @@
 -- Integration tests for 0001_identity_progress_audit.sql.
 -- Run only against a disposable local PostgreSQL/Supabase test database.
 BEGIN;
-SELECT extensions.plan(31);
+SELECT extensions.plan(32);
 
 INSERT INTO auth.users (id, raw_user_meta_data) VALUES
   ('10000000-0000-4000-8000-000000000001', '{"display_name":"Learner A"}'),
@@ -192,6 +192,19 @@ SELECT extensions.ok(
       AND attname = 'progress' AND NOT attisdropped),
   'audit table does not contain learner progress payloads'
 );
+SELECT extensions.ok(
+  NOT has_table_privilege('authenticated', 'public.user_roles', 'INSERT')
+  AND NOT has_table_privilege('authenticated', 'public.user_roles', 'UPDATE')
+  AND NOT has_table_privilege('authenticated', 'public.user_roles', 'DELETE')
+  AND NOT has_table_privilege('authenticated', 'public.mentor_assignments', 'INSERT')
+  AND NOT has_table_privilege('authenticated', 'public.mentor_assignments', 'UPDATE')
+  AND NOT has_table_privilege('authenticated', 'public.mentor_assignments', 'DELETE')
+  AND NOT has_table_privilege('authenticated', 'public.audit_events', 'INSERT')
+  AND NOT has_table_privilege('authenticated', 'public.audit_events', 'UPDATE')
+  AND NOT has_table_privilege('authenticated', 'public.audit_events', 'DELETE'),
+  'authenticated clients have no direct mutation grants on roles, assignments or audit events'
+);
+
 SELECT extensions.ok(
   NOT has_table_privilege('anon', 'public.profiles', 'SELECT')
   AND NOT has_table_privilege('anon', 'public.user_roles', 'SELECT')
