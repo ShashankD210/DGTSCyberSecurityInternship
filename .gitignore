@@ -23,6 +23,8 @@ yarn-error.log*
 # Build outputs
 dist/
 build/
+current-v1.1.0/pages-dist/
+
 *.tsbuildinfo
 
 # OS
