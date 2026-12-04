@@ -44,16 +44,30 @@ export function validateConfig(env = {}) {
     } catch (error) { errors.push(error.message); }
   }
 
-  if (env.SUPABASE_ISSUER) {
+  const issuerValue = env.SUPABASE_ISSUER
+    ? String(env.SUPABASE_ISSUER).trim()
+    : projectUrl ? projectUrl.origin + "/auth/v1" : "";
+  let issuerUrl;
+  if (issuerValue) {
     try {
-      const issuer = parseHttpsUrl(String(env.SUPABASE_ISSUER).trim(), "SUPABASE_ISSUER");
-      if (!issuer.pathname.endsWith("/auth/v1")) errors.push("SUPABASE_ISSUER must end with /auth/v1");
+      issuerUrl = parseHttpsUrl(issuerValue, "SUPABASE_ISSUER");
+      if (issuerUrl.pathname !== "/auth/v1") {
+        errors.push("SUPABASE_ISSUER must use the exact /auth/v1 path");
+      }
+      if (projectUrl && issuerUrl.origin !== projectUrl.origin) {
+        errors.push("SUPABASE_ISSUER must use the same origin as SUPABASE_URL");
+      }
     } catch (error) { errors.push(error.message); }
   }
 
   if (env.SUPABASE_JWKS_URL) {
-    try { parseHttpsUrl(String(env.SUPABASE_JWKS_URL).trim(), "SUPABASE_JWKS_URL"); }
-    catch (error) { errors.push(error.message); }
+    try {
+      const jwksUrl = parseHttpsUrl(String(env.SUPABASE_JWKS_URL).trim(), "SUPABASE_JWKS_URL");
+      if (!issuerUrl || jwksUrl.origin !== issuerUrl.origin ||
+          jwksUrl.pathname !== issuerUrl.pathname.replace(/\/$/, "") + "/.well-known/jwks.json") {
+        errors.push("SUPABASE_JWKS_URL must use the configured issuer origin and its /.well-known/jwks.json endpoint");
+      }
+    } catch (error) { errors.push(error.message); }
   }
 
   if (env.SUPABASE_ANON_KEY) {
