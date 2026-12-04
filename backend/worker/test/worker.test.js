@@ -233,6 +233,33 @@ test("returns 429 when the configured rate limiter rejects a verified subject", 
   assert.equal(response.headers.get("retry-after"), "60");
 });
 
+test("rate limiter keys are derived from verified subjects and isolate learners", async () => {
+  const otherUserId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  const seenKeys = [];
+  const isolatedEnv = {
+    ...env,
+    API_RATE_LIMITER: {
+      limit: async ({ key }) => {
+        seenKeys.push(key);
+        return { success: true };
+      }
+    }
+  };
+  const [learnerA, learnerB] = await Promise.all([
+    worker.fetch(request("/v1/progress"), isolatedEnv),
+    worker.fetch(request("/v1/progress", "GET", "Bearer " + tokenFor({ sub: otherUserId })), isolatedEnv)
+  ]);
+  assert.equal(learnerA.status, 200);
+  assert.equal(learnerB.status, 200);
+  assert.deepEqual(new Set(seenKeys), new Set([userId, otherUserId]));
+  assert.equal(seenKeys.length, 2);
+
+  const callsBeforeInvalidToken = seenKeys.length;
+  const invalid = await worker.fetch(request("/v1/profile", "GET", "Bearer not-a-valid-token"), isolatedEnv);
+  assert.equal(invalid.status, 401);
+  assert.equal(seenKeys.length, callsBeforeInvalidToken);
+});
+
 test("maps provider failures to a sanitized gateway error", async () => {
   const activeFetch = globalThis.fetch;
   globalThis.fetch = async (url) => {
