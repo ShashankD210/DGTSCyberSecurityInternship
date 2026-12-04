@@ -237,6 +237,32 @@ test("maps provider failures to a sanitized gateway error", async () => {
   }
 });
 
+test("maps provider network failures to sanitized gateway errors for read, write and delete", async () => {
+  const activeFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    if (String(url) === issuer + "/.well-known/jwks.json") return Response.json({ keys: [jwk] });
+    throw new Error("sensitive provider network details");
+  };
+  try {
+    const cases = [
+      request("/v1/progress", "GET"),
+      request("/v1/progress", "PUT", "Bearer " + signedToken, {
+        progress: { schema_version: 1, data: { completed: ["module-1"] } }
+      }),
+      request("/v1/progress", "DELETE")
+    ];
+    for (const pending of cases) {
+      const response = await worker.fetch(pending, env);
+      assert.equal(response.status, 502);
+      assert.deepEqual(await response.json(), { error: "upstream_request_failed" });
+      assert.equal(response.headers.get("access-control-allow-origin"), origin);
+      assert.doesNotMatch(await response.text().catch(() => ""), /sensitive provider network details/);
+    }
+  } finally {
+    globalThis.fetch = activeFetch;
+  }
+});
+
 test("refreshes JWKS when a signing key rotates and the kid is initially unknown", async () => {
   const rotated = generateKeyPairSync("rsa", { modulusLength: 2048 });
   const rotatedJwk = { ...rotated.publicKey.export({ format: "jwk" }), kid: "rotated-key", alg: "RS256", use: "sig" };
