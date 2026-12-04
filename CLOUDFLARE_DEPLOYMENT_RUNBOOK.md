@@ -35,18 +35,21 @@ In GitHub repository settings, add Actions secrets:
 - `CLOUDFLARE_API_TOKEN`
 - `CLOUDFLARE_ACCOUNT_ID`
 
-Prefer a GitHub Actions environment named `production` with deployment branch restrictions and required reviewer approval. If the workflow is changed to use environment-scoped secrets, move both secrets to that environment. Never print secrets in workflow logs, pass them as command-line arguments, or commit them to the repository.
+The deployment job is gated by a GitHub Actions environment named `production`. Create that environment in repository Settings → Environments, restrict deployment branches to `main`, and require reviewer approval where your GitHub plan supports it. Store both secrets as **environment secrets** on `production` (not merely repository secrets), because the workflow reads them only after the environment gate is approved. Never print secrets in workflow logs, pass them as command-line arguments, or commit them to the repository.
 
 Do not expose production secrets to pull-request code from forks. Keep workflow permissions minimal and production deployment restricted to the protected `main` branch.
 
 ## 4. Before first deployment
 
 - [ ] Review and merge the pull request only after all required CI checks pass.
+- [ ] Create the GitHub Actions `production` environment; restrict it to `main` and configure required reviewers where available.
+- [ ] Add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as `production` environment secrets.
 - [ ] Protect `main`; require pull-request review and successful status checks.
 - [ ] Confirm the Pages project exists and the project name matches the workflow.
 - [ ] Confirm the two deployment secrets are configured.
 - [ ] Confirm the Pages build artifact contains `index.html`, `landing.html`, `login.html`, `_headers` and `_redirects`.
-- [ ] Confirm the artifact excludes tests, docs, source maps containing secrets, local databases and development tooling.
+- [ ] Confirm the artifact excludes tests, docs, scripts, package manifests, source maps containing secrets, local databases and development tooling.
+- [ ] Confirm `.well-known/security.txt` is present in the deployed artifact.
 - [ ] Confirm Firestore rules remain deny-all and cloud sync remains disabled.
 - [ ] Confirm no production learner data or real credentials are present in the static app.
 
