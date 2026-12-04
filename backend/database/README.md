@@ -43,3 +43,6 @@ These workflows are manual and remain unavailable until the account owner config
 
 
 The authenticated acceptance step also writes a redacted evidence report to the GitHub Actions job summary after all checks and cleanup succeed. It records UTC completion time, the staging service origins, and named check outcomes. It intentionally excludes learner identifiers, email addresses, credentials, bearer tokens, progress payloads, and raw API responses. A successful report is evidence from that specific workflow run only; it does not replace the Supabase database RLS matrix or privacy/release approval.
+
+
+The post-apply verifier is intentionally stricter than a presence-only check. It validates each required policy's table, command and authenticated role; checks that triggers are attached to the expected relation and call the expected function; verifies the exact application-role enum; checks that security-definer routines pin an empty `search_path`; and checks anonymous, authenticated and function execution grants (including the restricted profile-column update). It is catalog verification only: it does not prove row-level outcomes. The disposable PostgreSQL pgTAP matrix and a separate staging run remain required for behavioral authorization evidence.
