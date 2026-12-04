@@ -1,0 +1,129 @@
+import test, { after, before } from "node:test";
+import assert from "node:assert/strict";
+import { generateKeyPairSync, sign } from "node:crypto";
+import worker from "../src/index.js";
+
+const userId = "4c0a2c38-8e7f-4b4c-8e8f-7e5f2a6c9d10";
+const issuer = "https://project.example.supabase.co/auth/v1";
+const origin = "https://app.example.test";
+const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+const jwk = { ...publicKey.export({ format: "jwk" }), kid: "test-key", alg: "RS256", use: "sig" };
+const b64url = (value) => Buffer.from(value).toString("base64url");
+const now = Math.floor(Date.now() / 1000);
+const claims = { iss: issuer, aud: "authenticated", sub: userId, exp: now + 600, iat: now, role: "authenticated" };
+const unsigned = [b64url(JSON.stringify({ alg: "RS256", typ: "JWT", kid: "test-key" })), b64url(JSON.stringify(claims))].join(".");
+const signedToken = unsigned + "." + sign("RSA-SHA256", Buffer.from(unsigned), privateKey).toString("base64url");
+
+const originalFetch = globalThis.fetch;
+let upstreamCalls = [];
+before(() => {
+  globalThis.fetch = async (url, init = {}) => {
+    if (String(url) === issuer + "/.well-known/jwks.json") {
+      return Response.json({ keys: [jwk] });
+    }
+    upstreamCalls.push({ url: String(url), init });
+    if (String(url).includes("/profiles?")) return Response.json([{ id: userId, display_name: "Learner", created_at: "2026-01-01T00:00:00Z" }]);
+    if (String(url).includes("/learner_progress?") && init.method === "POST") return Response.json([{ updated_at: "2026-01-01T00:00:00Z" }]);
+    if (String(url).includes("/learner_progress?") && init.method === "DELETE") return new Response(null, { status: 204 });
+    if (String(url).includes("/learner_progress?")) return Response.json([]);
+    return Response.json({ message: "not found" }, { status: 404 });
+  };
+  upstreamCalls = [];
+});
+after(() => { globalThis.fetch = originalFetch; });
+
+const env = {
+  SUPABASE_URL: "https://project.example.supabase.co",
+  SUPABASE_ISSUER: issuer,
+  SUPABASE_ANON_KEY: "test-public-key",
+  ALLOWED_ORIGINS: origin
+};
+const request = (path, method = "GET", authorization = "Bearer " + signedToken, body) =>
+  new Request("https://api.example.test" + path, {
+    method,
+    headers: { Origin: origin, ...(authorization ? { Authorization: authorization } : {}),
+      ...(body !== undefined ? { "Content-Type": "application/json" } : {}) },
+    ...(body !== undefined ? { body: JSON.stringify(body) } : {})
+  });
+
+test("health endpoint does not disclose provider configuration", async () => {
+  const response = await worker.fetch(new Request("https://api.example.test/healthz"), {});
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { ok: true, service: "cyber-internship-api", version: "v1" });
+});
+
+test("rejects an unapproved browser origin", async () => {
+  const response = await worker.fetch(new Request("https://api.example.test/v1/profile", {
+    headers: { Origin: "https://attacker.example", Authorization: "Bearer " + signedToken }
+  }), env);
+  assert.equal(response.status, 403);
+});
+
+test("answers approved CORS preflight without credentialed wildcard access", async () => {
+  const response = await worker.fetch(new Request("https://api.example.test/v1/progress", {
+    method: "OPTIONS", headers: { Origin: origin, "Access-Control-Request-Method": "PUT" }
+  }), env);
+  assert.equal(response.status, 204);
+  assert.equal(response.headers.get("access-control-allow-origin"), origin);
+  assert.equal(response.headers.get("access-control-allow-credentials"), null);
+});
+
+test("protected routes reject missing and invalid bearer tokens", async () => {
+  const missing = await worker.fetch(request("/v1/profile", "GET", null), env);
+  const invalid = await worker.fetch(request("/v1/profile", "GET", "Bearer not-a-jwt"), env);
+  assert.equal(missing.status, 401);
+  assert.equal(invalid.status, 401);
+});
+
+test("protected routes fail closed when provider configuration is absent", async () => {
+  const response = await worker.fetch(request("/v1/profile"), { ALLOWED_ORIGINS: origin });
+  assert.equal(response.status, 503);
+});
+
+test("profile endpoint derives identity from verified token and returns minimal fields", async () => {
+  const response = await worker.fetch(request("/v1/profile"), env);
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.profile.id, userId);
+  assert.equal(body.profile.display_name, "Learner");
+  assert.match(upstreamCalls.at(-1).url, new RegExp("id=eq\\." + userId));
+  assert.equal(upstreamCalls.at(-1).init.headers.authorization, "Bearer " + signedToken);
+});
+
+test("progress endpoint returns an empty result without creating a record", async () => {
+  const response = await worker.fetch(request("/v1/progress"), env);
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { progress: null, updated_at: null });
+});
+
+test("progress writes derive ownership from verified token", async () => {
+  const response = await worker.fetch(request("/v1/progress", "PUT", "Bearer " + signedToken, {
+    progress: { completed: ["module-1"] }
+  }), env);
+  assert.equal(response.status, 200);
+  const call = upstreamCalls.at(-1);
+  const written = JSON.parse(call.init.body);
+  assert.equal(written.user_id, userId);
+  assert.deepEqual(written.progress, { completed: ["module-1"] });
+  assert.equal(Object.hasOwn(written, "role"), false);
+});
+
+test("progress writes reject role escalation and unexpected request fields", async () => {
+  const response = await worker.fetch(request("/v1/progress", "PUT", "Bearer " + signedToken, {
+    user_id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", role: "admin", progress: { completed: [] }
+  }), env);
+  assert.equal(response.status, 400);
+});
+
+test("progress deletion is scoped to the verified user id", async () => {
+  const response = await worker.fetch(request("/v1/progress", "DELETE"), env);
+  assert.equal(response.status, 204);
+  assert.match(upstreamCalls.at(-1).url, new RegExp("user_id=eq\\." + userId));
+});
+
+test("unknown methods are rejected and unknown routes remain unavailable", async () => {
+  const response = await worker.fetch(request("/v1/profile", "POST"), env);
+  assert.equal(response.status, 405);
+  const unknown = await worker.fetch(request("/v1/admin"), env);
+  assert.equal(unknown.status, 404);
+});
