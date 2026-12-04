@@ -44,26 +44,4 @@ jobs:
       - name: Worker unit and security tests
         run: npm test
       - name: Check migration security invariants
-        working-directory: .
-        run: |
-          node --input-type=module <<'NODE'
-          import { readFileSync } from 'node:fs';
-          const sql = readFileSync('backend/database/migrations/0001_identity_progress_audit.sql', 'utf8');
-          const required = [
-            'enable row level security',
-            'user_id = auth.uid()',
-            "values (new.id, 'learner')",
-            'audit_learner_progress_change',
-            'learner_progress_select_owner_mentor_or_admin'
-          ];
-          for (const value of required) {
-            if (!sql.toLowerCase().includes(value.toLowerCase())) {
-              console.error('Missing database security invariant:', value);
-              process.exitCode = 1;
-            }
-          }
-          if (/create policy[^;]+on public\.user_roles[^;]+for\s+(insert|update|delete)/is.test(sql)) {
-            console.error('Client role mutation policy detected');
-            process.exitCode = 1;
-          }
-          NODE
+        run: npm run check:migration
