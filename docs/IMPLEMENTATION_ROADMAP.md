@@ -52,13 +52,16 @@ The highest-risk gap is the boundary between the existing static demo and the pr
 ### Phase 3 — isolated staging provisioning
 
 - [ ] Account owner creates a dedicated Supabase staging project.
+- [x] Add an isolated Wrangler `staging` environment and a manual, `main`-only GitHub Actions deployment workflow gated by the `staging` environment.
+- [x] Add a post-deployment smoke test for HTTPS origin, `/healthz` identity/cache headers and anonymous `/v1/profile` denial.
+- [x] Document the exact GitHub environment variables/secrets and the account-owner setup boundary.
 - [ ] Review and apply the migration to staging.
 - [ ] Configure email verification, recovery, anti-abuse controls and privileged-user MFA.
 - [ ] Create Cloudflare Worker staging environment, exact allowed origins, secrets and a rate-limit binding. Treat the built-in binding as an approximate per-location control; use a Durable Object if a strict global quota is required.
 - [ ] Deploy and test `/healthz`, authenticated profile and progress API routes.
 - [ ] Record staging environment identifiers and test evidence without committing secrets.
 
-**Exit gate:** Real staging requests pass the full authorization matrix. This phase requires account-owner access; repository commits cannot provision external accounts or create secrets.
+**Exit gate:** Real staging requests pass the full authorization matrix. Repository-side deployment automation is prepared, but it remains dormant until the account owner provisions the staging resources and configures the `staging` GitHub environment. This phase requires account-owner access; repository commits cannot provision external accounts or create secrets.
 
 ### Phase 4 — frontend identity integration
 
