@@ -83,7 +83,7 @@ The highest-risk gap is the boundary between the existing static demo and the pr
 - [x] Define a versioned progress schema and payload validation (Worker API v1 envelope, bounded nesting/collections/strings, prototype-key rejection and regression coverage).
 - [ ] Implement initial pull, push, conflict handling and offline retry behavior.
 - [ ] Keep journals/reflections local-only unless a separate informed choice is approved.
-- [ ] Implement export, account deletion and sync revocation flows.
+- [x] Implement local learner-data export (copy and dated JSON download) with a 1 MiB restore limit; cloud account deletion and sync revocation remain gated on managed identity/staging.
 - [ ] Test cross-user isolation and deletion propagation.
 
 **Exit gate:** Cloud sync is opt-in, owner-scoped, tested, reversible and documented. Do not turn it on by default.
