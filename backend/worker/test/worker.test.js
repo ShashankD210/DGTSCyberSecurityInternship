@@ -285,3 +285,15 @@ test("refreshes JWKS when a signing key rotates and the kid is initially unknown
     globalThis.fetch = activeFetch;
   }
 });
+
+test("fails closed with a sanitized response when the configured rate limiter throws", async () => {
+  const response = await worker.fetch(request("/v1/profile"), {
+    ...env,
+    API_RATE_LIMITER: {
+      limit: async () => { throw new Error("sensitive rate limiter infrastructure details"); }
+    }
+  });
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), { error: "service_temporarily_unavailable" });
+  assert.equal(response.headers.get("access-control-allow-origin"), origin);
+});

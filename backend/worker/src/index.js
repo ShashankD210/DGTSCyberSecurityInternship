@@ -233,8 +233,13 @@ async function handleAuthed(request, env, cors) {
   if (!claims) return json({ error: "unauthorized" }, 401, cors);
 
   if (env.API_RATE_LIMITER && typeof env.API_RATE_LIMITER.limit === "function") {
-    const result = await env.API_RATE_LIMITER.limit({ key: claims.sub });
-    if (!result.success) return json({ error: "rate_limited" }, 429, { ...cors, "retry-after": "60" });
+    try {
+      const result = await env.API_RATE_LIMITER.limit({ key: claims.sub });
+      if (!result.success) return json({ error: "rate_limited" }, 429, { ...cors, "retry-after": "60" });
+    } catch {
+      // A configured limiter must fail closed without exposing provider details.
+      return json({ error: "service_temporarily_unavailable" }, 503, cors);
+    }
   }
 
   const url = new URL(request.url);
