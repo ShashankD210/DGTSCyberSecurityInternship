@@ -29,3 +29,14 @@ psql "$TEST_DATABASE_URL" -X -q -v ON_ERROR_STOP=1 -At -f tests/0001_identity_pr
 Do not run the bootstrap against a real Supabase project: it creates a minimal test-only Auth schema. For a staging project, enable pgTAP, apply the migration through the approved staging workflow, and execute the pgTAP test file with a privileged database connection after reviewing its fixture IDs and cleanup behavior. The test runs in a transaction and rolls back its fixtures.
 
 A passing local PostgreSQL suite is meaningful RLS integration evidence, but staging still needs an independent run against the actual Supabase Postgres/Auth version and its configured roles.
+
+
+## Staging migration automation
+
+The manual workflow `.github/workflows/staging-database-migration.yml` is restricted to `main` and the GitHub Actions `staging` environment. It requires the exact confirmation text `APPLY_STAGING_BASELINE` and the `STAGING_DATABASE_URL` environment secret. Before applying the baseline, it verifies Supabase Auth objects and refuses to proceed if any baseline object already exists; the migration is intentionally non-idempotent and must not be blindly re-run. After application, a read-only verifier checks required tables, enabled RLS, policy and trigger presence, security functions, and client grants.
+
+Configure `STAGING_DATABASE_URL` only after confirming it points to the dedicated staging project's direct or supported session-pooler connection. Never point this workflow at production. The workflow does not provision a project or configure Auth.
+
+The separate Worker staging deployment workflow uses two dedicated, confirmed staging learner accounts (environment variables `STAGING_LEARNER_A_EMAIL`, `STAGING_LEARNER_B_EMAIL`; environment secrets `STAGING_LEARNER_A_PASSWORD`, `STAGING_LEARNER_B_PASSWORD`) to test authenticated profile and progress operations. The acceptance script snapshots both test accounts' existing progress and restores it after the test; use accounts reserved exclusively for staging validation. It verifies that two distinct users cannot observe each other's progress and that client-supplied identity fields are rejected. Credentials and bearer tokens are never printed.
+
+These workflows are manual and remain unavailable until the account owner configures the `staging` GitHub environment and provisions the isolated Supabase/Cloudflare resources. Successful CI against disposable PostgreSQL does not constitute evidence that an external staging project was migrated or deployed.
