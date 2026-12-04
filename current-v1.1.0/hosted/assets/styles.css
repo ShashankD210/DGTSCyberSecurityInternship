@@ -1,13 +1,13 @@
 /* Layout: sticky top bar, left rail nav on desktop that becomes a scrolling tab strip on phones, one content column with panels. */
 /* Datta Guru Tech Solution Theme - Navy & Gold */
 :root{
-  --navy:#1e3a5f; --gold:#c58d2c; --ink:#1e293b; --muted:#475569; --bg:#f8fafc; --line:#e2e8f0;
-  --accent:#1e3a5f; --accent-fg:#ffffff; --accent-soft:#dbeafe;
-  --warn:#c58d2c; --warn-soft:#fefce8; --bad:#b91c1c; --bad-soft:#fef2f2; --good:#15803d; --good-soft:#f0fdf4;
-  --code-bg:#1e293b; --code-fg:#93c5fd;
+  --navy:#000000; --gold:#39ff14; --ink:#39ff14; --muted:#1aff00; --bg:#000000; --line:#1aff00;
+  --accent:#39ff14; --accent-fg:#000000; --accent-soft:#0a2a0a;
+  --warn:#39ff14; --warn-soft:#0a2a0a; --bad:#ff3b3b; --bad-soft:#2a0a0a; --good:#39ff14; --good-soft:#0a2a0a;
+  --code-bg:#000000; --code-fg:#39ff14;
   --fg:var(--ink); --surface:var(--bg); --surface2:var(--line);
-  --f-head:'Space Grotesk',system-ui,sans-serif; --f-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif; --f-mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
-  color-scheme:light;
+  --f-head:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace; --f-body:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace; --f-mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
 }
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body);margin:0}
