@@ -85,7 +85,9 @@ test("rejects expired, wrong-issuer and wrong-audience JWTs", async () => {
   for (const invalid of [
     tokenFor({ exp: now - 1 }),
     tokenFor({ iss: "https://attacker.example/auth/v1" }),
-    tokenFor({ aud: "admin" })
+    tokenFor({ aud: "admin" }),
+    tokenFor({ role: "service_role" }),
+    tokenFor({ is_anonymous: true })
   ]) {
     const response = await worker.fetch(request("/v1/profile", "GET", "Bearer " + invalid), env);
     assert.equal(response.status, 401);
