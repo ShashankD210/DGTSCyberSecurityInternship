@@ -88,3 +88,7 @@ Only report tests as passed when the corresponding CI run is complete and succes
 4. Deploy production only from protected `main`.
 5. Verify live response headers, page routes, PWA/offline behavior and rollback.
 6. Do not enable cloud sync or collect real learner records until managed authentication, server-side authorization, database row-level security, privacy processes and backup/restore are implemented and tested.
+
+## Automated security operations
+
+The [Security Analysis workflow](.github/workflows/security.yml) runs CodeQL JavaScript/TypeScript analysis, audits locked npm dependencies for high/critical advisories, reviews dependency changes in pull requests, and repeats scheduled checks weekly. See [Security operations and production-readiness runbook](SECURITY_OPERATIONS.md) for release gates and account-owner configuration steps.
