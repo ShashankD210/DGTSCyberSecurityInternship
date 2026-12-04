@@ -40,8 +40,8 @@ The highest-risk gap is the boundary between the existing static demo and the pr
 
 ### Phase 2 — backend and database security verification
 
-- [ ] Expand automated migration checks into a maintainable test script.
-- [ ] Add regression checks for RLS policies, grants, role assignment, audit immutability and security-definer function settings.
+- [x] Expand automated migration checks into a maintainable test script and run it in CI.
+- [x] Add source-level regression checks for RLS policies, grants, role assignment, audit immutability and security-definer function settings.
 - [ ] Test Worker upstream failures, rate-limit failures, malformed payloads, unsupported JWT algorithms and JWKS key rotation.
 - [ ] Add a repeatable staging RLS test matrix for anonymous, learner A, learner B, assigned mentor, unassigned mentor and AAL2 administrator.
 - [ ] Verify progress deletion and audit metadata behavior without logging progress content.
