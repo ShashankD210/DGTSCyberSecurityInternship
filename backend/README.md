@@ -7,7 +7,8 @@ This directory contains a Cloudflare Worker API and Supabase PostgreSQL migratio
 - `worker/`: token-verifying API that accepts Supabase Auth JWTs signed with asymmetric RS256 or ES256 keys, validates issuer/audience/expiry, enforces an origin allowlist, limits request size, and forwards the original user JWT to Supabase PostgREST so PostgreSQL RLS remains the data authorization boundary.
 - `worker/scripts/validate-config.js`: local and deployment-time staging configuration preflight.
 - `worker/scripts/staging-smoke.js`: post-deployment HTTPS health and anonymous-access smoke checks.
-- `.github/workflows/worker-staging.yml`: manually invoked, `main`-only Worker staging deployment gated by the GitHub `staging` environment. It checks HTTPS provider URLs, exact CORS origins, required settings and rejects service-role credentials in the anon-key field without printing secret values.
+- `.github/workflows/worker-staging.yml`: manually invoked, `main`-only Worker staging deployment gated by the GitHub `staging` environment.
+- `worker/scripts/validate-config.js`: checks HTTPS provider URLs, exact CORS origins, required settings and rejects service-role credentials in the anon-key field without printing secret values.
 - `database/migrations/`: learner profile, trusted role, mentor assignment, owner-scoped progress and trigger-generated audit event tables/policies.
 - `../docs/PRODUCTION_BACKEND_IMPLEMENTATION.md`: setup, release and test runbook.
 
