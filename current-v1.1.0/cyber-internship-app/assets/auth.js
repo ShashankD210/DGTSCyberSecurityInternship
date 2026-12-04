@@ -8,7 +8,7 @@ async function hashPassword(password, salt = null) {
   const encoder = new TextEncoder();
   const saltBytes = salt || crypto.getRandomValues(new Uint8Array(16));
   const keyMaterial = await crypto.subtle.importKey('raw', encoder.encode(password), { name: 'PBKDF2' }, false, ['deriveBits']);
-  const hash = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: saltBytes, iterations: 310000, hash: 'SHA-256' }, keyMaterial, 256);
+  const hash = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: saltBytes, iterations: 100000, hash: 'SHA-256' }, keyMaterial, 256);
   const bytes = new Uint8Array(saltBytes.length + hash.byteLength);
   bytes.set(saltBytes); bytes.set(new Uint8Array(hash), saltBytes.length);
   return btoa(String.fromCharCode(...bytes));
