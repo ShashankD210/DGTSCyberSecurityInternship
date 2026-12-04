@@ -31,9 +31,9 @@ The highest-risk gap is the boundary between the existing static demo and the pr
 
 - [x] Review current application, backend, migration, security and CI structure.
 - [x] Record this roadmap and the production release posture.
-- [ ] Enforce consistency between Supabase project URL, JWT issuer and optional JWKS endpoint in the configuration preflight.
-- [ ] Add regression coverage for invalid issuer/JWKS combinations.
-- [ ] Run the backend test suite and verify the CI workflow on a pull request.
+- [x] Enforce consistency between Supabase project URL, JWT issuer and optional JWKS endpoint in the configuration preflight.
+- [x] Add regression coverage for invalid issuer/JWKS combinations.
+- [x] Run backend syntax, Worker/config tests and migration checks in CI (PR #14 backend workflow passed).\n- [ ] Complete the remaining Pages validation and CodeQL/dependency workflow checks.
 
 **Exit gate:** The preflight rejects configuration that could validate tokens against a mismatched issuer or key endpoint; all Worker tests pass.
 
