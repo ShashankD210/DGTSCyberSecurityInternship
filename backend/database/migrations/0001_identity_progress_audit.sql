@@ -55,10 +55,12 @@ stable
 security definer
 set search_path = public
 as $$
-  select exists (
-    select 1 from public.user_roles
-    where user_id = auth.uid() and role = required_role
-  );
+  select
+    (required_role = 'learner' or coalesce(auth.jwt() ->> 'aal', '') = 'aal2')
+    and exists (
+      select 1 from public.user_roles
+      where user_id = auth.uid() and role = required_role
+    );
 $$;
 
 revoke all on function public.has_app_role(public.app_role) from public, anon;
