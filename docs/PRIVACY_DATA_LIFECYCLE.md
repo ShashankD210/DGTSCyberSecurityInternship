@@ -14,6 +14,10 @@ This document is an implementation checklist, not a privacy notice or legal opin
 | Audit metadata | Actor, action, target and timestamp only | Define based on security and legal needs |
 | Credentials/tokens/secrets | Never stored in app progress or logs | Not applicable; never collect |
 
+## Local learner backup behavior
+
+The static demo supports copying a JSON backup and downloading a dated JSON backup file from the learner tracker. Restore accepts a JSON object with the expected progress structure and rejects input larger than 1 MiB before parsing. The downloaded file contains the learner's locally stored app state, which may include journals, reflections and portfolio drafts; users should keep it private and store it securely. Downloading a backup does not transmit it to a server. Clearing browser learning data does not erase separately downloaded backup files, and users must delete those copies themselves when no longer needed.
+
 ## Required operating procedures
 
 1. Publish a clear privacy notice before collecting account or learner information.
