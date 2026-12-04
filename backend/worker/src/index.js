@@ -174,6 +174,50 @@ async function supabaseRequest(env, token, path, init = {}) {
   });
 }
 
+// Version 1 is an envelope so future progress migrations can be explicit.
+// Bound structure as well as bytes: a small JSON document can still be deeply nested
+// or contain pathological arrays/objects that are expensive for downstream clients.
+function isProgressEnvelope(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value) ||
+      Object.keys(value).length !== 2 ||
+      value.schema_version !== 1 ||
+      !value.data || typeof value.data !== "object" || Array.isArray(value.data)) return false;
+
+  const pending = [{ value: value.data, depth: 0 }];
+  let nodes = 0;
+  while (pending.length) {
+    const current = pending.pop();
+    nodes += 1;
+    if (nodes > 5000 || current.depth > 12) return false;
+    const item = current.value;
+    if (item === null || typeof item === "boolean") continue;
+    if (typeof item === "string") {
+      if (item.length > 16384) return false;
+      continue;
+    }
+    if (typeof item === "number") {
+      if (!Number.isFinite(item)) return false;
+      continue;
+    }
+    if (Array.isArray(item)) {
+      if (item.length > 1000) return false;
+      for (const child of item) pending.push({ value: child, depth: current.depth + 1 });
+      continue;
+    }
+    if (typeof item === "object") {
+      const entries = Object.entries(item);
+      if (entries.length > 200) return false;
+      for (const [key, child] of entries) {
+        if (!key || key.length > 128 || ["__proto__", "prototype", "constructor"].includes(key)) return false;
+        pending.push({ value: child, depth: current.depth + 1 });
+      }
+      continue;
+    }
+    return false;
+  }
+  return true;
+}
+
 async function handleAuthed(request, env, cors) {
   if (!configReady(env)) return json({ error: "service_not_configured" }, 503, cors);
   const authorization = request.headers.get("Authorization") || "";
@@ -218,7 +262,7 @@ async function handleAuthed(request, env, cors) {
     }
     if (!body || typeof body !== "object" || Array.isArray(body) ||
         Object.keys(body).length !== 1 || !Object.prototype.hasOwnProperty.call(body, "progress") ||
-        !body.progress || typeof body.progress !== "object" || Array.isArray(body.progress)) {
+        !isProgressEnvelope(body.progress)) {
       return json({ error: "invalid_payload" }, 400, cors);
     }
     if (new TextEncoder().encode(JSON.stringify(body.progress)).byteLength > MAX_BODY_BYTES - 1024) {
