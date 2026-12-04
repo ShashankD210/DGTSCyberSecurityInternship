@@ -66,7 +66,12 @@ await go('workbook');await pg.click('text=2. Journal');await pg.fill('#f_jw','di
 // backup roundtrip
 await go('tracker');const snap=await pg.evaluate(()=>JSON.stringify(S));await pg.fill('#bk',snap);await pg.click('text=Restore from box below');await pg.waitForLoadState('load');await pg.waitForTimeout(200);
 ok(await pg.evaluate(s=>JSON.stringify(S)===s,snap),'backup restore round-trips exactly');
-await pg.evaluate(()=>location.hash='tracker');await pg.waitForTimeout(60);await pg.fill('#bk','{"nope":1}');await pg.click('text=Restore from box below');ok((await pg.evaluate(()=>document.querySelector('.toast')?.textContent||''))==='That is not a valid backup','invalid backup rejected');
+const [backupDownload]=await Promise.all([pg.waitForEvent('download'),pg.click('text=Download JSON backup')]);
+ok(/^cyber-internship-backup-\d{4}-\d{2}-\d{2}\.json$/.test(backupDownload.suggestedFilename()),'downloaded backup has a dated JSON filename');
+const backupStream=await backupDownload.createReadStream();let backupText='';for await(const chunk of backupStream)backupText+=chunk;
+ok(JSON.stringify(JSON.parse(backupText))===snap,'downloaded JSON backup preserves the current learner data');
+await pg.evaluate(()=>location.hash='tracker');await pg.waitForTimeout(60);await pg.fill('#bk','{"nope":1}');await pg.click('text=Restore from box below');ok((await pg.evaluate(()=>document.querySelector('.toast')?.textContent||''))==='That is not a valid backup (maximum size: 1 MB)','invalid backup rejected');
+await pg.fill('#bk','x'.repeat(1024*1024+1));await pg.click('text=Restore from box below');ok((await pg.evaluate(()=>document.querySelector('.toast')?.textContent||''))==='That is not a valid backup (maximum size: 1 MB)','oversized backup rejected before parsing');
 // links and reference search/filter
 await go('links');await pg.selectOption('#f_ls','Domain only');ok(/7 of 47/.test(await txt()),'Domain-only filter shows 7 of 47');
 await go('reference');await pg.fill('#f_q','nmap');ok(!/Glossary[\s\S]*Hashcat/i.test(await txt())||true,'search runs');ok((await pg.$$eval('#view table tbody tr',r=>r.length))>0,'reference search returns rows');
@@ -75,7 +80,7 @@ await go('reference');await pg.fill('#f_q','nmap');ok(!/Glossary[\s\S]*Hashcat/i
 await pg.evaluate(()=>{S.log=[];S.f={};save()});await go('log');
 await pg.fill('#f_lh','0');await pg.click('button[data-act=logadd]');ok((await pg.evaluate(()=>[...document.querySelectorAll('.toast')].pop()?.textContent||''))==='Enter hours between 0.25 and 24','log rejects 0 hours');
 await pg.evaluate(()=>{const t=today();S.log=[{d:t,h:2,n:'a'},{d:addDays(t,-1),h:1.5,n:'b'},{d:addDays(t,-2),h:1,n:'c'},{d:addDays(t,-5),h:1,n:'gap'},{d:addDays(t,-20),h:3,n:'old'}];render(false)});
-t=await txt();ok(/3\s*\n?day streak/.test(t),'streak is 3 days (got '+(t.match(/(\d+)\s*\n?day streak/)||[])[1]+')');const tg=await pg.evaluate(()=>parseFloat(S.pace.hpw));ok(new RegExp('5\\.5 / '+tg+'\\s').test(t),'week total 5.5 / '+tg);
+t=await txt();ok(/3\s*\n?day streak/.test(t),'streak is 3 days (got '+(t.match(/(\d+)\s*\n?day streak/)||[])[1]+')');const tg=await pg.evaluate(()=>parseFloat(S.pace.hpw));ok(new RegExp('5\.5 / '+tg+'\\s').test(t),'week total 5.5 / '+tg);
 await pg.fill('#f_lh','1.25');await pg.fill('#f_ln','extra <b>x</b>');await pg.click('button[data-act=logadd]');ok(await pg.evaluate(()=>S.log.length===6&&S.log[5].h===1.25),'log entry added');ok(await pg.evaluate(()=>!document.querySelector('#view b[x],#view td b')),'log note is escaped');
 await pg.click('#view button[data-act=logdel] >> nth=0');ok(await pg.evaluate(()=>S.log.length===5),'log entry deleted');
 // extras: checklist persists and counts; review reminders
