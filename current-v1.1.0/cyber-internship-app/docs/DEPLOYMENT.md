@@ -75,12 +75,12 @@ For this static application, Cloudflare Pages Free is the recommended host. The 
 
 Current pipeline configuration:
 - Production branch: `main` only.
-- Build command: `npm run build:hosted`.
-- Generated output: `current-v1.1.0/hosted`.
+- Build command: `npm run build:pages`.
+- Generated output: `current-v1.1.0/pages-dist` (minimal multi-file artifact; excludes tests, docs and build tooling).
 - Deployment: Wrangler Pages deploy from GitHub Actions.
 - Required GitHub Actions secrets: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 - Feature branch / pull requests: validation only; no production deployment.
-- The build script copies Cloudflare `_headers` and `_redirects` configuration into the hosted output.
+- The build script copies Cloudflare `_headers` and `_redirects` configuration into the deployment output.
 
 Before enabling production deployment:
 1. Create the Cloudflare Pages project named `dgts-cyber-internship`.
