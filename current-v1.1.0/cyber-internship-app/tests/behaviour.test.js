@@ -84,7 +84,7 @@ await go('reference');await pg.fill('#f_q','nmap');ok(!/Glossary[\s\S]*Hashcat/i
 await pg.evaluate(()=>{S.log=[];S.f={};save()});await go('log');
 await pg.fill('#f_lh','0');await pg.click('button[data-act=logadd]');ok((await pg.evaluate(()=>[...document.querySelectorAll('.toast')].pop()?.textContent||''))==='Enter hours between 0.25 and 24','log rejects 0 hours');
 await pg.evaluate(()=>{const t=today();S.log=[{d:t,h:2,n:'a'},{d:addDays(t,-1),h:1.5,n:'b'},{d:addDays(t,-2),h:1,n:'c'},{d:addDays(t,-5),h:1,n:'gap'},{d:addDays(t,-20),h:3,n:'old'}];render(false)});
-t=await txt();ok(/3\s*\n?day streak/.test(t),'streak is 3 days (got '+(t.match(/(\d+)\s*\n?day streak/)||[])[1]+')');const tg=await pg.evaluate(()=>parseFloat(S.pace.hpw));ok(new RegExp('5\.5 / '+tg+'\\s').test(t),'week total 5.5 / '+tg);
+t=await txt();ok(/3\s*\n?day streak/.test(t),'streak is 3 days (got '+(t.match(/(\d+)\s*\n?day streak/)||[])[1]+')');const tg=await pg.evaluate(()=>parseFloat(S.pace.hpw));ok(t.includes('5.5 / '+tg),'week total 5.5 / '+tg);
 await pg.fill('#f_lh','1.25');await pg.fill('#f_ln','extra <b>x</b>');await pg.click('button[data-act=logadd]');ok(await pg.evaluate(()=>S.log.length===6&&S.log[5].h===1.25),'log entry added');ok(await pg.evaluate(()=>!document.querySelector('#view b[x],#view td b')),'log note is escaped');
 await pg.click('#view button[data-act=logdel] >> nth=0');ok(await pg.evaluate(()=>S.log.length===5),'log entry deleted');
 // extras: checklist persists and counts; review reminders
