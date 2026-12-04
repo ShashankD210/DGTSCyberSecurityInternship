@@ -33,6 +33,10 @@ jobs:
         run: npm ci
         working-directory: current-v1.1.0/cyber-internship-app
 
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+        working-directory: current-v1.1.0/cyber-internship-app
+
       - name: Check JS syntax
         run: |
           node --check assets/app.js
@@ -44,11 +48,17 @@ jobs:
       - name: Validate HTML structure
         run: |
           test -f index.html
+          test -f landing.html
           test -f login.html
+          test -f ../../firestore.rules
           test -f assets/styles.css
           test -f assets/data.js
           test -f content/modules.json
           echo "All required files present"
+
+      - name: Run browser regression suites
+        run: npm run test:all
+        working-directory: current-v1.1.0/cyber-internship-app
         working-directory: current-v1.1.0/cyber-internship-app
 
   # Build and deploy on main
@@ -80,7 +90,7 @@ jobs:
           python3 -m http.server 8080 &
           SERVER_PID=$!
           sleep 3
-          timeout 120 npm test || true
+          timeout 120 npm test
           kill $SERVER_PID
         working-directory: current-v1.1.0/cyber-internship-app
 
