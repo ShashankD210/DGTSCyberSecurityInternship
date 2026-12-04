@@ -11,13 +11,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: "cloudflare-pages"
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   # Lint and test on PRs
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -63,6 +64,7 @@ jobs:
   # Build and deploy on main
   build-and-deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     needs: validate
     if: github.ref == 'refs/heads/main'
     steps:
