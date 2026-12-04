@@ -1,163 +1,77 @@
-# Firebase Setup Guide for DGTSCyberSecurityInternship
+# Firebase Setup and Production Authentication Migration
 
-## Why Firebase?
+## Current repository state
 
-- **Zero-cost**: Generous free tier (1GB storage, 50K reads/day, 20K writes/day)
-- **Static-site friendly**: Client SDK works directly from browser
-- **Real-time sync**: Progress syncs across devices automatically
-- **Authentication**: Built-in auth (email/password, anonymous, OAuth)
-- **Security**: Firestore security rules protect user data
+The current application is a static learning platform. Its legacy sign-in uses browser localStorage/sessionStorage and is **demonstration-only**. Browser storage and JavaScript can be modified by the visitor; therefore they cannot securely identify a user or authorize administrator actions.
 
-## Quick Setup (5 minutes)
+The previous optional cloud adapter used anonymous Firebase Authentication and wrote progress to Firestore documents named after a username. That did not prove ownership of those documents. In this refresh, cloud sync is intentionally disabled until a verified identity model is implemented.
 
-### 1. Create Firebase Project
+**Do not enable Firestore test mode or anonymous access for user progress. Do not put service-account credentials in browser code or Git.**
 
-1. Go to [Firebase Console](https://console.firebase.google.com/)
-2. Click **Add project** → Enter name: `dgts-cyber-internship`
-3. Disable Google Analytics (optional)
-4. Click **Create project**
+## Safe baseline included
 
-### 2. Enable Firestore Database
+- `firestore.rules` denies all reads and writes until a secure Firebase Authentication integration is deployed.
+- `assets/firebase.js` exposes a disabled adapter so the current application continues to work locally without making anonymous Firestore requests.
+- Local progress remains in browser localStorage. Users should export/retain their own backups using the app's existing backup function before clearing browser data.
+- Firebase web configuration values are not service-account secrets, but API key restrictions, authorized domains, App Check and Security Rules are still required.
 
-1. In left sidebar: **Build → Firestore Database**
-2. Click **Create database**
-3. Start in **test mode** (we'll add rules later)
-4. Choose location (closest to your users)
+## Recommended production architecture
 
-### 3. Enable Authentication
+1. Create a Firebase project and register the production web application.
+2. Enable Firebase Authentication email/password (or approved SSO); enable email verification and configure verified email-based password recovery.
+3. Require MFA for privileged administrators. Do not allow public sign-up to assign privileged roles.
+4. Provision administrators through a trusted server process using Firebase Admin SDK. Store authorization in custom claims or a server-controlled role record.
+5. Use the verified Firebase Auth UID as the Firestore document path: `users/{request.auth.uid}`. Never use a username supplied by the browser as the ownership key.
+6. Enforce access in Firestore Rules and in every backend endpoint. Never trust role/session values from localStorage, sessionStorage, URL parameters or request bodies.
+7. Apply Firebase App Check, authorized-domain restrictions, rate limiting where supported, audit events and alerting for privileged actions.
+8. Migrate existing progress only after users authenticate. Define a verified account-linking procedure; do not automatically associate anonymous or username-keyed records with a claimed email account.
+9. Add automated tests for unauthenticated access, cross-user reads/writes, privilege escalation, account recovery and administrator-only operations.
+10. Rotate any credentials that may have been exposed. Never commit Firebase Admin service-account JSON, private keys, or production secrets.
 
-1. In left sidebar: **Build → Authentication**
-2. Click **Get started**
-3. **Sign-in method** tab → Enable **Email/Password**
-4. (Optional) Enable **Anonymous** for guest access
+## Example rules design (for review after Auth is implemented)
 
-### 4. Get Config
-
-1. Project settings (gear icon) → **General**
-2. Scroll to **Your apps** → Click **Web** (</>) icon
-3. App nickname: `dgts-cyber-web`
-4. **Register app**
-4. Copy the `firebaseConfig` object
-
-### 5. Update Configuration
-
-Edit `current-v1.1.0/cyber-internship-app/assets/firebase.js`:
-
-```javascript
-const FIREBASE_CONFIG = {
-  apiKey: "YOUR_ACTUAL_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_ACTUAL_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
-};
-```
-
-### 6. Deploy Security Rules (Important!)
-
-In Firestore → **Rules** tab, replace with:
+The deployed `firestore.rules` in this branch deliberately denies all access. The following is a **design example only**, not yet the active rules. Adapt it to the exact data schema and verified custom claims, then test it with the Firebase Emulator Suite before deployment:
 
 ```javascript
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Users can only access their own data
-    match /users/{userId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
-      // Allow anonymous users to create their own document
-      allow create: if request.auth != null;
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isAdmin() {
+      return signedIn() && request.auth.token.admin == true;
+    }
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create, update: if signedIn() && request.auth.uid == uid;
+      allow delete: if isAdmin();
+    }
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }
 ```
 
-Click **Publish**.
+This example intentionally does not let a user write their own role claim. Admin claims must be issued only by a trusted Admin SDK process. Consider separating profile/progress from role metadata and restricting writable fields with `request.resource.data.diff(resource.data)`.
 
-## How It Works
+## Local development
 
-### Hybrid Storage (localStorage + Cloud)
+Run the static application from its directory:
 
-- **Primary**: localStorage (instant, offline-capable)
-- **Secondary**: Firestore (cross-device sync, backup)
-- **Sync**: Debounced 5-second delay after changes
-- **Fallback**: Works fully offline if Firebase unavailable
-
-### Data Structure in Firestore
-
-```
-users/{uid}/
-  ├── data: {           // User credentials (from auth.js)
-  │     users: {...}
-  │   }
-  ├── progress: {       // App progress (from app.js)
-  │     pace: {...}
-  │     m: {...}        // Module status
-  │     kc: {...}       // Knowledge checks
-  │     fin: {...}      // Final assessment
-  │     port: {...}     // Portfolio
-  │     ... (all S object)
-  │   }
-  ├── updatedAt: timestamp
-  └── version: 1
+```bash
+python3 -m http.server 8080
 ```
 
-## Testing
+Open `http://localhost:8080/landing.html`. The local demo login and progress storage are not suitable for production data.
 
-1. Open app locally: `python3 -m http.server 8080`
-2. Login with `admin`/`admin123`
-3. Complete a module
-4. Check Firebase Console → Firestore → Data
-4. Open on another device/browser → login → progress synced!
+## Deployment checklist
 
-## Free Tier Limits
-
-| Resource | Limit |
-|----------|-------|
-| Storage | 1 GB |
-| Reads/day | 50,000 |
-| Writes/day | 20,000 |
-| Deletes/day | 20,000 |
-| Bandwidth/month | 10 GB |
-
-**Estimated usage per user**: ~50 reads/day, ~20 writes/day
-**Supports**: 1,000+ active users on free tier
-
-## Alternatives (Also Zero-Cost)
-
-| Platform | Free Tier | Best For |
-|----------|-----------|----------|
-| **Supabase** | 500MB PostgreSQL, 2GB bandwidth | Relational data, SQL queries |
-| **MongoDB Atlas** | 512MB (M0 cluster) | Document storage |
-| **PlanetScale** | 1 DB, 5GB storage | MySQL compatibility |
-| **Turso** | 9 DBs, 1GB total | SQLite, edge replication |
-
-## Troubleshooting
-
-### "Firebase not available" in console
-- Check `firebase.js` config has real values (not placeholders)
-- Check browser console for CORS errors
-- Verify Firestore is created in Firebase Console
-
-### Sync not working
-- Check Firestore rules allow read/write for authenticated users
-- Verify user is signed in (check Auth tab in Firebase Console)
-- Check browser console for error messages
-
-### Data not persisting
-- localStorage is primary - check browser dev tools → Application → Local Storage
-- Cloud sync is backup - runs 5s after changes
-
-## Security Notes
-
-- Never commit real Firebase config to public repos
-- Use environment variables for production
-- Firestore rules enforce user isolation
-- Consider enabling App Check for production
-
-## Migration from localStorage Only
-
-If users have existing localStorage data:
-1. Login on new device with Firebase configured
-2. Data automatically syncs to cloud
-3. Other devices will load from cloud on next login
+- Deploy the reviewed hosting build and configure security headers at the hosting layer (CSP, HSTS, Referrer-Policy, X-Content-Type-Options and frame restrictions).
+- Verify mobile/desktop layouts, keyboard navigation and accessibility.
+- Run all Playwright tests and Firebase Emulator Security Rules tests.
+- Confirm that the browser makes no anonymous Firestore requests.
+- Confirm that one authenticated user cannot read or modify another user's data.
+- Confirm that no client can grant itself an administrator role.
+- Review privacy notice, retention, deletion and backup/restore workflows before onboarding real learners.
