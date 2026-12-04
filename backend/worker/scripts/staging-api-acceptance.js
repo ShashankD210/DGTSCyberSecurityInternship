@@ -163,7 +163,8 @@ try {
 
   const targetedRead = await apiRequest("/v1/progress?user_id=" + encodeURIComponent(profileB.body.profile.id), tokenA);
   assert(targetedRead.response.ok &&
-         targetedRead.body?.progress?.staging_acceptance_marker === markerA,
+         targetedRead.body?.progress?.schema_version === 1 &&
+         targetedRead.body?.progress?.data?.staging_acceptance_marker === markerA,
     "A learner could retrieve another learner's progress through a target-user query.");
 
   const [deleteA, deleteB] = await Promise.all([

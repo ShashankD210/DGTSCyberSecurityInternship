@@ -112,6 +112,15 @@ test("profile endpoint derives identity from verified token and returns minimal 
   assert.equal(upstreamCalls.at(-1).init.headers.authorization, "Bearer " + signedToken);
 });
 
+test("progress endpoint ignores target-user query parameters and remains scoped to the verified subject", async () => {
+  const otherUserId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  const response = await worker.fetch(request("/v1/progress?user_id=" + otherUserId), env);
+  assert.equal(response.status, 200);
+  const upstreamUrl = new URL(upstreamCalls.at(-1).url);
+  assert.equal(upstreamUrl.searchParams.get("user_id"), "eq." + userId);
+  assert.notEqual(upstreamUrl.searchParams.get("user_id"), "eq." + otherUserId);
+});
+
 test("progress endpoint returns an empty result without creating a record", async () => {
   const response = await worker.fetch(request("/v1/progress"), env);
   assert.equal(response.status, 200);
