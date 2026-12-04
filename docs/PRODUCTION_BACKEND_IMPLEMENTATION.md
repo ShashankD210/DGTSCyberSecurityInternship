@@ -45,19 +45,22 @@ Progress writes accept only `{"progress": {...}}`; the API derives `user_id` fro
    - `STAGING_SUPABASE_ISSUER`: exact issuer, e.g. `https://project-ref.supabase.co/auth/v1`.
    - `STAGING_ALLOWED_ORIGINS`: comma-separated exact HTTPS origins permitted to call the API. Do not use wildcards.
    - `STAGING_API_URL`: deployed staging Worker HTTPS origin, without a path.
+   - `STAGING_LEARNER_A_EMAIL` and `STAGING_LEARNER_B_EMAIL`: email addresses of two distinct, confirmed, dedicated staging-only learner test accounts.
 4. Add these environment secrets to GitHub's `staging` environment:
    - `CLOUDFLARE_API_TOKEN`: scoped only to the required Worker deployment permissions.
    - `STAGING_SUPABASE_ANON_KEY`: the staging project's publishable/anon key only; never use a service-role key.
-5. The manual workflow `.github/workflows/worker-staging.yml` can then be run from `main`. It validates configuration without printing values, uploads the Supabase key as a Worker secret, deploys only the staging environment, and verifies `/healthz` plus anonymous `/v1/profile` denial. It does not deploy production or apply database migrations.
-6. Apply the reviewed SQL migration from `backend/database/migrations/` to staging using the account owner's approved database access process. Verify the migration version and run the full pgTAP authorization matrix against that actual staging project before any frontend integration.
+   - `STAGING_LEARNER_A_PASSWORD` and `STAGING_LEARNER_B_PASSWORD`: passwords for the two dedicated staging test accounts.
+   - `STAGING_DATABASE_URL`: staging-only PostgreSQL connection URI with SSL enabled; use the project's direct connection or supported session pooler. Never configure a production connection here.
+5. Apply the baseline only to a newly provisioned, dedicated staging database by running `.github/workflows/staging-database-migration.yml` manually from `main`, entering `APPLY_STAGING_BASELINE` and using the `STAGING_DATABASE_URL` secret. The workflow refuses to proceed if Supabase Auth is missing or baseline objects already exist, then applies the reviewed migration and verifies tables, RLS, policies, triggers and grants. This baseline is non-idempotent; do not rerun it on an existing or production database.
+6. Configure the two dedicated confirmed learner test accounts, then run `.github/workflows/worker-staging.yml` manually from `main`. It validates configuration without printing values, uploads the staging anon key as a Worker secret, deploys only the staging environment, and runs health, anonymous-denial and authenticated two-learner API acceptance checks. The acceptance script restores each test account's prior progress after testing.
 
 7. Configure Supabase Auth email verification, approved redirect URLs, email recovery, abuse controls/CAPTCHA and MFA for privileged staff.
 8. Copy `backend/worker/.dev.vars.example` to `.dev.vars` for local tests; do not commit the populated file.
 9. Run `npm run preflight` from `backend/worker`. It validates required settings, HTTPS provider URLs, exact CORS origins and rejects a service-role credential accidentally placed in the public-key setting. It prints no configured secret values. This is a configuration sanity check, not proof that the provider credentials work.
-10. Run the API tests, database RLS tests and manual acceptance tests below.
+10. Run the API tests, database RLS tests and manual acceptance tests below. CI runs the full 32-assertion pgTAP matrix on disposable PostgreSQL; staging automation additionally verifies the live schema and exercises authenticated API ownership with the two staging-only test accounts.
 11. Review logs for accidental data exposure; keep request logs free of tokens, passwords and progress payloads.
 
-The workflow does not create external accounts or secrets. Never add the Supabase key, Cloudflare token, or database password to repository variables, source files, workflow logs, PR comments, or chat.
+These workflows do not create external accounts or secrets. Never add the Supabase key, Cloudflare token, database URL/password, test-account passwords or bearer tokens to repository variables, source files, workflow logs, PR comments, or chat. Use only dedicated, non-production staging test accounts; do not reuse personal or learner accounts.
 
 ## Database authorization model
 
