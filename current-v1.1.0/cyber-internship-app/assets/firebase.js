@@ -1,84 +1,18 @@
-// Firebase configuration for DGTSCyberSecurityInternship
-// Replace with your Firebase project config
-var FIREBASE_CONFIG = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
-};
-
-// Initialize Firebase
-var firebaseApp = null;
-var db = null;
-var auth = null;
+// Cloud sync is intentionally disabled in this static demo build.
+// The previous implementation signed users in anonymously and keyed documents
+// by a mutable username. That is not an authenticated ownership model.
+// Re-enable only after integrating Firebase Authentication and UID-based rules.
 var firebaseEnabled = false;
-
-async function initFirebase() {
-  if (firebaseEnabled) return true;
-  
-  try {
-    // Dynamic import Firebase SDKs
-    const { initializeApp } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
-    const { getFirestore, connectFirestoreEmulator } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
-    const { getAuth, connectAuthEmulator, signInAnonymously, onAuthStateChanged } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
-    
-    firebaseApp = initializeApp(FIREBASE_CONFIG);
-    db = getFirestore(firebaseApp);
-    auth = getAuth(firebaseApp);
-    
-    // Sign in anonymously for public access
-    await signInAnonymously(auth);
-    
-    firebaseEnabled = true;
-    console.log('Firebase initialized successfully');
-    return true;
-  } catch (error) {
-    console.warn('Firebase initialization failed, using localStorage only:', error.message);
-    firebaseEnabled = false;
-    return false;
-  }
+function initFirebase() {
+  console.warn('Cloud sync is disabled until verified Firebase Authentication is configured.');
+  return Promise.resolve(false);
 }
-
-// Cloud sync functions
-async function syncToCloud(userId, data) {
-  if (!firebaseEnabled || !db) return { ok: false, error: 'Firebase not available' };
-  
-  try {
-    const { doc, setDoc, serverTimestamp } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
-    const userDoc = doc(db, 'users', userId);
-    await setDoc(userDoc, {
-      data: data,
-      updatedAt: serverTimestamp(),
-      version: 1
-    }, { merge: true });
-    return { ok: true };
-  } catch (error) {
-    console.error('Cloud sync failed:', error);
-    return { ok: false, error: error.message };
-  }
+async function syncToCloud() {
+  return { ok: false, error: 'Cloud sync disabled: secure UID-based authentication is not configured.' };
 }
-
-async function loadFromCloud(userId) {
-  if (!firebaseEnabled || !db) return { ok: false, error: 'Firebase not available' };
-  
-  try {
-    const { doc, getDoc } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
-    const userDoc = doc(db, 'users', userId);
-    const snapshot = await getDoc(userDoc);
-    
-    if (snapshot.exists()) {
-      return { ok: true, data: snapshot.data().data };
-    }
-    return { ok: false, error: 'No cloud data found' };
-  } catch (error) {
-    console.error('Cloud load failed:', error);
-    return { ok: false, error: error.message };
-  }
+async function loadFromCloud() {
+  return { ok: false, error: 'Cloud sync disabled: secure UID-based authentication is not configured.' };
 }
-
-// Hybrid storage: localStorage + optional cloud sync
 const STORAGE_KEYS = {
   auth: 'cyberint.auth.v1',
   users: 'cyberint.users.v1',
@@ -86,43 +20,18 @@ const STORAGE_KEYS = {
   app: 'cyberint.v1',
   theme: 'cyberint.v1.theme'
 };
-
 function getLocal(key) {
-  try {
-    return JSON.parse(localStorage.getItem(key)) || null;
-  } catch {
-    return null;
-  }
+  try { return JSON.parse(localStorage.getItem(key)) || null; } catch { return null; }
 }
-
 function setLocal(key, value) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-    return true;
-  } catch {
-    return false;
-  }
+  try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
 }
-
-// Export for use in app
 window.FirebaseDB = {
   init: initFirebase,
   sync: syncToCloud,
   load: loadFromCloud,
-  isEnabled: () => firebaseEnabled,
+  isEnabled: () => false,
   getLocal,
   setLocal,
   keys: STORAGE_KEYS
 };
-
-// Auto-initialize if config is present
-if (typeof window !== 'undefined') {
-  // Check if config has been customized (not using placeholder values)
-  if (FIREBASE_CONFIG.apiKey !== "YOUR_API_KEY") {
-    document.addEventListener('DOMContentLoaded', () => {
-      initFirebase();
-    });
-  }
-}
-
-// No export statement for regular script usage - globals set above

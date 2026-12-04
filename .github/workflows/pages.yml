@@ -2,7 +2,7 @@ name: Deploy to Cloudflare Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/secure-website-refresh]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -11,51 +11,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: "cloudflare-pages"
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   # Lint and test on PRs
   validate:
     runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'npm'
-          cache-dependency-path: current-v1.1.0/cyber-internship-app/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
-        working-directory: current-v1.1.0/cyber-internship-app
-
-      - name: Check JS syntax
-        run: |
-          node --check assets/app.js
-          node --check assets/auth.js
-          node --check assets/login.js
-          node --check assets/firebase.js
-        working-directory: current-v1.1.0/cyber-internship-app
-
-      - name: Validate HTML structure
-        run: |
-          test -f index.html
-          test -f login.html
-          test -f assets/styles.css
-          test -f assets/data.js
-          test -f content/modules.json
-          echo "All required files present"
-        working-directory: current-v1.1.0/cyber-internship-app
-
-  # Build and deploy on main
-  build-and-deploy:
-    runs-on: ubuntu-latest
-    needs: validate
-    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -75,31 +38,89 @@ jobs:
         run: npx playwright install --with-deps chromium
         working-directory: current-v1.1.0/cyber-internship-app
 
-      - name: Run smoke tests
+      - name: Check JS syntax
         run: |
-          python3 -m http.server 8080 &
-          SERVER_PID=$!
-          sleep 3
-          timeout 120 npm test || true
-          kill $SERVER_PID
+          node --check assets/app.js
+          node --check assets/auth.js
+          node --check assets/login.js
+          node --check assets/firebase.js
         working-directory: current-v1.1.0/cyber-internship-app
 
-      - name: Build hosted version
-        run: npm run build:hosted
+      - name: Check security configuration
+        run: npm run check:security-config
         working-directory: current-v1.1.0/cyber-internship-app
 
-      - name: Copy SPA assets to hosted
+      - name: Validate HTML structure
         run: |
-          cp current-v1.1.0/cyber-internship-app/404.html current-v1.1.0/hosted/
-          cp current-v1.1.0/cyber-internship-app/robots.txt current-v1.1.0/hosted/
-          mkdir -p current-v1.1.0/hosted/.well-known
-          cp current-v1.1.0/cyber-internship-app/.well-known/security.txt current-v1.1.0/hosted/.well-known/security.txt
-          ls -la current-v1.1.0/hosted/
-          echo "Hosted build size: $(du -h current-v1.1.0/hosted/index.html | cut -f1)"
+          test -f index.html
+          test -f landing.html
+          test -f login.html
+          test -f "$GITHUB_WORKSPACE/firestore.rules"
+          test -f assets/styles.css
+          test -f assets/data.js
+          test -f content/modules.json
+          echo "All required files present"
+        working-directory: current-v1.1.0/cyber-internship-app
+
+      - name: Run browser regression suites
+        run: npm run test:all
+        working-directory: current-v1.1.0/cyber-internship-app
+
+      - name: Build and verify Pages artifact
+        run: |
+          npm run build:pages
+          test -f ../pages-dist/index.html
+          test -f ../pages-dist/landing.html
+          test -f ../pages-dist/login.html
+          test -f ../pages-dist/_headers
+          test -f ../pages-dist/_redirects
+          test -f ../pages-dist/assets/session-ui.js
+          test -f ../pages-dist/.well-known/security.txt
+          test ! -e ../pages-dist/tests
+          test ! -e ../pages-dist/docs
+          test ! -e ../pages-dist/scripts
+          test ! -e ../pages-dist/package.json
+          test ! -e ../pages-dist/package-lock.json
+        working-directory: current-v1.1.0/cyber-internship-app
+
+  # Build and deploy on main
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: validate
+    if: github.ref == 'refs/heads/main'
+    environment:
+      name: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: current-v1.1.0/cyber-internship-app/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+        working-directory: current-v1.1.0/cyber-internship-app
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+        working-directory: current-v1.1.0/cyber-internship-app
+
+      - name: Run full browser regression suites
+        run: timeout 300 npm run test:all
+        working-directory: current-v1.1.0/cyber-internship-app
+
+      - name: Build minimal Pages artifact
+        run: npm run build:pages
+        working-directory: current-v1.1.0/cyber-internship-app
 
       - name: Deploy to Cloudflare Pages
         run: |
-          npx wrangler@3.80.0 pages deploy current-v1.1.0/hosted \
+          npx wrangler@3.80.0 pages deploy current-v1.1.0/pages-dist \
             --project-name=dgts-cyber-internship \
             --branch=main \
             --commit-dirty=true

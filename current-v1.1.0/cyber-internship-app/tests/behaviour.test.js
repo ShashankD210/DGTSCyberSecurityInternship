@@ -15,25 +15,16 @@ function checkServer(url) {
 }
 
 let fail=0;const ok=(c,m)=>{if(!c){fail++;console.log('FAIL',m)}};
-async function login(pg,user='learner',pass='learn123'){
+async function login(pg){
   await checkServer(LOGIN_URL);
-  for(let i=0;i<10;i++){
-    try{
-      await pg.goto(LOGIN_URL, { waitUntil: 'networkidle', timeout: 30000 });
-      await pg.fill('#username',user);
-      await pg.fill('#password',pass);
-      await Promise.all([
-        pg.waitForURL('**/index.html**', { timeout: 30000 }),
-        pg.click('button[type=submit]')
-      ]);
-      return;
-    }catch(e){
-      if(i===9)throw e;
-      await new Promise(r=>setTimeout(r,2000));
-    }
-  }
-}
-  }
+  await pg.goto(LOGIN_URL, { waitUntil: 'domcontentloaded', timeout: 30000 });
+  await pg.click('#signup-link');
+  await pg.fill('#su-username', 'testlearner');
+  await pg.fill('#su-password', 'local-test-only-password');
+  await Promise.all([
+    pg.waitForURL('**/index.html**', { timeout: 30000 }),
+    pg.click('#signup-form button[type=submit]')
+  ]);
 }
 (async()=>{const b=await chromium.launch({ args: ['--no-sandbox', '--disable-setuid-sandbox'] });const pg=await b.newPage({viewport:{width:1280,height:900}});
 const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{const t=m.text();if(m.type()==='error'&&!/fonts\.(googleapis|gstatic)|ERR_TUNNEL|ERR_NAME|ERR_INTERNET/.test(t))errs.push(t)});

@@ -1,13 +1,13 @@
 /* Layout: sticky top bar, left rail nav on desktop that becomes a scrolling tab strip on phones, one content column with panels. */
 /* Datta Guru Tech Solution Theme - Navy & Gold */
 :root{
-  --navy:#000000; --gold:#39ff14; --ink:#39ff14; --muted:#1aff00; --bg:#000000; --line:#1aff00;
-  --accent:#39ff14; --accent-fg:#000000; --accent-soft:#0a2a0a;
-  --warn:#39ff14; --warn-soft:#0a2a0a; --bad:#ff3b3b; --bad-soft:#2a0a0a; --good:#39ff14; --good-soft:#0a2a0a;
-  --code-bg:#000000; --code-fg:#39ff14;
-  --fg:var(--ink); --surface:var(--bg); --surface2:var(--line);
-  --f-head:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace; --f-body:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace; --f-mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
-  color-scheme:dark;
+  --navy:#10243a; --gold:#0e7490; --ink:#172b43; --muted:#526276; --bg:#f4f7fb; --line:#dbe5ef;
+  --accent:#0e7490; --accent-fg:#ffffff; --accent-soft:#e0f2fe;
+  --warn:#b45309; --warn-soft:#fff7ed; --bad:#b91c1c; --bad-soft:#fef2f2; --good:#15803d; --good-soft:#f0fdf4;
+  --code-bg:#0b1728; --code-fg:#dbeafe;
+  --fg:var(--ink); --surface:#ffffff; --surface2:#e7eef6;
+  --f-head:'Space Grotesk',Inter,ui-sans-serif,system-ui,sans-serif; --f-body:Inter,ui-sans-serif,system-ui,sans-serif; --f-mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
 }
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body);margin:0}
@@ -19,7 +19,7 @@ h4{font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.08e
 p{margin:0}
 a{color:var(--accent)}
 code,.mono{font-family:var(--f-mono);font-size:.86em}
-.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(255,255,255,0.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(255,255,255,0.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
 .topin{display:flex;align-items:center;gap:14px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));max-width:1280px;margin:0 auto}
 .brand{display:flex;align-items:center;gap:10px;font-family:var(--f-head);font-weight:700;white-space:nowrap;color:var(--ink)}
@@ -30,8 +30,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .bar>i{display:block;height:100%;background:var(--accent);border-radius:99px}
 .btn{font:500 .88rem var(--f-body);border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 12px;border-radius:7px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;text-decoration:none}
 .btn:hover{border-color:var(--accent)}
-.btn.pri{background:linear-gradient(180deg, #f59e0b, #d97706);color:#111827;border-color:var(--gold);box-shadow:0 2px 8px rgba(217,119,6,0.35)}
-.btn.pri:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(217,119,6,0.45);filter:saturate(1.12)}
+.btn.pri{background:linear-gradient(180deg, #0e7490, #075985);color:#ffffff;border-color:#0369a1;box-shadow:0 2px 8px rgba(3,105,161,0.22)}
+.btn.pri:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(3,105,161,0.32);filter:saturate(1.12)}
 .btn.alt{background:rgba(255,255,255,0.15);color:white;border:2px solid rgba(255,255,255,0.5);box-shadow:none}
 .btn.alt:hover{background:rgba(255,255,255,0.25);transform:translateY(-1px)}
 .btn.sm{padding:4px 9px;font-size:.8rem}
@@ -171,3 +171,6 @@ img{max-width:100%}
   details>*{display:block!important}
   .login-page,.modal{display:none!important}
 }
+/* Deployment notice: keep demo limitations visible before account entry. */
+.demo-notice{margin:14px auto 0;padding:12px 16px;border:1px solid #9a6700;border-left:4px solid #9a6700;border-radius:9px;background:#fffbeb;color:#713f12;font-size:.9rem;max-width:1160px}
+.demo-notice strong{color:#713f12}

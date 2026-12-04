@@ -1,14 +1,9 @@
-# GitHub Pages robots.txt
+# Public crawl policy for the static educational website.
+# robots.txt is not an access-control mechanism; all shipped static assets are public.
 User-agent: *
 Allow: /
-
-# Sitemap (optional - create if needed)
-# Sitemap: https://shashankd210.github.io/DGTSCyberSecurityInternship/sitemap.xml
-
-# Disallow admin/auth pages
 Disallow: /login.html
-Disallow: /assets/firebase.js
 Disallow: /assets/auth.js
-Disallow: /content/
+Disallow: /assets/firebase.js
 Disallow: /tests/
 Disallow: /scripts/

@@ -67,3 +67,33 @@ There is no server data to back up. Learners back up their own progress with the
 
 ## Monitoring
 Static hosting gives you request counts and error rates from the host. The app has no telemetry by design; if you add any, update the privacy statement and the CSP (`connect-src`).
+
+
+## Recommended zero-cost host: Cloudflare Pages
+
+For this static application, Cloudflare Pages Free is the recommended host. The repository already has a GitHub Actions + Wrangler deployment job targeting the Pages project `dgts-cyber-internship`. Keep this as the single production deployment path; do not also enable automatic Git integration deployments for the same branch.
+
+Current pipeline configuration:
+- Production branch: `main` only.
+- Build command: `npm run build:pages`.
+- Generated output: `current-v1.1.0/pages-dist` (minimal multi-file artifact; excludes tests, docs and build tooling).
+- Deployment: Wrangler Pages deploy from GitHub Actions.
+- Required GitHub Actions secrets: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+- Feature branch / pull requests: validation only; no production deployment.
+- The build script copies Cloudflare `_headers` and `_redirects` configuration into the deployment output.
+
+Before enabling production deployment:
+1. Create the Cloudflare Pages project named `dgts-cyber-internship`.
+2. Create a narrowly scoped API token with Pages deployment permission and add it as `CLOUDFLARE_API_TOKEN`.
+3. Add the Cloudflare account ID as `CLOUDFLARE_ACCOUNT_ID`.
+4. Confirm the Pages project exists and the first deployment completes.
+5. Verify `/` redirects to `/landing.html`, login/app routes load, and assets are present.
+6. Verify CSP, HSTS, nosniff, Referrer-Policy and Permissions-Policy on actual HTTP responses.
+7. Test service-worker updates and offline behavior.
+8. Keep GitHub Pages as fallback until all checks pass.
+
+The current repository change prepares the deployment artifact and documentation. It does not create the Cloudflare project, configure account secrets or prove a successful live deployment. The workflow uses Wrangler; do not also turn on Cloudflare Git auto-deploy for this same production project unless the Wrangler path is intentionally retired.
+
+Static asset requests are free and unlimited under the current Pages plan; the Free plan currently allows 500 builds per month and one concurrent build. Provider limits and terms can change. Pages Functions/API requests consume Workers quotas.
+
+For platform rationale and alternatives, see [the root hosting decision](../../../PLATFORM_RECOMMENDATION.md). For the target design, see [ARCHITECTURE_TARGET.md](ARCHITECTURE_TARGET.md) and [SECURITY_ARCHITECTURE_TARGET.md](SECURITY_ARCHITECTURE_TARGET.md).
