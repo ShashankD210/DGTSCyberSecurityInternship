@@ -57,11 +57,12 @@ The repository already contains a GitHub Actions + Wrangler deployment job targe
 Current pipeline design:
 - Validate and run browser tests on the feature branch and pull requests.
 - Only the protected `main` branch runs the production deployment job.
-- Build output: `current-v1.1.0/hosted`.
+- Build command: `npm run build:pages`.
+- Build output: `current-v1.1.0/pages-dist` (minimal multi-file artifact; excludes tests, docs and build tooling).
 - Deploy command: Wrangler Pages deploy to project `dgts-cyber-internship`.
 - Required GitHub Actions secrets: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 - The Pages project must exist in the Cloudflare account before deployment can succeed.
-- The build script copies `_headers` and `_redirects` into the hosted artifact so Cloudflare can apply the security headers and root redirect.
+- The build script copies `_headers` and `_redirects` into the deployment artifact so Cloudflare can apply the security headers and root redirect.
 
 Do not put credentials in source files or workflow YAML. Use a narrowly scoped Cloudflare API token with only the permissions needed to deploy Pages. Confirm secrets are present in repository Actions settings; this repository update does not create or reveal them.
 
