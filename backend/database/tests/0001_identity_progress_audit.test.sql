@@ -89,8 +89,8 @@ SELECT extensions.is_empty(
   'learner A cannot delete learner B progress'
 );
 SELECT extensions.throws_ok(
-  $$query$INSERT INTO public.learner_progress (user_id, progress)
-    VALUES ('10000000-0000-4000-8000-000000000002', '{"forged":true}')$$query$,
+  $INSERT INTO public.learner_progress (user_id, progress)
+    VALUES ('10000000-0000-4000-8000-000000000002', '{"forged":true}')$,
   '42501', NULL, 'learner A cannot insert progress for learner B'
 );
 
@@ -139,19 +139,19 @@ SELECT set_config('request.jwt.claims', '{"sub":"10000000-0000-4000-8000-0000000
 SELECT extensions.ok((SELECT count(*) = 0 FROM public.audit_events),
   'ordinary learner cannot read audit events');
 SELECT extensions.throws_ok(
-  $$query$INSERT INTO public.user_roles (user_id, role)
-    VALUES ('10000000-0000-4000-8000-000000000006', 'admin')$$query$,
+  $INSERT INTO public.user_roles (user_id, role)
+    VALUES ('10000000-0000-4000-8000-000000000006', 'admin')$,
   '42501', NULL, 'learner cannot grant application roles'
 );
 SELECT extensions.throws_ok(
-  $$query$INSERT INTO public.mentor_assignments (mentor_id, learner_id)
-    VALUES ('10000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000006')$$query$,
+  $INSERT INTO public.mentor_assignments (mentor_id, learner_id)
+    VALUES ('10000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000006')$,
   '42501', NULL, 'learner cannot create mentor assignments'
 );
 SELECT extensions.throws_ok(
-  $$query$INSERT INTO public.audit_events (actor_id, action, target_type, target_id)
+  $INSERT INTO public.audit_events (actor_id, action, target_type, target_id)
     VALUES ('10000000-0000-4000-8000-000000000001', 'progress.updated',
-      'learner_progress', '10000000-0000-4000-8000-000000000001')$$query$,
+      'learner_progress', '10000000-0000-4000-8000-000000000001')$,
   '42501', NULL, 'learner cannot forge audit events'
 );
 SELECT extensions.results_eq(
@@ -212,7 +212,7 @@ SELECT extensions.ok(
 
 SET LOCAL ROLE anon;
 SELECT extensions.throws_ok(
-  $$query$SELECT * FROM public.profiles$$query$,
+  $SELECT * FROM public.profiles$,
   '42501', NULL, 'anonymous role cannot query protected profile data'
 );
 RESET ROLE;
