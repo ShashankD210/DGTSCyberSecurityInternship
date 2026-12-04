@@ -12,11 +12,14 @@ const b64url = (value) => Buffer.from(value).toString("base64url");
 const now = Math.floor(Date.now() / 1000);
 const claims = { iss: issuer, aud: "authenticated", sub: userId, exp: now + 600, iat: now, role: "authenticated" };
 function tokenFor(overrides = {}) {
+  return tokenWithKey({ alg: "RS256", typ: "JWT", kid: "test-key" }, privateKey, overrides);
+}
+function tokenWithKey(header, key, overrides = {}) {
   const unsigned = [
-    b64url(JSON.stringify({ alg: "RS256", typ: "JWT", kid: "test-key" })),
+    b64url(JSON.stringify(header)),
     b64url(JSON.stringify({ ...claims, ...overrides }))
   ].join(".");
-  return unsigned + "." + sign("RSA-SHA256", Buffer.from(unsigned), privateKey).toString("base64url");
+  return unsigned + "." + sign("RSA-SHA256", Buffer.from(unsigned), key).toString("base64url");
 }
 const signedToken = tokenFor();
 
@@ -152,4 +155,74 @@ test("unknown methods are rejected and unknown routes remain unavailable", async
   assert.equal(response.status, 405);
   const unknown = await worker.fetch(request("/v1/admin"), env);
   assert.equal(unknown.status, 404);
+});
+
+
+test("rejects unsupported JWT signing algorithms before contacting the provider", async () => {
+  const unsigned = [
+    b64url(JSON.stringify({ alg: "HS256", typ: "JWT", kid: "test-key" })),
+    b64url(JSON.stringify(claims))
+  ].join(".");
+  const unsupported = unsigned + "." + sign("RSA-SHA256", Buffer.from(unsigned), privateKey).toString("base64url");
+  const response = await worker.fetch(request("/v1/profile", "GET", "Bearer " + unsupported), env);
+  assert.equal(response.status, 401);
+});
+
+test("rejects malformed JSON bodies with a stable client error", async () => {
+  const malformed = new Request("https://api.example.test/v1/progress", {
+    method: "PUT",
+    headers: { Origin: origin, Authorization: "Bearer " + signedToken, "Content-Type": "application/json" },
+    body: "{"
+  });
+  const response = await worker.fetch(malformed, env);
+  assert.equal(response.status, 400);
+  assert.deepEqual(await response.json(), { error: "invalid_json" });
+});
+
+test("returns 429 when the configured rate limiter rejects a verified subject", async () => {
+  const response = await worker.fetch(request("/v1/profile"), {
+    ...env,
+    API_RATE_LIMITER: { limit: async ({ key }) => ({ success: key !== userId }) }
+  });
+  assert.equal(response.status, 429);
+  assert.equal(response.headers.get("retry-after"), "60");
+});
+
+test("maps provider failures to a sanitized gateway error", async () => {
+  const activeFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    if (String(url) === issuer + "/.well-known/jwks.json") return Response.json({ keys: [jwk] });
+    return Response.json({ message: "sensitive upstream detail" }, { status: 500 });
+  };
+  try {
+    const response = await worker.fetch(request("/v1/profile"), env);
+    assert.equal(response.status, 502);
+    assert.deepEqual(await response.json(), { error: "upstream_request_failed" });
+  } finally {
+    globalThis.fetch = activeFetch;
+  }
+});
+
+test("refreshes JWKS when a signing key rotates and the kid is initially unknown", async () => {
+  const rotated = generateKeyPairSync("rsa", { modulusLength: 2048 });
+  const rotatedJwk = { ...rotated.publicKey.export({ format: "jwk" }), kid: "rotated-key", alg: "RS256", use: "sig" };
+  const jwksUrl = "https://rotated-project.example.test/auth/v1/.well-known/jwks.json";
+  const rotatedEnv = { ...env, SUPABASE_JWKS_URL: jwksUrl };
+  const rotatedToken = tokenWithKey({ alg: "RS256", typ: "JWT", kid: "rotated-key" }, rotated.privateKey);
+  const activeFetch = globalThis.fetch;
+  let jwksCalls = 0;
+  globalThis.fetch = async (url, init = {}) => {
+    if (String(url) === jwksUrl) {
+      jwksCalls += 1;
+      return Response.json({ keys: jwksCalls === 1 ? [jwk] : [rotatedJwk] });
+    }
+    return activeFetch(url, init);
+  };
+  try {
+    const response = await worker.fetch(request("/v1/profile", "GET", "Bearer " + rotatedToken), rotatedEnv);
+    assert.equal(response.status, 200);
+    assert.equal(jwksCalls, 2);
+  } finally {
+    globalThis.fetch = activeFetch;
+  }
 });
