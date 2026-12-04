@@ -1,52 +1,81 @@
-// Starts a static server using npx serve, runs the smoke test against it, then stops the server. Run: npm test
+// Start a dependency-free local static server, run one Playwright suite, and always stop the server.
+// Usage: npm test [optional-test-file.js]
 const { spawn } = require('child_process');
 const path = require('path');
+const http = require('http');
+
 const root = path.join(__dirname, '..');
+const testFile = path.join(__dirname, process.argv[2] || 'smoke.test.js');
+const port = Number(process.env.TEST_PORT || 8765);
+const url = `http://127.0.0.1:${port}/index.html`;
 
-// Use npx serve which works reliably with Playwright
-const py = spawn('npx', ['serve', '-l', '0', '-s', root], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
+let server;
+let testProcess;
+let stopping = false;
 
-let port = null;
-let buffer = '';
-
-function checkOutput(data) {
-  buffer += data.toString();
-  const lines = buffer.split('\n');
-  buffer = lines.pop() || '';
-  for (const line of lines) {
-    const match = line.match(/Accepting connections at http:\/\/localhost:(\d+)/) || line.match(/Local:.*http:\/\/127\.0\.0\.1:(\d+)/) || line.match(/Local:.*http:\/\/localhost:(\d+)/);
-    if (match) {
-      port = parseInt(match[1], 10);
-      const url = `http://localhost:${port}/index.html`;
-      console.log(`Test server running at ${url}`);
-      // Small delay to ensure server is fully ready
-      setTimeout(() => {
-        const child = spawn(process.execPath, [path.join(__dirname, process.argv[2] || 'smoke.test.js')], { 
-          stdio: 'inherit', 
-          env: { ...process.env, APP_URL: url } 
-        });
-        child.on('exit', code => { 
-          py.kill(); 
-          process.exit(code || 0); 
-        });
-      }, 1000);
-      return true;
-    }
-  }
-  return false;
+function stop(code) {
+  if (stopping) return;
+  stopping = true;
+  if (testProcess && !testProcess.killed) testProcess.kill('SIGTERM');
+  if (server && !server.killed) server.kill('SIGTERM');
+  process.exitCode = code;
 }
 
-py.stdout.on('data', checkOutput);
-py.stderr.on('data', checkOutput);
+function waitForServer(attempt = 0) {
+  const req = http.get(url, res => {
+    res.resume();
+    if (res.statusCode !== 200) return retry(new Error(`HTTP ${res.statusCode}`), attempt);
+    console.log(`Test server ready at ${url}`);
+    runSuite();
+  });
+  req.on('error', err => retry(err, attempt));
+  req.setTimeout(1000, () => req.destroy(new Error('server readiness timeout')));
+}
 
-py.on('error', (err) => {
-  console.error('Failed to start serve:', err);
-  process.exit(1);
+function retry(err, attempt) {
+  if (attempt >= 40) {
+    console.error('Static server did not become ready:', err.message);
+    stop(1);
+    return;
+  }
+  setTimeout(() => waitForServer(attempt + 1), 250);
+}
+
+function runSuite() {
+  testProcess = spawn(process.execPath, [testFile], {
+    cwd: root,
+    stdio: 'inherit',
+    env: { ...process.env, APP_URL: url }
+  });
+  testProcess.on('error', err => {
+    console.error('Could not start test suite:', err);
+    stop(1);
+  });
+  testProcess.on('exit', (code, signal) => {
+    if (signal) {
+      console.error(`Test suite terminated by ${signal}`);
+      stop(1);
+    } else {
+      stop(code ?? 1);
+    }
+  });
+}
+
+server = spawn('python3', ['-m', 'http.server', String(port), '--bind', '127.0.0.1', '--directory', root], {
+  cwd: root,
+  stdio: 'ignore'
 });
-
-py.on('exit', (code) => {
-  if (port === null) {
-    console.error('Serve exited before port was detected');
-    process.exit(1);
+server.on('error', err => {
+  console.error('Could not start Python static server:', err);
+  stop(1);
+});
+server.on('exit', code => {
+  if (!stopping) {
+    console.error(`Static server exited unexpectedly (code ${code})`);
+    stop(1);
   }
 });
+
+process.on('SIGINT', () => stop(130));
+process.on('SIGTERM', () => stop(143));
+waitForServer();
