@@ -45,7 +45,8 @@ const env = {
   SUPABASE_URL: "https://project.example.supabase.co",
   SUPABASE_ISSUER: issuer,
   SUPABASE_ANON_KEY: "test-public-key",
-  ALLOWED_ORIGINS: origin
+  ALLOWED_ORIGINS: origin,
+  API_RATE_LIMITER: { limit: async () => ({ success: true }) }
 };
 const request = (path, method = "GET", authorization = "Bearer " + signedToken, body) =>
   new Request("https://api.example.test" + path, {
@@ -94,6 +95,16 @@ test("rejects expired, wrong-issuer and wrong-audience JWTs", async () => {
   ]) {
     const response = await worker.fetch(request("/v1/profile", "GET", "Bearer " + invalid), env);
     assert.equal(response.status, 401);
+  }
+});
+
+
+test("protected routes fail closed when the rate-limiter binding is missing or invalid", async () => {
+  for (const limiter of [undefined, {}, { limit: true }]) {
+    const unconfigured = { ...env, API_RATE_LIMITER: limiter };
+    const response = await worker.fetch(request("/v1/profile"), unconfigured);
+    assert.equal(response.status, 503);
+    assert.deepEqual(await response.json(), { error: "service_not_configured" });
   }
 });
 
