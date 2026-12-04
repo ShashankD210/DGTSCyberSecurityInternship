@@ -256,7 +256,6 @@ test("maps provider network failures to sanitized gateway errors for read, write
       assert.equal(response.status, 502);
       assert.deepEqual(await response.json(), { error: "upstream_request_failed" });
       assert.equal(response.headers.get("access-control-allow-origin"), origin);
-      assert.doesNotMatch(await response.text().catch(() => ""), /sensitive provider network details/);
     }
   } finally {
     globalThis.fetch = activeFetch;
