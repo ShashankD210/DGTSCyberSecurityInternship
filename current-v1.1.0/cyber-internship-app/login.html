@@ -23,6 +23,9 @@
 <div class="form-group"><label for="password">Password</label><input type="password" id="password" name="password" autocomplete="current-password" required></div>
 <button type="submit" class="btn pri full-width">Sign In</button>
 </form>
+<div class="auth-divider" aria-hidden="true"><span>OR</span></div>
+<button type="button" class="btn full-width google-signin" disabled aria-disabled="true" aria-describedby="google-auth-status">Continue with Google</button>
+<p id="google-auth-status" class="form-hint" role="status">Google registration is not active yet. It will be enabled after the Firebase project, Google provider and authorized domains are configured.</p>
 <div id="login-error" class="login-error" aria-live="polite" hidden></div>
 <div class="note info" style="margin-top:16px;text-align:left">This build retains a browser-local demonstration login for compatibility. It is not suitable for real accounts or sensitive data. Secure cloud authentication and server-enforced roles are required before production use.</div>
 <p class="login-footer"><a href="landing.html">Back to program overview</a><span class="divider">·</span><a href="#" id="signup-link">Create learner account</a></p>
@@ -33,6 +36,9 @@
 <div class="form-group"><label for="su-username">Username</label><input type="text" id="su-username" name="username" autocomplete="username" required minlength="3" maxlength="30" pattern="[a-zA-Z0-9_-]+"><span class="form-hint">3–30 characters: letters, numbers, underscore or hyphen</span></div>
 <div class="form-group"><label for="su-password">Password</label><input type="password" id="su-password" name="password" autocomplete="new-password" required minlength="12"><span class="form-hint">Use at least 12 characters for this local demo account.</span></div>
 <button type="submit" class="btn pri full-width">Create learner account</button>
+<div class="auth-divider" aria-hidden="true"><span>OR</span></div>
+<button type="button" class="btn full-width google-signin" disabled aria-disabled="true" aria-describedby="google-signup-status">Sign up with Google</button>
+<p id="google-signup-status" class="form-hint" role="status">Google sign-up requires project configuration and a verified OAuth redirect. This demo button is intentionally inactive.</p>
 </form></div></div>
 </main>
 <script src="assets/auth.js"></script><script src="assets/login.js"></script>
