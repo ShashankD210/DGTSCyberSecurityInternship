@@ -43,10 +43,11 @@ jobs:
           node --input-type=module -e '
             const url = new URL(process.env.STAGING_DATABASE_URL);
             const ref = process.env.STAGING_PROJECT_REF;
+            const protocol = ["postgres:", "postgresql:"].includes(url.protocol);
             const direct = url.hostname === "db." + ref + ".supabase.co";
             const pooler = url.hostname.endsWith(".pooler.supabase.com") && decodeURIComponent(url.username).endsWith("." + ref);
             const ssl = ["require", "verify-full"].includes(url.searchParams.get("sslmode"));
-            if (!(direct || pooler) || !ssl) {
+            if (!protocol || !(direct || pooler) || !ssl) {
               process.stderr.write("Database URL does not match STAGING_PROJECT_REF or does not require TLS. No migration was applied.\n");
               process.exit(1);
             }
