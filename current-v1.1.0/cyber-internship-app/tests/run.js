@@ -34,7 +34,8 @@ function waitForServer(attempt = 0) {
 
 function retry(err, attempt) {
   if (attempt >= 40) {
-    console.error('Static server did not become ready:', err.message);
+    const safeMessage = String(err && err.message ? err.message : err).replace(/[\r\n]/g, '');
+    console.error('Static server did not become ready:', safeMessage);
     stop(1);
     return;
   }
