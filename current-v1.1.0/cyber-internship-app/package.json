@@ -6,10 +6,11 @@
   "scripts": {
     "start": "python3 -m http.server 8080",
     "test": "node tests/run.js",
+    "test:logging": "node --test tests/logging.test.js",
     "regen": "node scripts/regen-content.js",
     "test:behaviour": "node tests/run.js behaviour.test.js",
     "test:offline": "node tests/run.js offline.test.js",
-    "test:all": "node tests/run.js && node tests/run.js behaviour.test.js && node tests/run.js offline.test.js",
+    "test:all": "npm run test:logging && node tests/run.js && node tests/run.js behaviour.test.js && node tests/run.js offline.test.js",
     "build:hosted": "node scripts/build-hosted.js",
     "build:pages": "node scripts/build-pages.js",
     "check:security-config": "node scripts/check-security-config.js"

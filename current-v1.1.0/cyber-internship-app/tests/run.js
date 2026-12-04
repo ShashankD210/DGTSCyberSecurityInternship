@@ -3,6 +3,7 @@
 const { spawn } = require('child_process');
 const path = require('path');
 const http = require('http');
+const { safeLogText } = require('./safe-log');
 
 const root = path.join(__dirname, '..');
 const testFile = path.join(__dirname, process.argv[2] || 'smoke.test.js');
@@ -34,7 +35,7 @@ function waitForServer(attempt = 0) {
 
 function retry(err, attempt) {
   if (attempt >= 40) {
-    console.error('Static server did not become ready:', err.message);
+    console.error('Static server did not become ready:', safeLogText(err.message));
     stop(1);
     return;
   }
@@ -48,12 +49,12 @@ function runSuite() {
     env: { ...process.env, APP_URL: url }
   });
   testProcess.on('error', err => {
-    console.error('Could not start test suite:', err);
+    console.error('Could not start test suite:', safeLogText(err.message));
     stop(1);
   });
   testProcess.on('exit', (code, signal) => {
     if (signal) {
-      console.error(`Test suite terminated by ${signal}`);
+      console.error(`Test suite terminated by ${safeLogText(signal)}`);
       stop(1);
     } else {
       stop(code ?? 1);
@@ -66,12 +67,12 @@ server = spawn('python3', ['-m', 'http.server', String(port), '--bind', '127.0.0
   stdio: 'ignore'
 });
 server.on('error', err => {
-  console.error('Could not start Python static server:', err);
+  console.error('Could not start Python static server:', safeLogText(err.message));
   stop(1);
 });
 server.on('exit', code => {
   if (!stopping) {
-    console.error(`Static server exited unexpectedly (code ${code})`);
+    console.error(`Static server exited unexpectedly (code ${safeLogText(code)})`);
     stop(1);
   }
 });
