@@ -37,15 +37,26 @@ Progress writes accept only `{"progress": {...}}`; the API derives `user_id` fro
 
 ## Staging setup
 
-1. Create a dedicated Supabase staging project and a Cloudflare Worker staging environment.
-2. Apply the reviewed SQL migration from `backend/database/migrations/` to staging.
-3. Configure Supabase Auth email verification, approved redirect URLs, email recovery, abuse controls/CAPTCHA and MFA for privileged staff.
-4. Set Worker variables `SUPABASE_URL`, `SUPABASE_ISSUER` and `ALLOWED_ORIGINS`; add `SUPABASE_ANON_KEY` as a Worker secret (publishable/anon key only, never service-role).
-5. Copy `backend/worker/.dev.vars.example` to `.dev.vars` for local tests; do not commit the populated file.
-6. Run `npm run preflight` from `backend/worker`. It validates required settings, HTTPS provider URLs, exact CORS origins and rejects a service-role credential accidentally placed in the public-key setting. It prints no configured secret values. This is a configuration sanity check, not proof that the provider credentials work.
-7. Deploy the Worker to staging with Wrangler and attach a staging-only route/custom domain.
-8. Run the API tests, database RLS tests and manual acceptance tests below.
-9. Review logs for accidental data exposure; keep request logs free of tokens, passwords and progress payloads.
+1. Create a dedicated Supabase staging project and a Cloudflare Worker staging environment. The repository now defines the isolated Worker name `cyber-internship-api-staging` in `backend/worker/wrangler.toml`.
+2. Create a GitHub Actions environment named `staging`; restrict deployments to `main` and require an approver where supported.
+3. Add these environment variables to GitHub's `staging` environment:
+   - `CLOUDFLARE_ACCOUNT_ID`: Cloudflare account identifier.
+   - `STAGING_SUPABASE_URL`: staging project origin only, e.g. `https://project-ref.supabase.co`.
+   - `STAGING_SUPABASE_ISSUER`: exact issuer, e.g. `https://project-ref.supabase.co/auth/v1`.
+   - `STAGING_ALLOWED_ORIGINS`: comma-separated exact HTTPS origins permitted to call the API. Do not use wildcards.
+   - `STAGING_API_URL`: deployed staging Worker HTTPS origin, without a path.
+4. Add these environment secrets to GitHub's `staging` environment:
+   - `CLOUDFLARE_API_TOKEN`: scoped only to the required Worker deployment permissions.
+   - `STAGING_SUPABASE_ANON_KEY`: the staging project's publishable/anon key only; never use a service-role key.
+5. The manual workflow `.github/workflows/worker-staging.yml` can then be run from `main`. It validates configuration without printing values, uploads the Supabase key as a Worker secret, deploys only the staging environment, and verifies `/healthz` plus anonymous `/v1/profile` denial. It does not deploy production or apply database migrations.
+6. Apply the reviewed SQL migration from `backend/database/migrations/` to staging using the account owner's approved database access process. Verify the migration version and run the full pgTAP authorization matrix against that actual staging project before any frontend integration.
+
+The workflow does not create external accounts or secrets. Never add the Supabase key, Cloudflare token, or database password to repository variables, source files, workflow logs, PR comments, or chat.
+7. Configure Supabase Auth email verification, approved redirect URLs, email recovery, abuse controls/CAPTCHA and MFA for privileged staff.
+8. Copy `backend/worker/.dev.vars.example` to `.dev.vars` for local tests; do not commit the populated file.
+9. Run `npm run preflight` from `backend/worker`. It validates required settings, HTTPS provider URLs, exact CORS origins and rejects a service-role credential accidentally placed in the public-key setting. It prints no configured secret values. This is a configuration sanity check, not proof that the provider credentials work.
+10. Run the API tests, database RLS tests and manual acceptance tests below.
+11. Review logs for accidental data exposure; keep request logs free of tokens, passwords and progress payloads.
 
 ## Database authorization model
 
