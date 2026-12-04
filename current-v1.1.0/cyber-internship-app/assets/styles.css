@@ -1,8 +1,8 @@
 /* Layout: sticky top bar, left rail nav on desktop that becomes a scrolling tab strip on phones, one content column with panels. */
 /* Datta Guru Tech Solution Theme - Navy & Gold */
 :root{
-  --navy:#10243a; --gold:#0e7490; --ink:#172b43; --muted:#64748b; --bg:#f4f7fb; --line:#dbe5ef;
-  --accent:#0891b2; --accent-fg:#ffffff; --accent-soft:#e0f2fe;
+  --navy:#10243a; --gold:#0e7490; --ink:#172b43; --muted:#526276; --bg:#f4f7fb; --line:#dbe5ef;
+  --accent:#0e7490; --accent-fg:#ffffff; --accent-soft:#e0f2fe;
   --warn:#b45309; --warn-soft:#fff7ed; --bad:#b91c1c; --bad-soft:#fef2f2; --good:#15803d; --good-soft:#f0fdf4;
   --code-bg:#0b1728; --code-fg:#dbeafe;
   --fg:var(--ink); --surface:#ffffff; --surface2:#e7eef6;
@@ -30,7 +30,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .bar>i{display:block;height:100%;background:var(--accent);border-radius:99px}
 .btn{font:500 .88rem var(--f-body);border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 12px;border-radius:7px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;text-decoration:none}
 .btn:hover{border-color:var(--accent)}
-.btn.pri{background:linear-gradient(180deg, #0891b2, #0369a1);color:#ffffff;border-color:#0369a1;box-shadow:0 2px 8px rgba(3,105,161,0.22)}
+.btn.pri{background:linear-gradient(180deg, #0e7490, #075985);color:#ffffff;border-color:#0369a1;box-shadow:0 2px 8px rgba(3,105,161,0.22)}
 .btn.pri:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(3,105,161,0.32);filter:saturate(1.12)}
 .btn.alt{background:rgba(255,255,255,0.15);color:white;border:2px solid rgba(255,255,255,0.5);box-shadow:none}
 .btn.alt:hover{background:rgba(255,255,255,0.25);transform:translateY(-1px)}
@@ -171,3 +171,6 @@ img{max-width:100%}
   details>*{display:block!important}
   .login-page,.modal{display:none!important}
 }
+/* Deployment notice: keep demo limitations visible before account entry. */
+.demo-notice{margin:14px auto 0;padding:12px 16px;border:1px solid #9a6700;border-left:4px solid #9a6700;border-radius:9px;background:#fffbeb;color:#713f12;font-size:.9rem;max-width:1160px}
+.demo-notice strong{color:#713f12}
