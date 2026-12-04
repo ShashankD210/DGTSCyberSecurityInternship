@@ -24,6 +24,7 @@ jobs:
     steps:
       - name: Require explicit staging migration confirmation
         env:
+          STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
           CONFIRMATION: ${{ inputs.confirmation }}
         run: |
           test "$CONFIRMATION" = "APPLY_STAGING_BASELINE" || {
@@ -34,9 +35,6 @@ jobs:
             echo "Missing STAGING_DATABASE_URL environment secret."
             exit 1
           }
-        env:
-          STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
-          CONFIRMATION: ${{ inputs.confirmation }}
 
       - name: Checkout reviewed main
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -53,7 +51,6 @@ jobs:
         env:
           STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
         run: |
-          test -n "$STAGING_DATABASE_URL" || { echo "Missing STAGING_DATABASE_URL environment secret."; exit 1; }
           psql "$STAGING_DATABASE_URL" -X -v ON_ERROR_STOP=1 \
             -f backend/database/scripts/staging-migration-preflight.sql
 
