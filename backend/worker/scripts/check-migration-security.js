@@ -47,7 +47,7 @@ export function checkMigrationSecurity(source) {
   requirePolicy("audit_events_select_admin", /for\s+select\s+to\s+authenticated[\s\S]*?has_app_role\s*\(\s*'admin'\s*\)/,
     "audit events must be readable only by authorized administrators");
 
-  const policyStatements = [...sql.matchAll(/create\\s+policy[\\s\\S]*?;/g)].map((match) => match[0]);
+  const policyStatements = [...sql.matchAll(/create\s+policy[\s\S]*?;/g)].map((match) => match[0]);
   for (const table of ["user_roles", "mentor_assignments", "audit_events"]) {
     const hasMutation = policyStatements.some((statement) =>
       statement.includes("on public." + table) && /for\\s+(insert|update|delete)/.test(statement));
