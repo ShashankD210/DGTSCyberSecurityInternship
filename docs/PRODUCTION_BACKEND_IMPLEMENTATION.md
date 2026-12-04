@@ -45,6 +45,7 @@ Progress writes accept only `{"progress": {...}}`; the API derives `user_id` fro
    - `STAGING_SUPABASE_ISSUER`: exact issuer, e.g. `https://project-ref.supabase.co/auth/v1`.
    - `STAGING_ALLOWED_ORIGINS`: comma-separated exact HTTPS origins permitted to call the API. Do not use wildcards.
    - `STAGING_API_URL`: deployed staging Worker HTTPS origin, without a path.
+   - `STAGING_PROJECT_REF`: exact Supabase project reference used to validate that the database connection URL belongs to the staging project.
    - `STAGING_LEARNER_A_EMAIL` and `STAGING_LEARNER_B_EMAIL`: email addresses of two distinct, confirmed, dedicated staging-only learner test accounts.
 4. Add these environment secrets to GitHub's `staging` environment:
    - `CLOUDFLARE_API_TOKEN`: scoped only to the required Worker deployment permissions.
