@@ -54,7 +54,7 @@ SELECT extensions.ok(
 SELECT extensions.results_eq(
   $query$UPDATE public.profiles SET display_name = 'Learner A Updated'
     WHERE id = '10000000-0000-4000-8000-000000000001' RETURNING id$query$,
-  $query$query$SELECT '10000000-0000-4000-8000-000000000001'::uuid$query$query$,
+  $query$SELECT '10000000-0000-4000-8000-000000000001'::uuid$query$,
   'learner A can update their own profile'
 );
 SELECT extensions.is_empty(
@@ -75,7 +75,7 @@ SELECT extensions.ok(
 SELECT extensions.results_eq(
   $query$UPDATE public.learner_progress SET progress = '{"owner_update":true}'
     WHERE user_id = '10000000-0000-4000-8000-000000000001' RETURNING user_id$query$,
-  $query$query$SELECT '10000000-0000-4000-8000-000000000001'::uuid$query$query$,
+  $query$SELECT '10000000-0000-4000-8000-000000000001'::uuid$query$,
   'learner A can update their own progress'
 );
 SELECT extensions.is_empty(
@@ -155,16 +155,16 @@ SELECT extensions.throws_ok(
   '42501', NULL, 'learner cannot forge audit events'
 );
 SELECT extensions.results_eq(
-  $query$query$INSERT INTO public.learner_progress (user_id, progress)
+  $query$INSERT INTO public.learner_progress (user_id, progress)
     VALUES ('10000000-0000-4000-8000-000000000006', '{"self_service":true}')
-    RETURNING user_id$query$query$,
-  $query$query$SELECT '10000000-0000-4000-8000-000000000006'::uuid$query$query$,
+    RETURNING user_id$query$,
+  $query$SELECT '10000000-0000-4000-8000-000000000006'::uuid$query$,
   'learner C can create their own progress'
 );
 SELECT extensions.results_eq(
   $query$DELETE FROM public.learner_progress
     WHERE user_id = '10000000-0000-4000-8000-000000000001' RETURNING user_id$query$,
-  $query$query$SELECT '10000000-0000-4000-8000-000000000001'::uuid$query$query$,
+  $query$SELECT '10000000-0000-4000-8000-000000000001'::uuid$query$,
   'learner A can delete their own progress'
 );
 
