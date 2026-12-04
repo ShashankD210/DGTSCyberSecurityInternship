@@ -53,8 +53,7 @@ BEGIN
     RAISE EXCEPTION 'Required security functions are missing';
   END IF;
 
-  IF NOT has_table_privilege('anon', 'public.profiles', 'SELECT')
-       = false
+  IF has_table_privilege('anon', 'public.profiles', 'SELECT')
      OR has_table_privilege('anon', 'public.learner_progress', 'SELECT') THEN
     RAISE EXCEPTION 'Anonymous table grants do not match the expected deny-by-default posture';
   END IF;
