@@ -16,30 +16,17 @@ function checkServer(url) {
   });
 }
 
-async function login(pg,user='learner',pass='learn123'){
-  // Verify server before browser tries
-  await checkServer(LOGIN_URL);
-  for(let i=0;i<10;i++){
-    try{
-      console.log(`Attempt ${i+1}: Navigating to ${LOGIN_URL}`);
-      await pg.goto(LOGIN_URL, { waitUntil: 'domcontentloaded', timeout: 30000 });
-      console.log('Page loaded, waiting for form');
-      await pg.waitForSelector('#username', { timeout: 10000 });
-      console.log('Form found, filling credentials');
-      await pg.fill('#username',user);
-      await pg.fill('#password',pass);
-      await Promise.all([
-        pg.waitForURL('**/index.html**', { timeout: 30000 }),
-        pg.click('button[type=submit]')
-      ]);
-      console.log('Login successful');
-      return;
-    }catch(e){
-      console.log(`Attempt ${i+1} failed:`, e.message);
-      if(i===9)throw e;
-      await new Promise(r=>setTimeout(r,2000));
-    }
-  }
+async function login(pg){
+  const loginUrl = LOGIN_URL;
+  await checkServer(loginUrl);
+  await pg.goto(loginUrl, { waitUntil: 'domcontentloaded', timeout: 30000 });
+  await pg.click('#signup-link');
+  await pg.fill('#su-username', 'testlearner');
+  await pg.fill('#su-password', 'TestLearner!2026Secure');
+  await Promise.all([
+    pg.waitForURL('**/index.html**', { timeout: 30000 }),
+    pg.click('#signup-form button[type=submit]')
+  ]);
 }
 (async()=>{const b=await chromium.launch({ args: ['--no-sandbox', '--disable-setuid-sandbox'], headless: true });const pg=await b.newPage({viewport:{width:1280,height:900}});
 const errs=[];pg.on('pageerror',e=>errs.push('pageerror: '+e.message));
