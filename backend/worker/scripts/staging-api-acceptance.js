@@ -1,4 +1,5 @@
 import process from "node:process";
+import { appendFile } from "node:fs/promises";
 
 const required = [
   "STAGING_API_URL", "STAGING_SUPABASE_URL", "STAGING_SUPABASE_ANON_KEY",
@@ -194,4 +195,55 @@ try {
   if (cleanupErrors.length) throw new Error(cleanupErrors.join(" "));
 }
 
+
 console.log("Staging acceptance cleanup passed: pre-existing learner progress was restored.");
+
+const evidence = {
+  schemaVersion: 1,
+  result: "passed",
+  completedAt: new Date().toISOString(),
+  targets: { workerOrigin: api, supabaseOrigin: supabase },
+  checks: [
+    "worker_health",
+    "anonymous_profile_denied",
+    "distinct_supabase_auth_identities",
+    "api_profile_matches_auth_subject",
+    "learner_progress_snapshot",
+    "owner_scoped_progress_write_and_read",
+    "cross_learner_progress_isolation",
+    "client_identity_forgery_rejected",
+    "target_user_query_cannot_cross_read",
+    "learner_progress_delete",
+    "deleted_progress_not_readable",
+    "preexisting_progress_restored"
+  ].map((name) => ({ name, result: "passed" }))
+};
+
+// Record evidence in the GitHub Actions job summary without exposing credentials,
+// bearer tokens, account identifiers, learner IDs, or progress payloads.
+if (process.env.GITHUB_STEP_SUMMARY) {
+  const summary = [
+    "## Authenticated staging acceptance",
+    "",
+    "| Field | Value |",
+    "|---|---|",
+    "| Result | PASS |",
+    "| Completed (UTC) | " + evidence.completedAt + " |",
+    "| Worker origin | " + evidence.targets.workerOrigin + " |",
+    "| Supabase origin | " + evidence.targets.supabaseOrigin + " |",
+    "| Checks | " + evidence.checks.length + " / " + evidence.checks.length + " passed |",
+    "",
+    "### Check results",
+    "",
+    ...evidence.checks.map((check) => "- [x] " + check.name),
+    "",
+    "> No credentials, bearer tokens, account identifiers or learner progress content are included.",
+    "",
+    "```json",
+    JSON.stringify(evidence, null, 2),
+    "```",
+    ""
+  ].join("\n");
+  await appendFile(process.env.GITHUB_STEP_SUMMARY, summary, { encoding: "utf8" });
+}
+
