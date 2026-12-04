@@ -56,6 +56,7 @@ jobs:
           test -f assets/data.js
           test -f content/modules.json
           echo "All required files present"
+        working-directory: current-v1.1.0/cyber-internship-app
 
       - name: Run browser regression suites
         run: npm run test:all
