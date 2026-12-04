@@ -17,8 +17,6 @@ on:
       - '.github/workflows/backend.yml'
       - '.github/workflows/worker-staging.yml'
       - '.github/workflows/staging-database-migration.yml'
-      - '.github/workflows/worker-staging.yml'
-      - '.github/workflows/staging-database-migration.yml'
   workflow_dispatch:
 
 permissions:
