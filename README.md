@@ -66,6 +66,7 @@ cd current-v1.1.0/cyber-internship-app
 npm ci
 npx playwright install chromium
 npm run test:all
+npm run build:pages
 npm run build:hosted
 ```
 
