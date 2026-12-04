@@ -9,7 +9,7 @@ INSERT INTO auth.users (id, raw_user_meta_data) VALUES
   ('10000000-0000-4000-8000-000000000003', '{"display_name":"Assigned Mentor"}'),
   ('10000000-0000-4000-8000-000000000004', '{"display_name":"Unassigned Mentor"}'),
   ('10000000-0000-4000-8000-000000000005', '{"display_name":"Administrator"}'),
-  ('10000000-0000-4000-8000-000000000006', '{"display_name":"Learner C"});
+  ('10000000-0000-4000-8000-000000000006', '{"display_name":"Learner C"}');
 
 INSERT INTO public.user_roles (user_id, role) VALUES
   ('10000000-0000-4000-8000-000000000003', 'mentor'),
