@@ -33,7 +33,11 @@ Base path: `/v1`
 | PUT | `/v1/progress` | Upsert current user's progress | Valid Supabase JWT; RLS |
 | DELETE | `/v1/progress` | Delete current user's progress | Valid Supabase JWT; RLS |
 
-Progress writes accept only `{"progress": {...}}`; the API derives `user_id` from the verified token. Payloads are limited to 64 KiB. Responses are non-cacheable. CORS allows only exact origins listed in `ALLOWED_ORIGINS`. If configured, the `API_RATE_LIMITER` binding applies a per-user rate limit.
+Progress writes accept only `{"progress": {...}}`; the API derives `user_id` from the verified token. Payloads are limited to 64 KiB. Responses are non-cacheable. CORS allows only exact origins listed in `ALLOWED_ORIGINS`. The required `API_RATE_LIMITER` binding applies a per-user rate limit after JWT verification. Production and staging use separate namespace IDs. Cloudflare's simple rate limits are approximate and location-scoped; use Durable Objects or an external centralized limiter if strict global quotas are required.
+
+## Static website deployment
+
+The Pages workflow builds and validates the static site on every reviewed `main` update. To enable live deployment, create a GitHub Actions environment named `production`, restrict it to `main`, and add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as environment secrets. The token needs permission to manage Cloudflare Pages projects and deployments. The workflow checks for the `dgts-cyber-internship` Pages project, creates it on first deployment if absent, deploys the reviewed `main` artifact, and verifies the public routes and security headers. Until these credentials are configured, CI builds and validates the artifact but explicitly skips live deployment.
 
 ## Staging setup
 
