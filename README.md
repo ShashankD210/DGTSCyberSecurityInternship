@@ -21,6 +21,11 @@ No Cloudflare project or deployment has been created as part of this repository 
 
 See [Hosting decision and deployment settings](PLATFORM_RECOMMENDATION.md).
 
+## Security maintenance
+
+- [Security policy and private vulnerability reporting](SECURITY.md)
+- Dependabot is configured to propose weekly npm and GitHub Actions dependency updates (`.github/dependabot.yml`). Review and test updates before merging.
+
 ## Architecture and security
 
 - [Target solution architecture](current-v1.1.0/cyber-internship-app/docs/ARCHITECTURE_TARGET.md)
@@ -34,6 +39,8 @@ See [Hosting decision and deployment settings](PLATFORM_RECOMMENDATION.md).
 ```text
 DGTSCyberSecurityInternship/
 ├── .github/workflows/                 # CI validation and deployment workflow
+├── .github/dependabot.yml             # Automated dependency update schedule
+├── SECURITY.md                        # Vulnerability reporting policy
 ├── PLATFORM_RECOMMENDATION.md         # Hosting decision and cutover checklist
 ├── FIREBASE_SETUP.md                 # Cloud sync is disabled; future secure design
 ├── current-v1.1.0/
