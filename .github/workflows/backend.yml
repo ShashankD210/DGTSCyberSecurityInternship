@@ -7,6 +7,8 @@ on:
       - 'backend/**'
       - 'docs/PRODUCTION_BACKEND_IMPLEMENTATION.md'
       - '.github/workflows/backend.yml'
+      - '.github/workflows/worker-staging.yml'
+      - '.github/workflows/staging-database-migration.yml'
   pull_request:
     branches: [main]
     paths:
@@ -77,11 +79,21 @@ jobs:
           PG_CONTAINER: ${{ job.services.postgres.id }}
         run: |
           docker exec -i "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres < backend/database/tests/bootstrap.sql
+      - name: Verify baseline migration target is clean
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          docker exec -i "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres < backend/database/scripts/staging-migration-preflight.sql
       - name: Apply database migration
         env:
           PG_CONTAINER: ${{ job.services.postgres.id }}
         run: |
           docker exec -i "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres < backend/database/migrations/0001_identity_progress_audit.sql
+      - name: Verify migration RLS, policies, triggers and grants
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          docker exec -i "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres < backend/database/scripts/verify-staging-schema.sql
       - name: Run pgTAP RLS authorization matrix
         env:
           PG_CONTAINER: ${{ job.services.postgres.id }}
