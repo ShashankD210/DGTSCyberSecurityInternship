@@ -42,9 +42,10 @@ Progress writes accept only `{"progress": {...}}`; the API derives `user_id` fro
 3. Configure Supabase Auth email verification, approved redirect URLs, email recovery, abuse controls/CAPTCHA and MFA for privileged staff.
 4. Set Worker variables `SUPABASE_URL`, `SUPABASE_ISSUER` and `ALLOWED_ORIGINS`; add `SUPABASE_ANON_KEY` as a Worker secret (publishable/anon key only, never service-role).
 5. Copy `backend/worker/.dev.vars.example` to `.dev.vars` for local tests; do not commit the populated file.
-6. Deploy the Worker to staging with Wrangler and attach a staging-only route/custom domain.
-7. Run the API tests, database RLS tests and manual acceptance tests below.
-8. Review logs for accidental data exposure; keep request logs free of tokens, passwords and progress payloads.
+6. Run `npm run preflight` from `backend/worker`. It validates required settings, HTTPS provider URLs, exact CORS origins and rejects a service-role credential accidentally placed in the public-key setting. It prints no configured secret values. This is a configuration sanity check, not proof that the provider credentials work.
+7. Deploy the Worker to staging with Wrangler and attach a staging-only route/custom domain.
+8. Run the API tests, database RLS tests and manual acceptance tests below.
+9. Review logs for accidental data exposure; keep request logs free of tokens, passwords and progress payloads.
 
 ## Database authorization model
 
