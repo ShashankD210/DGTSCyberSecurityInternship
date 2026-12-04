@@ -10,7 +10,7 @@ Do not use this static demo for real accounts, personal/confidential records or 
 
 ## Hosting
 
-Recommended zero-cost static host: **Cloudflare Pages Free**, connected to the private GitHub repository with `main` as the production branch and PR previews enabled. This is a recommendation and deployment plan; the Cloudflare project has not yet been provisioned or verified.
+Recommended zero-cost static host: **Cloudflare Pages Free**, deployed through the existing GitHub Actions + Wrangler workflow; only `main` is permitted to deploy production. This is a recommendation and deployment plan; the Cloudflare project has not yet been provisioned or verified.
 
 See:
 - [Hosting decision and cutover checklist](../../../PLATFORM_RECOMMENDATION.md)
