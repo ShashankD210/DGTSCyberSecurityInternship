@@ -9,10 +9,10 @@
 Use **Cloudflare Pages Free** as the primary zero-cost static host for this repository. Use the repository's existing GitHub Actions + Wrangler deployment workflow, with `main` as the only production branch. Keep GitHub Pages as a temporary fallback until the Cloudflare project and deployment are configured and verified.
 
 Why Cloudflare Pages is the best fit for this project:
-- It can be deployed from the existing private GitHub repository through a narrowly scoped GitHub Actions secret and Wrangler.
+- It can be deployed from the existing GitHub repository through a narrowly scoped GitHub Actions secret and Wrangler.
 - Static asset requests are free and unlimited on Pages; the Free plan currently allows up to 500 builds per month and one concurrent build.
 - It supports custom response headers through the `_headers` file.
-- It avoids publishing this private repository just to use a free static host.
+- It provides stronger edge response-header control and avoids GitHub Pages' documented soft bandwidth quota for this project.
 - It provides a low-friction path to Cloudflare Workers for a future API.
 
 **Important:** Cloudflare's current guidance recommends Workers + Workers Static Assets for new full-stack applications. Pages remains a practical fit for this existing static-only app. If the project is rebuilt as a full-stack application, use Workers Static Assets + Workers rather than adding Pages Functions to a new design.
@@ -34,7 +34,7 @@ Free tiers are subject to provider policy, quotas, eligibility, and change. They
 
 ### Phase 1 — zero-cost static release
 - **Hosting/CDN:** Cloudflare Pages Free.
-- **Source control:** Existing private GitHub repository.
+- **Source control:** Existing GitHub repository.
 - **CI:** GitHub Actions for syntax, HTML, Playwright and security checks.
 - **Preview:** CI validation on feature branches and pull requests; production deploy only from `main`. Optional Cloudflare preview deployments can be added later.
 - **Content:** Static files and JSON in the repository.
@@ -70,7 +70,7 @@ If you prefer Cloudflare Git integration instead, disable the Wrangler deploymen
 
 ## Cutover checklist
 
-1. Create a Cloudflare account and connect the private GitHub repository.
+1. Create a Cloudflare account and connect the GitHub repository.
 2. Create the Pages project with the settings above; keep production branch as `main`.
 3. Confirm preview deployments work from the feature branch.
 4. Verify the landing page, login page, application, service worker and offline mode.
