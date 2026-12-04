@@ -88,7 +88,7 @@ jobs:
         run: |
           set -o pipefail
           docker exec -i "$PG_CONTAINER" psql -X -q -v ON_ERROR_STOP=1 -U postgres -d postgres -At < backend/database/tests/0001_identity_progress_audit.test.sql | tee /tmp/rls-pgtap.log
-          grep -q '^1\.\.31$' /tmp/rls-pgtap.log
+          grep -q '^1\\.\\.32$' /tmp/rls-pgtap.log
           if grep -q '^not ok' /tmp/rls-pgtap.log; then
             echo "One or more database RLS assertions failed."
             exit 1
