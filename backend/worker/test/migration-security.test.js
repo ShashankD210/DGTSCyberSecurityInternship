@@ -27,7 +27,7 @@ test("detects client mutation privileges on the audit table", () => {
 });
 
 test("detects a security-definer function without a locked search_path", () => {
-  const changed = migration.replace(/security definer\nset search_path = '';/, "security definer;");
+  const changed = migration.replaceAll("set search_path = '';", "set search_path = 'public';");
   assert.ok(checkMigrationSecurity(changed).some((issue) => issue.includes("security-definer function")));
 });
 
