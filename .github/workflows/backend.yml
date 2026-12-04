@@ -19,7 +19,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: backend-\${{ github.workflow }}-\${{ github.ref }}
+  group: backend-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -30,10 +30,15 @@ jobs:
       run:
         working-directory: backend/worker
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v6
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: '20'
+          persist-credentials: false
+      - name: Setup Node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
       - name: Syntax check
         run: npm run check
       - name: Worker unit and security tests
@@ -57,7 +62,7 @@ jobs:
               process.exitCode = 1;
             }
           }
-          if (/create policy[^;]+on public\.user_roles[^;]+for\s+(insert|update|delete)/is.test(sql)) {
+          if (/create policy[^;]+on public\\.user_roles[^;]+for\\s+(insert|update|delete)/is.test(sql)) {
             console.error('Client role mutation policy detected');
             process.exitCode = 1;
           }
