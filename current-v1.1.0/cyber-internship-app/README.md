@@ -52,6 +52,7 @@ Open `http://localhost:8080/landing.html` or `http://localhost:8080/login.html`.
 npm ci
 npx playwright install chromium
 npm run test:all
+npm run build:pages
 npm run build:hosted
 ``
 
