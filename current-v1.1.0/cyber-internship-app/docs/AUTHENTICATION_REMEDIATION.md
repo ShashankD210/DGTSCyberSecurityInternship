@@ -7,6 +7,9 @@
 - Restricts public account creation to the participant role in the browser UI and auth helper.
 - Removes automatic creation of predictable `admin/admin123` and `learner/learn123` accounts.
 - Adds an explicit warning that this browser-only authentication is not production-grade.
+- Disables the previous anonymous Firebase/username-keyed Firestore sync until verified UID-based authentication is implemented.
+- Adds fail-closed Firestore rules that deny all access by default.
+- Preserves the existing 100,000-iteration PBKDF2 demo hash format so existing local demo accounts are not silently locked out by a hash-format change.
 
 ## Important security boundary
 These changes reduce obvious account-takeover paths, but they do **not** convert the existing localStorage/sessionStorage authentication into secure server-side authentication. A user can still alter browser storage and JavaScript. Client-side role checks must never protect real administrative data.
@@ -19,7 +22,7 @@ Do not deploy this application for real users or sensitive information until the
 3. Provision administrator accounts only through a trusted administrative process (Firebase Admin SDK / Cloud Functions), never from a public signup form.
 4. Use Firebase Authentication UID as the Firestore document key.
 5. Enforce authorization in Firestore Security Rules and/or trusted backend endpoints. Never trust a role from localStorage, sessionStorage, request body, or query string.
-6. Remove anonymous-auth-based access to user-owned records. Verify authenticated UID against the document path.
+6. Keep cloud sync disabled until anonymous-auth-based access is removed. Verify authenticated UID against the document path.
 7. Implement Firebase password reset using the provider's verified email flow.
 8. Add App Check, rate limiting where applicable, audit events, and alerting for privileged changes.
 9. Add automated tests for unauthenticated access, cross-user reads/writes, role escalation, account recovery, and admin-only operations.
