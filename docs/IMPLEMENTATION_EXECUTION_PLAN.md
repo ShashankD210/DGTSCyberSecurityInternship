@@ -68,7 +68,8 @@ Exit: repository owner accepts the baseline and implementation backlog.
 ### WP-1 — reproducible build and supply-chain controls
 - [x] Remove the legacy root Wrangler production deploy script; standardize root build/test convenience scripts on the nested app package.
 - [ ] Finish canonical Pages build/deploy path review and staging deployment workflow.
-- [ ] Pin Node and Wrangler versions consistently; commit lockfiles for deployable packages.
+- [x] Pin the Wrangler CLI to 4.171.0 in existing Pages/backend/staging workflows; Node is pinned to major 24.
+- [ ] Commit reproducible lockfiles for deployable packages and review Node patch-level pinning.
 - [ ] Verify third-party GitHub Actions are pinned to full commit SHAs.
 - [x] Pages production deployment now requires manual dispatch from main and an explicit boolean approval input; ordinary pushes run validation only.
 - [ ] Complete least-privilege workflow permissions and safe fork-PR behavior review.
@@ -84,7 +85,8 @@ Exit: reproducible builds and supply-chain evidence pass in CI; owner confirms b
 - [ ] Test key rotation, malformed/expired/not-before tokens, wrong issuer/audience/algorithm, anonymous identities and invalid subjects.
 - [ ] Verify CORS exact-origin behavior, preflight methods/headers and denied origins.
 - [ ] Verify rate limiter is mandatory and fail-closed on protected routes.
-- [ ] Add timeouts/abort behavior and safe error handling for JWKS and upstream API calls.
+- [x] Add 8-second abort timeouts to JWKS and Supabase REST requests; add regression tests for timeout signals.
+- [x] Apply baseline security headers and no-store policy to Worker 204 responses, with regression assertions.
 - [ ] Test request size, JSON depth/node/string limits, unexpected keys, content types and method handling.
 - [ ] Review cache/security headers for every response, including 204/OPTIONS/error responses.
 - [ ] Review abuse controls, quotas, idempotency and observability.
@@ -152,8 +154,9 @@ Exit: required browser, accessibility, security and performance checks pass in C
 Exit: accountable owners approve policies, risk treatment, evidence and operations. Do not claim certification based on a document pack.
 
 ### WP-8 — staging and production release
+- [x] Add a manual-only Cloudflare Pages staging workflow that requires an explicit approval input and refuses to create a missing project.
 - [ ] Owner provisions separate staging Cloudflare and Supabase resources.
-- [ ] Owner configures staging GitHub environment, branch restrictions, reviewers and staging-only secrets.
+- [ ] Owner configures the staging GitHub environment, branch restrictions, reviewers and staging-only secrets/variables as documented in docs/STAGING_DEPLOYMENT_RUNBOOK.md.
 - [ ] Run staged migration preflight, migration, schema verification and authenticated API acceptance.
 - [ ] Deploy frontend and Worker to staging; run smoke, header, accessibility, auth, RLS and rollback tests.
 - [ ] Obtain security, privacy, product and operations sign-off.
@@ -179,6 +182,8 @@ Source changes cannot create or approve external accounts or secrets. The reposi
 |---|---|---|---|
 | 2026-12-05 | Baseline inspection and execution plan authored; PR #46 merged | docs/full-implementation-plan → main | Approved by repository owner |
 | 2026-12-05 | Production Pages deployment gated behind explicit manual approval; legacy root deploy command removed | main commits f85a48a and a57c990 | Authorized direct-main implementation
+| 2026-12-05 | Worker upstream timeouts and 204 response security headers with regression tests | main commits 657dba7, f973d79, 29f8bea, 8bd9b73, a7974b6 | Authorized direct-main implementation
+| 2026-12-05 | Staging Pages workflow, pinned Wrangler CLI and staging runbook | main commits 456fd9e, 75a3819, 9c721f8, 32a8748, f325017 | Authorized direct-main implementation
 | — | Implementation packages | Separate branches to be created | Required before merge |
 | — | Staging deployment | Owner-gated | Required |
 | — | Production deployment | Owner-gated | Required |
