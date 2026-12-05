@@ -132,3 +132,10 @@ These changes have been pushed to main, but the latest GitHub Actions runs were 
 - Backend workflow run 47479315760 passed for that corrected Worker commit: Worker syntax, Wrangler configuration, unit/security tests, migration security checks and the disposable PostgreSQL RLS matrix all passed.
 - Draft GRC control matrix, IT audit evidence register, risk register and incident response plan were added under docs/. They do not constitute independent assurance or proof of compliance.
 - The Pages validation run 47478713497 passed on commit ddadd1a87d8f2122a26dc95f1615eb73d4c4c2d6. Validation for subsequent documentation-only commits remains separate and must be checked; no staging or production deployment was executed.
+
+
+## Worker hardening follow-up — 5 December 2026
+
+The Worker now rejects redirect responses from JWKS and Supabase REST endpoints, bounds JWKS response bodies to 64 KiB and key sets to 100 entries, validates signing-key metadata (key ID length, signature use and verify key operation), and retains the 8-second upstream abort timeout. Regression tests cover oversized JWKS, oversized key sets, invalid key operations, redirect policy and timeout configuration.
+
+Backend CI run 47479924382 passed for Worker commit 93bf66f33e9d53554a6a9dfc7231ff290ca67980: syntax check, Wrangler dry-run validation, Worker unit/security tests, migration security invariants and the disposable PostgreSQL RLS authorization matrix passed. Earlier intermediate commits in this change sequence had syntax/test failures; these were corrected, and the final run passed. This evidence is not a live provider integration or deployment test.
