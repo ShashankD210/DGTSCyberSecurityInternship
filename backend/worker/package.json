@@ -5,12 +5,13 @@
   "type": "module",
   "description": "Cloudflare Worker API foundation for Supabase Auth and PostgreSQL RLS",
   "scripts": {
-    "check": "node --check src/index.js && node --check scripts/validate-config.js && node --check scripts/check-migration-security.js && node --check scripts/staging-smoke.js && node --check scripts/staging-api-acceptance.js",
+    "check": "node --check src/index.js && node --check scripts/validate-config.js && node --check scripts/check-migration-security.js && node --check scripts/staging-smoke.js && node --check scripts/staging-api-acceptance.js && node --check scripts/staging-origin.js && node --check scripts/validate-staging-target.js",
     "test": "node --test",
     "preflight": "node scripts/validate-config.js",
     "check:migration": "node scripts/check-migration-security.js",
     "smoke:staging": "node scripts/staging-smoke.js",
-    "acceptance:staging": "node scripts/staging-api-acceptance.js"
+    "acceptance:staging": "node scripts/staging-api-acceptance.js",
+    "preflight:staging-target": "node scripts/validate-staging-target.js"
   },
   "engines": {
     "node": ">=20"
