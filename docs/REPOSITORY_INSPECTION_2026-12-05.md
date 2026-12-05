@@ -139,3 +139,8 @@ These changes have been pushed to main, but the latest GitHub Actions runs were 
 The Worker now rejects redirect responses from JWKS and Supabase REST endpoints, bounds JWKS response bodies to 64 KiB and key sets to 100 entries, validates signing-key metadata (key ID length, signature use and verify key operation), and retains the 8-second upstream abort timeout. Regression tests cover oversized JWKS, oversized key sets, invalid key operations, redirect policy and timeout configuration.
 
 Backend CI run 47479924382 passed for Worker commit 93bf66f33e9d53554a6a9dfc7231ff290ca67980: syntax check, Wrangler dry-run validation, Worker unit/security tests, migration security invariants and the disposable PostgreSQL RLS authorization matrix passed. Earlier intermediate commits in this change sequence had syntax/test failures; these were corrected, and the final run passed. This evidence is not a live provider integration or deployment test.
+
+
+## Final backend CI evidence — 5 December 2026
+
+Backend workflow run 47480049853 completed successfully for commit dd1af1933621933ff1391c1fb30b357a99cb5974. The Worker job passed syntax, Wrangler production/staging dry-run configuration checks, 49/49 unit/security tests and migration source checks. The database job passed isolated PostgreSQL bootstrap, migration preflight/apply, schema security verification and the pgTAP RLS authorization matrix. This is strong repository/CI evidence, but not proof of live provider integration or a deployed staging environment.
