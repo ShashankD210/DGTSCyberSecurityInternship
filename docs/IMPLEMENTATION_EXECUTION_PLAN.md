@@ -163,6 +163,7 @@ Exit: accountable owners approve policies, risk treatment, evidence and operatio
 - [ ] Owner provisions separate staging Cloudflare and Supabase resources.
 - [ ] Owner configures the staging GitHub environment, branch restrictions, reviewers and staging-only secrets/variables as documented in docs/STAGING_DEPLOYMENT_RUNBOOK.md.
 - [ ] Run staged migration preflight, migration, schema verification and authenticated API acceptance.
+- [x] Add redacted authenticated staging acceptance evidence JSON, GitHub job summary and 30-day workflow artifact retention.
 - [ ] Deploy frontend and Worker to staging; run smoke, header, accessibility, auth, RLS and rollback tests.
 - [ ] Obtain security, privacy, product and operations sign-off.
 - [ ] Owner provisions separate production resources and production-only credentials.
@@ -193,6 +194,8 @@ Source changes cannot create or approve external accounts or secrets. The reposi
 | 2026-12-05 | Draft GRC control matrix, IT audit evidence register, risk register and incident response plan added | main commits d2d8a2e, fa70f95, b742e24, feb2e85 | Authorized direct-main implementation; approvals/evidence remain open |
 | — | Staging deployment | Owner-gated | Required |
 | — | Production deployment | Owner-gated | Required |
+
+| 2026-12-05 | Added live staging Worker health/anonymous-denial smoke probes with regression tests; authenticated acceptance now emits redacted, commit/run-linked JSON evidence retained as a 30-day Actions artifact | main commits 5fdae60, f997041, 36d6e47, 230b6b6, f2ccf2a, 5590f08, c8c38aa, 1ac4a2e | Authorized direct-main implementation; CI verification in progress |
 
 ## 8. Final release statement
 
