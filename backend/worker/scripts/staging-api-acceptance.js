@@ -1,5 +1,5 @@
 import process from "node:process";
-import { appendFile } from "node:fs/promises";
+import { appendFile, writeFile } from "node:fs/promises";
 import { assertStagingWorkerOrigin } from "./staging-origin.js";
 
 const required = [
@@ -205,6 +205,11 @@ const evidence = {
   schemaVersion: 1,
   result: "passed",
   completedAt: new Date().toISOString(),
+  source: {
+    commit: process.env.GITHUB_SHA || null,
+    runId: process.env.GITHUB_RUN_ID || null,
+    runAttempt: process.env.GITHUB_RUN_ATTEMPT || null
+  },
   targets: { workerOrigin: api, supabaseOrigin: supabase },
   checks: [
     "worker_health",
@@ -222,8 +227,11 @@ const evidence = {
   ].map((name) => ({ name, result: "passed" }))
 };
 
-// Record evidence in the GitHub Actions job summary without exposing credentials,
+// Write a redacted, machine-readable evidence artifact when requested. The file excludes credentials,
 // bearer tokens, account identifiers, learner IDs, or progress payloads.
+if (process.env.STAGING_ACCEPTANCE_EVIDENCE_PATH) {
+  await writeFile(process.env.STAGING_ACCEPTANCE_EVIDENCE_PATH, JSON.stringify(evidence, null, 2) + "\\n", { encoding: "utf8", mode: 0o600 });
+}
 if (process.env.GITHUB_STEP_SUMMARY) {
   const summary = [
     "## Authenticated staging acceptance",
