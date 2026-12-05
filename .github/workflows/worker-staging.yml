@@ -47,7 +47,7 @@ jobs:
         run: npm run preflight
 
       - name: Install Wrangler
-        run: npm install --global wrangler@4
+        run: npm install --global wrangler@4.171.0
 
       - name: Set staging-only Supabase publishable/anon key
         env:
