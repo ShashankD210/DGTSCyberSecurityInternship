@@ -1,0 +1,185 @@
+# Full implementation execution plan
+
+Project: DGTSCyberSecurityInternship  
+Repository baseline: main at 2895faa5b3b67a4d38ba53a86b82ae20a2b35625  
+Plan date: 5 December 2026  
+Target path: staging first, production only after explicit owner approval  
+Change policy: purpose-specific branches and pull requests; no direct commits to main; no merge or deployment without repository-owner approval.
+
+## 1. Objective
+
+Deliver a secure, maintainable cybersecurity internship learning platform with public static learning content; managed identity and server-enforced authorization for real accounts; owner-scoped learner progress with tested RLS; privacy-by-design data handling; auditable CI/CD; controlled staging and production releases; rollback; and documented security architecture, IT audit, GRC and operations.
+
+This is an implementation backlog and release gate. It does not represent completed functionality or legal/compliance certification.
+
+## 2. Non-negotiable safeguards
+
+1. Preserve main and existing demo behavior unless a reviewed change explicitly modifies it.
+2. Work on purpose-specific branches and open draft PRs.
+3. Keep browser-local authentication labelled demo-only.
+4. Keep Firebase synchronization disabled and Firestore deny-all until identity/database architecture is implemented and tested.
+5. Never commit credentials, tokens, private keys, environment files or real learner data.
+6. Use distinct staging and production provider resources, credentials, domains and GitHub environments.
+7. Run relevant automated tests for every implementation change; do not claim tests that did not execute.
+8. Do not merge, enable cloud sync, modify production resources or deploy without explicit owner approval.
+9. Production is the eventual target; staging is the mandatory proving environment.
+10. Technical controls alone do not establish ISO 27001, SOC 2, DPDPA or other compliance.
+
+## 3. Target architecture
+
+### User experience
+- Static application hosted on Cloudflare Pages.
+- Public curriculum remains accessible without an account.
+- Local/offline progress remains available for demo mode.
+- Authenticated mode is separate; protected operations require managed identity.
+
+### Identity and API
+- Proposed managed identity: Supabase Auth/OIDC, subject to owner/provider decision.
+- Cloudflare Worker verifies provider-issued asymmetric JWTs.
+- API validates issuer, audience, expiry, subject, request schema, origin and rate limit.
+- Every protected request is authorized server-side; UI visibility is not authorization.
+- Admin and mentor privilege assignment uses a trusted process and MFA/step-up controls.
+
+### Data
+- Supabase PostgreSQL with RLS and least-privilege grants.
+- Learner progress is owner-scoped; mentor visibility requires explicit assignment; administrator access is narrowly controlled and audited.
+- Journals/reflections/capstone drafts remain local-only by default unless separately approved with informed choice.
+- Audit records contain metadata, not credentials or learner content.
+- Export, correction, deletion, retention and backup expiry are designed before collection.
+
+### Delivery and operations
+- GitHub Actions runs tests, dependency/security scans and builds.
+- Staging is manually gated and isolated.
+- Production deploys only from protected main after review and approval.
+- Post-deploy smoke tests verify deployed commit, routes, headers and API health.
+- Maintain a known-good release and tested rollback path.
+
+## 4. Work packages and exit gates
+
+### WP-0 — repository baseline and documentation
+- [x] Inspect repository tree, application, Worker, SQL migration, workflows and security documents.
+- [x] Record current-state findings and constraints.
+- [x] Create execution plan and dedicated test strategy.
+- [ ] Review/merge documentation PR only after owner approval.
+- [ ] Reconcile stale roadmap baseline metadata.
+
+Exit: repository owner accepts the baseline and implementation backlog.
+
+### WP-1 — reproducible build and supply-chain controls
+- [ ] Review root and nested package scripts; define one canonical Pages build/deploy path.
+- [ ] Pin Node and Wrangler versions consistently; commit lockfiles for deployable packages.
+- [ ] Verify third-party GitHub Actions are pinned to full commit SHAs.
+- [ ] Set least-privilege workflow permissions and safe fork-PR behavior.
+- [ ] Add SBOM generation and dependency/license review.
+- [ ] Add artifact attestation/provenance and verify release artifacts.
+- [ ] Add secret scanning and push protection where available.
+- [ ] Add required status checks and branch protection/ruleset (owner configuration).
+
+Exit: reproducible builds and supply-chain evidence pass in CI; owner confirms branch rules.
+
+### WP-2 — Worker API and identity hardening
+- [ ] Validate JWT verification against a provisioned staging Supabase Auth issuer and JWKS.
+- [ ] Test key rotation, malformed/expired/not-before tokens, wrong issuer/audience/algorithm, anonymous identities and invalid subjects.
+- [ ] Verify CORS exact-origin behavior, preflight methods/headers and denied origins.
+- [ ] Verify rate limiter is mandatory and fail-closed on protected routes.
+- [ ] Add timeouts/abort behavior and safe error handling for JWKS and upstream API calls.
+- [ ] Test request size, JSON depth/node/string limits, unexpected keys, content types and method handling.
+- [ ] Review cache/security headers for every response, including 204/OPTIONS/error responses.
+- [ ] Review abuse controls, quotas, idempotency and observability.
+- [ ] Keep service-role credentials out of Worker/browser; forward verified user token to RLS where appropriate.
+
+Exit: automated Worker tests and real staging API acceptance pass.
+
+### WP-3 — database/RLS hardening
+- [ ] Review schema, constraints, grants, SECURITY DEFINER functions, search paths, triggers and RLS policies.
+- [ ] Verify role grants cannot be self-assigned or modified through learner APIs.
+- [ ] Verify administrator policy requires intended MFA assurance and trusted role grant.
+- [ ] Verify mentor assignment creation/revocation is controlled by trusted administration.
+- [ ] Test anonymous, learner A, learner B, assigned mentor, unassigned mentor and admin actors.
+- [ ] Test horizontal/vertical authorization, direct REST access, update/delete boundaries and audit immutability.
+- [ ] Verify deletion cascades and metadata-only audit behavior.
+- [ ] Apply migration to isolated staging only after preflight and backup/recovery review.
+
+Exit: pgTAP and real staging authorization matrix pass with redacted evidence.
+
+### WP-4 — frontend managed identity integration
+- [ ] Choose and pin supported browser SDK/version and document redirect origins.
+- [ ] Implement signup, verified login, logout, email recovery and session refresh/expiry.
+- [ ] Require MFA for privileged accounts.
+- [ ] Remove demo login from authenticated production mode; keep demo mode distinct.
+- [ ] Do not trust client-side roles, local storage or user metadata for permissions.
+- [ ] Add browser tests for anonymous, authenticated, expired, revoked and logged-out states.
+- [ ] Ensure public curriculum remains available without account creation.
+
+Exit: UI and API both enforce identity boundary; positive and negative tests pass.
+
+### WP-5 — consent-based learner progress
+- [ ] Define data inventory and purpose for every synchronized field.
+- [ ] Add explicit opt-in before first cloud transfer.
+- [ ] Implement pull/push, schema versioning, conflict resolution, retry and offline behavior.
+- [ ] Keep journals/reflections/capstone drafts local-only by default.
+- [ ] Implement account export, sync revocation and deletion workflow.
+- [ ] Verify deletion propagation and backup retention/expiry.
+- [ ] Add two-user isolation and data minimization tests.
+
+Exit: sync is opt-in, reversible, owner-scoped and documented.
+
+### WP-6 — security, accessibility and quality engineering
+- [ ] Add axe-core assertions for primary routes and interactive states.
+- [ ] Add keyboard navigation, focus order, labels, contrast and reduced-motion checks.
+- [ ] Add mobile viewport and cross-browser tests.
+- [ ] Add CSP/header integration tests against artifact and live staging host.
+- [ ] Add XSS-safe rendering tests for content and user-controlled text.
+- [ ] Add service-worker cache isolation tests; never cache private API responses.
+- [ ] Add performance and broken-link checks.
+- [ ] Add security regression tests for auth, CORS, RLS and rate limits.
+
+Exit: required browser, accessibility, security and performance checks pass in CI and staging.
+
+### WP-7 — GRC, IT audit and operational readiness
+- [ ] Establish system scope, data-flow diagram, asset inventory and data classification.
+- [ ] Maintain risk register with owner, likelihood, impact, treatment, due date and evidence.
+- [ ] Prepare access control, acceptable use, secure development, change/release, vulnerability management, incident response, backup/recovery, vendor risk and retention policies.
+- [ ] Build control matrix mapped to ISO/IEC 27001:2022 Annex A, NIST CSF 2.0, CIS Controls v8.1 and OWASP ASVS.
+- [ ] Maintain evidence register and internal audit checklist.
+- [ ] Define incident severity, response contacts, escalation, containment, evidence preservation and lessons learned.
+- [ ] Define RTO/RPO, backup encryption, restore tests and deletion from backups.
+- [ ] Complete vendor/subprocessor, region, quota, cost and availability review.
+- [ ] Complete applicable Indian privacy-law review with qualified counsel and approve privacy notice/grievance process.
+
+Exit: accountable owners approve policies, risk treatment, evidence and operations. Do not claim certification based on a document pack.
+
+### WP-8 — staging and production release
+- [ ] Owner provisions separate staging Cloudflare and Supabase resources.
+- [ ] Owner configures staging GitHub environment, branch restrictions, reviewers and staging-only secrets.
+- [ ] Run staged migration preflight, migration, schema verification and authenticated API acceptance.
+- [ ] Deploy frontend and Worker to staging; run smoke, header, accessibility, auth, RLS and rollback tests.
+- [ ] Obtain security, privacy, product and operations sign-off.
+- [ ] Owner provisions separate production resources and production-only credentials.
+- [ ] Verify main branch protection, required checks, production reviewers and least-privilege tokens.
+- [ ] Release only after explicit owner approval; deploy from reviewed main.
+- [ ] Verify deployed commit, routes, headers, health, monitoring and rollback.
+- [ ] Enable real learner accounts and cloud sync only after all applicable gates pass.
+
+Exit: written production acceptance, deployment evidence, rollback rehearsal and owner authorization are recorded.
+
+## 5. Stop conditions
+
+Stop release progression if secrets are exposed; a learner can access another learner's data; a client can self-assign a privileged role; anonymous/invalid JWTs reach protected data; RLS/rate limiting/origin restrictions fail open; privacy/retention/deletion decisions are unresolved; backup restore or rollback cannot be demonstrated; required checks fail or are bypassed; or deployed commit differs from approved release commit.
+
+## 6. External owner actions
+
+Source changes cannot create or approve external accounts or secrets. The repository owner must provision Cloudflare and Supabase projects, configure separate staging and production credentials/environments, configure branch protection and reviewers, and approve privacy/legal and operational decisions. Credentials belong only in provider/GitHub secret managers, never source control, PR comments or chat.
+
+## 7. Change and approval log
+
+| Date | Change | Branch / PR | Owner approval |
+|---|---|---|---|
+| 2026-12-05 | Baseline inspection and execution plan authored | docs/full-implementation-plan | Pending |
+| — | Implementation packages | Separate branches to be created | Required before merge |
+| — | Staging deployment | Owner-gated | Required |
+| — | Production deployment | Owner-gated | Required |
+
+## 8. Final release statement
+
+The target is production, but the implementation path is staging-first. No deployment or merge is authorized by this plan. The project remains a demo until applicable security, privacy, operational and release gates have objective evidence and explicit owner approval.
