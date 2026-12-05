@@ -17,14 +17,14 @@ Preserve immutable workflow URLs, commit SHAs, timestamps, test reports and depl
 | EV-003 | Security review | docs/REPOSITORY_INSPECTION_2026-12-05.md | Available | Architecture, risks, test evidence and release posture | Independent technical review outstanding |
 | EV-004 | Test strategy | docs/TEST_STRATEGY.md | Available | Frontend, API, database and release test cases | Link each case to actual result and commit |
 | EV-005 | Static site CI | Run 47478713497, commit ddadd1a87d8f2122a26dc95f1615eb73d4c4c2d6 | Passed | Dependency install, syntax/security checks, HTML, browser regression and Pages artifact checks | Newer commits need rerun; no deployment implied |
-| EV-006 | Worker/database CI | Run 47478662652, commit 32a874898703b4d555db90f4ec8362d4363cd5b9 | Passed | Worker/config checks and disposable PostgreSQL migration/RLS matrix | Not proof for later Worker commits or live Supabase |
+| EV-006 | Worker/database CI | Run 47479315760, commit 9f2f9da61cc423aee5f369e5e292c9b2d82a2c9f | Passed | Worker syntax/config checks, Worker unit/security tests, migration security invariants and disposable PostgreSQL RLS matrix | Not proof for live Supabase or later code commits |
 | EV-007 | Security scanning | .github/workflows/security.yml | Configured; latest status to verify | CodeQL and npm audit are defined | Capture latest completed reports and disposition |
 | EV-008 | Dependency governance | Nested app package-lock.json and npm audit workflow | Partial | Locked frontend dependency install and audit | Root/backend reproducibility and SBOM remain open |
 | EV-009 | Production release gate | .github/workflows/pages.yml | Implemented in repository | Production job requires manual dispatch from main and explicit approval input | Verify protected environment, reviewers and secret scope |
 | EV-010 | Staging release gate | .github/workflows/pages-staging.yml | Implemented; not executed | Manual approval, staging environment and pre-existing-project check | Obtain staging resource/secret setup and successful run |
 | EV-011 | Staging operator guide | docs/STAGING_DEPLOYMENT_RUNBOOK.md | Available | Required variables, secrets and acceptance steps | Owner must provision and review |
 | EV-012 | API authentication | backend/worker/src/index.js | Implemented in repository; integration partial | JWT signature/claims, JWKS refresh, user-derived IDs, rate limiting and fail-closed config | Execute live tests against dedicated staging Supabase Auth |
-| EV-013 | API input controls | Worker source and backend/worker/test/worker.test.js | Latest CI pending | Bounded body/envelope, token size, media type and method handling | Obtain passing CI for latest commit and test real edge runtime |
+| EV-013 | API input controls | Worker source and backend/worker/test/worker.test.js; run 47479315760 | Passed on commit 9f2f9da61cc423aee5f369e5e292c9b2d82a2c9f | Bounded body/envelope, token size, media type and method handling covered by tests | Not proof of real edge runtime behavior; re-run after subsequent Worker changes |
 | EV-014 | Database authorisation | Supabase migration and migration-security tests | CI passed on earlier commit | RLS, policies, triggers and grants on disposable PostgreSQL | Verify deployed staging schema and two-user ownership matrix |
 | EV-015 | Frontend identity boundary | assets/auth.js, assets/login.js and login.html | Known limitation documented in UI | Browser-local login is explicitly labelled demo-only | Integrate managed auth and remove local role trust |
 | EV-016 | Cloud sync boundary | assets/firebase.js | Disabled | Firebase sync remains disabled pending verified UID-based auth | Verify no alternate sync path enables sensitive cloud writes |
@@ -64,3 +64,8 @@ Preserve immutable workflow URLs, commit SHAs, timestamps, test reports and depl
 ## Audit conclusion template
 
 **Conclusion:** Not yet assessed. This register indexes repository and CI evidence only. A formal IT audit conclusion requires defined scope and criteria, sampling, provider evidence, interviews, operating-effectiveness testing and independent review.
+
+
+## Evidence update — 5 December 2026
+
+Backend workflow 47479315760 completed successfully for commit 9f2f9da61cc423aee5f369e5e292c9b2d82a2c9f. Both the Worker job and isolated database RLS job passed, including syntax, Wrangler configuration, Worker unit/security tests, migration security invariants and the pgTAP authorization matrix. This is CI evidence only; it does not demonstrate a deployed staging service. Pages and security checks for later documentation commits must be checked independently.
