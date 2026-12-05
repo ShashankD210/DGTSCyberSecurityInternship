@@ -69,3 +69,8 @@ Preserve immutable workflow URLs, commit SHAs, timestamps, test reports and depl
 ## Evidence update — 5 December 2026
 
 Backend workflow 47479315760 completed successfully for commit 9f2f9da61cc423aee5f369e5e292c9b2d82a2c9f. Both the Worker job and isolated database RLS job passed, including syntax, Wrangler configuration, Worker unit/security tests, migration security invariants and the pgTAP authorization matrix. This is CI evidence only; it does not demonstrate a deployed staging service. Pages and security checks for later documentation commits must be checked independently.
+
+
+## Evidence update — Worker API trust boundary — 5 December 2026
+
+EV-023 — Backend workflow run 47479924382, commit 93bf66f33e9d53554a6a9dfc7231ff290ca67980. Result: Passed. Scope: Worker syntax checks, Wrangler production/staging dry-run configuration validation, Worker unit/security tests (including JWKS body/key-set bounds, JWK signature-use/key-operation validation, redirect rejection and upstream timeout configuration), migration security invariants, and disposable PostgreSQL RLS tests. Limitation: CI does not prove live Cloudflare/Supabase configuration, production provider behavior or staging deployment.
