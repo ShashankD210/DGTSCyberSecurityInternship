@@ -68,6 +68,7 @@ jobs:
             fi
           done
           npm run preflight
+          npm run preflight:staging-target
 
       - name: Install Wrangler
         run: npm install --global wrangler@4.171.0
