@@ -74,3 +74,8 @@ Backend workflow 47479315760 completed successfully for commit 9f2f9da61cc423aee
 ## Evidence update — Worker API trust boundary — 5 December 2026
 
 EV-023 — Backend workflow run 47479924382, commit 93bf66f33e9d53554a6a9dfc7231ff290ca67980. Result: Passed. Scope: Worker syntax checks, Wrangler production/staging dry-run configuration validation, Worker unit/security tests (including JWKS body/key-set bounds, JWK signature-use/key-operation validation, redirect rejection and upstream timeout configuration), migration security invariants, and disposable PostgreSQL RLS tests. Limitation: CI does not prove live Cloudflare/Supabase configuration, production provider behavior or staging deployment.
+
+
+## Evidence update — full backend validation — 5 December 2026
+
+EV-024 — Backend workflow run 47480049853, commit dd1af1933621933ff1391c1fb30b357a99cb5974. Result: Passed. Worker job: syntax checks, production/staging Wrangler dry-run configuration validation, 49/49 Node tests, and migration source-security checks. Database job: isolated PostgreSQL bootstrap, migration preflight, migration apply, schema/RLS/policy/trigger/grant verification and pgTAP authorization matrix all passed. Limitation: disposable CI PostgreSQL and unit mocks do not establish live Supabase/Cloudflare staging integration.
