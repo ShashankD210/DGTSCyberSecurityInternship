@@ -400,3 +400,71 @@ test("requires application/json for progress writes", async () => {
   assert.deepEqual(await response.json(), { error: "unsupported_media_type" });
 });
 
+
+
+test("JWKS retrieval rejects redirects and bounds response size", async () => {
+  const jwksUrl = "https://jwks-bounds.example.test/auth/v1/.well-known/jwks.json";
+  const boundedEnv = { ...env, SUPABASE_JWKS_URL: jwksUrl };
+  const activeFetch = globalThis.fetch;
+  let observedRedirect;
+  globalThis.fetch = async (url, init = {}) => {
+    if (String(url) === jwksUrl) {
+      observedRedirect = init.redirect;
+      return new Response("x".repeat(64 * 1024 + 1), {
+        status: 200,
+        headers: { "content-type": "application/json" }
+      });
+    }
+    return activeFetch(url, init);
+  };
+  try {
+    const response = await worker.fetch(request("/v1/profile"), boundedEnv);
+    assert.equal(response.status, 401);
+    assert.equal(observedRedirect, "error");
+  } finally {
+    globalThis.fetch = activeFetch;
+  }
+});
+
+test("JWKS rejects oversized key sets and keys that cannot verify signatures", async () => {
+  const oversizedUrl = "https://jwks-count.example.test/auth/v1/.well-known/jwks.json";
+  const keyOpsUrl = "https://jwks-keyops.example.test/auth/v1/.well-known/jwks.json";
+  const activeFetch = globalThis.fetch;
+  const oversizedEnv = { ...env, SUPABASE_JWKS_URL: oversizedUrl };
+  const keyOpsEnv = { ...env, SUPABASE_JWKS_URL: keyOpsUrl };
+  globalThis.fetch = async (url, init = {}) => {
+    if (String(url) === oversizedUrl) {
+      return Response.json({ keys: Array.from({ length: 101 }, (_, index) => ({ ...jwk, kid: "key-" + index })) });
+    }
+    if (String(url) === keyOpsUrl) {
+      return Response.json({ keys: [{ ...jwk, key_ops: ["sign"] }] });
+    }
+    return activeFetch(url, init);
+  };
+  try {
+    const oversized = await worker.fetch(request("/v1/profile"), oversizedEnv);
+    const invalidUse = await worker.fetch(request("/v1/profile"), keyOpsEnv);
+    assert.equal(oversized.status, 401);
+    assert.equal(invalidUse.status, 401);
+  } finally {
+    globalThis.fetch = activeFetch;
+  }
+});
+
+test("Supabase REST requests reject redirects and retain timeout protection", async () => {
+  const activeFetch = globalThis.fetch;
+  let restInit;
+  globalThis.fetch = async (url, init = {}) => {
+    if (String(url) === issuer + "/.well-known/jwks.json") return Response.json({ keys: [jwk] });
+    restInit = init;
+    return Response.json([{ id: userId, display_name: "Learner", created_at: "2026-01-01T00:00:00Z" }]);
+  };
+  try {
+    const response = await worker.fetch(request("/v1/profile"), env);
+    assert.equal(response.status, 200);
+    assert.equal(restInit.redirect, "error");
+    assert.ok(restInit.signal instanceof AbortSignal);
+  } finally {
+    globalThis.fetch = activeFetch;
+  }
+});
