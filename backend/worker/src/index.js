@@ -1,5 +1,6 @@
 const MAX_BODY_BYTES = 64 * 1024;
 const JWKS_TTL_MS = 5 * 60 * 1000;
+const UPSTREAM_TIMEOUT_MS = 8000;
 const jwksCache = new Map();
 
 function json(body, status, cors = {}) {
@@ -54,7 +55,10 @@ function isUuid(value) {
 async function loadJwks(url, force = false) {
   const cached = jwksCache.get(url);
   if (!force && cached && cached.expiresAt > Date.now()) return cached.keys;
-  const response = await fetch(url, { headers: { accept: "application/json" } });
+  const response = await fetch(url, {
+    headers: { accept: "application/json" },
+    signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)
+  });
   if (!response.ok) throw new Error("JWKS endpoint unavailable");
   const body = await response.json();
   if (!Array.isArray(body.keys)) throw new Error("Invalid JWKS response");
@@ -166,6 +170,7 @@ async function supabaseRequest(env, token, path, init = {}) {
   try {
     return await fetch(base + "/rest/v1/" + path, {
       ...init,
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
       headers: {
         apikey: env.SUPABASE_ANON_KEY,
         authorization: "Bearer " + token,
