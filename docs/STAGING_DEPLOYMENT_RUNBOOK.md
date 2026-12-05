@@ -2,7 +2,7 @@
 
 ## Purpose and release boundary
 
-This runbook describes the isolated staging environment for the frontend on Cloudflare Pages and the backend API on Cloudflare Workers with Supabase. Staging workflows are manual-only and use the GitHub Actions environment named `staging`. A push to `main` does not deploy staging or production.
+This runbook describes the isolated staging environment for the frontend on Cloudflare Pages and the backend API on Cloudflare Workers with Supabase. Staging workflows run automatically on pushes to `main` and also support manually approved retries through `workflow_dispatch`. Both use the GitHub Actions environment named `staging`. A push to `main` deploys staging only; it never deploys production.
 
 These workflows do not create Cloudflare projects, configure DNS, provision Supabase projects, run database migrations, or alter production resources. Production credentials and data must remain separate.
 
@@ -50,10 +50,10 @@ The project must already exist. The workflow validates the staging origin before
 
 Workflow: [Deploy Cloudflare Pages staging](../.github/workflows/pages-staging.yml)
 
-1. Dispatch the workflow from `main`.
-2. Set `approve_staging_deploy` to `true`; its default is `false`.
-3. The workflow installs locked dependencies, runs frontend regression tests, builds the static artifact, validates the four required environment settings, verifies the existing Pages project, deploys to the `staging` branch, and checks routes and security headers.
-4. Confirm the run summary identifies the intended staging URL and exact commit SHA.
+1. Merge the reviewed change into `main`; the workflow starts automatically for that exact commit SHA.
+2. For a manual retry, dispatch the workflow from `main` and set `approve_staging_deploy` to `true`; its default is `false`.
+3. The workflow checks out the triggering commit SHA, installs locked dependencies, runs frontend regression tests, builds the static artifact, validates the four required environment settings, verifies the existing Pages project, deploys to the `staging` branch, and checks routes and security headers.
+4. Confirm the GitHub deployment environment URL, run summary, staging URL, and exact commit SHA.
 
 ## Cloudflare Worker and Supabase staging configuration
 
@@ -82,11 +82,11 @@ The Worker workflow also uses the shared `CLOUDFLARE_API_TOKEN` secret and `CLOU
 
 Workflow: [Worker staging deployment](../.github/workflows/worker-staging.yml)
 
-1. Confirm the Pages staging deployment and URL are healthy.
-2. Confirm the Worker and Supabase staging settings above are complete and refer to isolated staging resources.
-3. Dispatch the Worker workflow from `main` and set `approve_staging_worker_deploy` to `true`.
+1. Merge the reviewed change into `main`; the Worker workflow starts automatically for that exact commit SHA.
+2. For a manual retry, dispatch the Worker workflow from `main` and set `approve_staging_worker_deploy` to `true`.
+3. Confirm the Worker and Supabase staging settings above are complete and refer to isolated staging resources.
 4. Review backend checks, staging-target preflight, health probes, anonymous-access denial, authenticated learner-isolation tests, and the redacted acceptance evidence artifact.
-5. Confirm the evidence identifies the intended commit and staging API origin.
+5. Confirm the evidence identifies the intended commit and staging API origin. Also verify the Pages workflow for the same commit completed successfully.
 
 The Worker workflow writes the staging Supabase anon key as a Worker secret for the staging environment. It does not perform a database migration.
 
@@ -103,11 +103,13 @@ The Worker workflow writes the staging Supabase anon key as a Worker secret for 
 - [ ] The two test accounts are dedicated staging identities with synthetic data.
 - [ ] All staging credentials are distinct from production credentials.
 - [ ] Workflow changes and the target `main` commit have been reviewed.
-- [ ] Explicit owner approval is given before dispatching each deployment workflow.
+- [ ] The reviewed change is merged to `main`; staging deployments then start automatically.
+- [ ] Manual retries are explicitly approved through the workflow dispatch input.
+- [ ] Pages and Worker runs are both successful for the same commit SHA before accepting staging.
 
 ## GitHub repository governance recommendations
 
-Configure a ruleset or branch protection rule for `main` in repository settings:
+Configure a ruleset or branch protection rule for `main` in repository settings before relying on automatic staging deployment:
 
 - Require pull requests for routine changes.
 - Require the repository's CI and security checks before merge, using the exact check names reported by Actions.
@@ -142,4 +144,16 @@ A successful Pages smoke test verifies only the static site routes and headers. 
 
 ## Rollback
 
-If staging acceptance fails, stop further rollout, preserve the failed run and redacted evidence, and redeploy the last known-good staging commit through the same manually approved workflow. Do not roll back or modify production as part of a staging recovery.
+If staging acceptance fails, stop further rollout, preserve the failed run and redacted evidence, and redeploy the last known-good staging commit through the corresponding manually approved workflow. A failed deployment does not trigger production. Do not roll back or modify production as part of a staging recovery.
+
+
+## Automated deployment behavior and operational notes
+
+- Both staging workflows listen for pushes to `main`; the workflow job condition limits deployment to `main` and the `staging` GitHub environment.
+- Both workflows retain `workflow_dispatch` for an explicitly approved manual retry. The approval input defaults to `false` and is required for manual dispatch.
+- Each workflow checks out `${{ github.sha }}` rather than a moving `main` ref, so the deployed source corresponds to the triggering commit.
+- Pages and Worker deployments have separate concurrency groups. Each workflow queues rather than cancelling an in-progress deployment of its own target.
+- Each workflow writes a failure summary to the Actions run summary when a deployment step fails. Investigate the failed job and verify the target before retrying.
+- Pages and Worker are separate workflows and can execute concurrently. Treat staging as accepted only after both workflows for the same commit have succeeded and their respective smoke/acceptance checks pass.
+- GitHub Actions does not send external Slack/email notifications from these workflows yet. Configure repository Actions notifications or add a separately authorized notification integration if operational alerting is required.
+- GitHub environment variables/secrets, environment reviewer rules, and repository rulesets must be configured in GitHub settings; workflow files cannot create those account-level settings.
