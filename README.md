@@ -22,6 +22,8 @@ A Cloudflare Pages deployment has not yet been verified. GitHub Actions requires
 
 See [Hosting decision and deployment settings](PLATFORM_RECOMMENDATION.md).
 
+Staging Pages deployment is a separate manual workflow. It requires an explicit approval input and a pre-provisioned staging Pages project. See [Staging deployment runbook](docs/STAGING_DEPLOYMENT_RUNBOOK.md). Ordinary pushes to `main` do not deploy either staging or production.
+
 ## Security maintenance
 
 - [Security policy and private vulnerability reporting](SECURITY.md)
