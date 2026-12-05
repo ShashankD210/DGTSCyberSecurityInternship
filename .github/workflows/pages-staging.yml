@@ -61,17 +61,30 @@ jobs:
           test ! -e ../pages-dist/package.json
         working-directory: current-v1.1.0/cyber-internship-app
 
-      - name: Verify staging credentials and existing Pages project
+      - name: Verify staging configuration and existing Pages project
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           STAGING_PAGES_PROJECT_NAME: ${{ vars.STAGING_PAGES_PROJECT_NAME }}
+          STAGING_PAGES_URL: ${{ vars.STAGING_PAGES_URL }}
         shell: bash
         run: |
           set -euo pipefail
-          test -n "$CLOUDFLARE_API_TOKEN" || { echo "Missing staging CLOUDFLARE_API_TOKEN secret"; exit 1; }
-          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "Missing staging CLOUDFLARE_ACCOUNT_ID secret"; exit 1; }
-          test -n "$STAGING_PAGES_PROJECT_NAME" || { echo "Missing STAGING_PAGES_PROJECT_NAME environment variable"; exit 1; }
+          missing=()
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID STAGING_PAGES_PROJECT_NAME STAGING_PAGES_URL; do
+            if [[ -z "${!name:-}" ]]; then
+              missing+=("$name")
+            fi
+          done
+          if (( ${#missing[@]} > 0 )); then
+            printf 'Missing required staging environment settings: %s\n' "${missing[*]}"
+            exit 1
+          fi
+
+          # Validate the deployment origin before making any Cloudflare changes.
+          DEPLOYMENT_URL="$STAGING_PAGES_URL" DEPLOYMENT_ENV=staging \
+            node -e "const { validateDeploymentTarget } = require('./current-v1.1.0/cyber-internship-app/scripts/verify-pages-deployment.js'); validateDeploymentTarget(process.env.DEPLOYMENT_URL, process.env.DEPLOYMENT_ENV);"
+
           status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
             --header "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
             "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$STAGING_PAGES_PROJECT_NAME")"
@@ -79,7 +92,7 @@ jobs:
             echo "Staging Pages project lookup failed with HTTP $status; refusing to create resources or deploy."
             exit 1
           fi
-          echo "Existing staging Pages project verified."
+          echo "Staging configuration and existing Pages project verified."
 
       - name: Deploy staging Pages artifact
         env:
@@ -97,7 +110,6 @@ jobs:
           DEPLOYMENT_URL: ${{ vars.STAGING_PAGES_URL }}
           DEPLOYMENT_ENV: staging
         run: |
-          test -n "$DEPLOYMENT_URL" || { echo "Missing STAGING_PAGES_URL environment variable"; exit 1; }
           node scripts/verify-pages-deployment.js
           {
             echo "## Cloudflare Pages staging deployment"
