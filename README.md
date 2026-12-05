@@ -34,6 +34,7 @@ Staging Pages deployment is a separate manual workflow. It requires an explicit 
 ## Production backend foundation
 
 - [Backend implementation and activation runbook](docs/PRODUCTION_BACKEND_IMPLEMENTATION.md)
+- [Frontend authenticated API transport foundation](docs/FRONTEND_API_TRANSPORT.md)
 - [Worker API and Supabase database foundation](backend/README.md)
 - [Privacy and learner data lifecycle checklist](docs/PRIVACY_DATA_LIFECYCLE.md)
 - [GRC control matrix](docs/GRC_CONTROL_MATRIX.md)
