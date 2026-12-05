@@ -6,6 +6,12 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      approve_production_deploy:
+        description: 'Explicitly authorize a production deployment from main'
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -90,7 +96,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: validate
-    if: github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.approve_production_deploy == true
     environment:
       name: production
     steps:
