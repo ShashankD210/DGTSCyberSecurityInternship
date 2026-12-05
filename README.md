@@ -8,7 +8,7 @@
 - Learner progress is stored locally in the browser and can be exported/imported.
 - Browser-local login is a demonstration-only compatibility layer; it is not production authentication.
 - Firebase cloud sync is disabled. Firestore rules deny all access.
-- A Cloudflare Worker API and Supabase PostgreSQL/RLS migration foundation now exist in `backend/`; they are not deployed or connected to the browser app.
+- A Cloudflare Worker API and Supabase PostgreSQL/RLS migration foundation now exist in `backend/`; they are not deployed or connected to the browser app. A dormant, opt-in browser API transport is present in `current-v1.1.0/cyber-internship-app/assets/api-client.js`; it accepts an in-memory token getter and does not persist credentials. It is not activated until managed Auth, API origin/CSP and explicit cloud-sync consent are configured.
 - No production identity provider, active API, or shared learner database is configured.
 - Do not enter real personal, confidential, credential or regulated data in the demo.
 
