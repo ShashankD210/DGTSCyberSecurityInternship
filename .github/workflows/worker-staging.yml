@@ -64,13 +64,18 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for name in STAGING_API_URL CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID \
+          missing=()
+          for name in SUPABASE_URL SUPABASE_ISSUER SUPABASE_ANON_KEY ALLOWED_ORIGINS \
+            STAGING_API_URL CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID \
             LEARNER_A_EMAIL LEARNER_A_PASSWORD LEARNER_B_EMAIL LEARNER_B_PASSWORD; do
             if [[ -z "${!name:-}" ]]; then
-              echo "Missing required staging environment setting: $name"
-              exit 1
+              missing+=("$name")
             fi
           done
+          if (( ${#missing[@]} > 0 )); then
+            printf 'Missing required staging environment settings: %s\\n' "${missing[*]}"
+            exit 1
+          fi
           npm run preflight
           npm run preflight:staging-target
 
