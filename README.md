@@ -42,6 +42,7 @@ Staging Pages deployment is a separate manual workflow. It requires an explicit 
 - [GRC control matrix](docs/GRC_CONTROL_MATRIX.md)
 - [IT audit evidence register](docs/IT_AUDIT_EVIDENCE_REGISTER.md)
 - [Security, privacy and operational risk register](docs/RISK_REGISTER.md)
+- [Staging and production rollback and recovery runbook](docs/ROLLBACK_AND_RECOVERY_RUNBOOK.md)
 - [Security and privacy incident response plan](docs/INCIDENT_RESPONSE_PLAN.md)
 - [Supabase database migration and staging setup](backend/database/README.md)
 
