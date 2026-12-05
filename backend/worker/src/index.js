@@ -149,7 +149,8 @@ async function verifyJwt(token, env) {
   const jwksUrl = env.SUPABASE_JWKS_URL || issuer.replace(/\/$/, "") + "/.well-known/jwks.json";
   try {
     let keys = await loadJwks(jwksUrl);
-    let jwk = keys.find((key) => key.kid === header.kid && (key.use === undefined || key.use === "sig") &&\n      (key.key_ops === undefined || (Array.isArray(key.key_ops) && key.key_ops.includes("verify")));
+    let jwk = keys.find((key) => key.kid === header.kid && (key.use === undefined || key.use === "sig") &&
+      (key.key_ops === undefined || (Array.isArray(key.key_ops) && key.key_ops.includes("verify")));
     if (!jwk) {
       keys = await loadJwks(jwksUrl, true);
       jwk = keys.find((key) => key.kid === header.kid && (key.use === undefined || key.use === "sig") &&\n        (key.key_ops === undefined || (Array.isArray(key.key_ops) && key.key_ops.includes("verify")));
