@@ -1,4 +1,5 @@
 const MAX_BODY_BYTES = 64 * 1024;
+const MAX_BEARER_TOKEN_BYTES = 16 * 1024;
 const JWKS_TTL_MS = 5 * 60 * 1000;
 const UPSTREAM_TIMEOUT_MS = 8000;
 const jwksCache = new Map();
@@ -285,6 +286,10 @@ async function handleAuthed(request, env, cors) {
   }
 
   if (url.pathname === "/v1/progress" && request.method === "PUT") {
+    const contentType = request.headers.get("Content-Type") || "";
+    if (!/^application\\/json(?:\\s*;|$)/i.test(contentType)) {
+      return json({ error: "unsupported_media_type" }, 415, cors);
+    }
     let body;
     try {
       body = await readJsonLimited(request);
@@ -333,7 +338,7 @@ export default {
       return empty(204, cors);
     }
     if (url.pathname.startsWith("/v1/")) {
-      if (!["GET", "PUT", "DELETE"].includes(request.method)) return json({ error: "method_not_allowed" }, 405, cors);
+      if (!["GET", "PUT", "DELETE"].includes(request.method)) return json({ error: "method_not_allowed" }, 405, { ...cors, "allow": "GET, PUT, DELETE, OPTIONS" });
       return handleAuthed(request, env, cors);
     }
     return json({ error: "not_found" }, 404, cors);
