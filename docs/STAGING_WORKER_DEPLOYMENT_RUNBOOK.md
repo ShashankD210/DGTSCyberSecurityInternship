@@ -70,6 +70,8 @@ If any required variable, secret, project configuration or test account is missi
 
 A successful run demonstrates the specific health, authentication, profile, RLS-backed progress isolation and deletion checks executed by this workflow against the configured staging systems. It is not an independent penetration test, privacy audit, compliance certification, disaster-recovery test or production-readiness approval.
 
+On successful authenticated acceptance, the workflow uploads a redacted JSON evidence artifact named `staging-api-acceptance-<commit>-<attempt>` with 30-day retention. It records the source commit/run, staging origins and individual check outcomes; it excludes credentials, bearer tokens, learner identifiers and progress content. The job summary presents the same evidence. If acceptance fails before completion, no passing evidence artifact is produced; inspect the failed job logs and do not treat a missing artifact as success.
+
 Do not connect the browser application to this API or enable cloud sync until managed frontend authentication, exact API origin/CSP configuration, explicit learner consent, session lifecycle, privacy notices, retention/deletion procedures, backups and restore tests have separately passed acceptance.
 
 No staging deployment or database migration is authorized by this documentation change.
