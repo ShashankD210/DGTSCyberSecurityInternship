@@ -335,3 +335,11 @@ test("fails closed with a sanitized response when the configured rate limiter th
   assert.deepEqual(await response.json(), { error: "service_temporarily_unavailable" });
   assert.equal(response.headers.get("access-control-allow-origin"), origin);
 });
+
+test("bounds Supabase REST requests with an abort timeout", async () => {
+  const response = await worker.fetch(request("/v1/profile"), env);
+  assert.equal(response.status, 200);
+  const signal = upstreamCalls.at(-1).init.signal;
+  assert.ok(signal instanceof AbortSignal);
+  assert.equal(signal.aborted, false);
+});
