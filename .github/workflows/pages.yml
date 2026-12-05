@@ -50,6 +50,7 @@ jobs:
         run: |
           node --check assets/app.js
           node --check assets/auth.js
+          node --check assets/api-client.js
           node --check assets/login.js
           node --check assets/firebase.js
           node --check scripts/verify-pages-deployment.js
@@ -66,6 +67,7 @@ jobs:
           test -f login.html
           test -f "$GITHUB_WORKSPACE/firestore.rules"
           test -f assets/styles.css
+          test -f assets/api-client.js
           test -f assets/data.js
           test -f content/modules.json
           echo "All required files present"
