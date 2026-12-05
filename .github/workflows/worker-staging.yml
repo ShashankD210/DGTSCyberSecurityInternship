@@ -73,7 +73,7 @@ jobs:
             fi
           done
           if (( ${#missing[@]} > 0 )); then
-            printf 'Missing required staging environment settings: %s\\n' "${missing[*]}"
+            printf 'Missing required staging environment settings: %s\n' "${missing[*]}"
             exit 1
           fi
           npm run preflight
