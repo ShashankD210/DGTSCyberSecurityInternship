@@ -1,10 +1,10 @@
 # Full implementation execution plan
 
 Project: DGTSCyberSecurityInternship  
-Repository baseline: main at 2895faa5b3b67a4d38ba53a86b82ae20a2b35625  
+Repository baseline: main after documentation plan PR #46; subsequent implementation commits recorded in the change log  
 Plan date: 5 December 2026  
 Target path: staging first, production only after explicit owner approval  
-Change policy: purpose-specific branches and pull requests; no direct commits to main; no merge or deployment without repository-owner approval.
+Change policy: repository owner has explicitly authorized direct commits to main for implementation. Production deployment, staging deployment, external resource changes and enabling real learner data remain separately approval-gated.
 
 ## 1. Objective
 
@@ -60,16 +60,18 @@ This is an implementation backlog and release gate. It does not represent comple
 - [x] Inspect repository tree, application, Worker, SQL migration, workflows and security documents.
 - [x] Record current-state findings and constraints.
 - [x] Create execution plan and dedicated test strategy.
-- [ ] Review/merge documentation PR only after owner approval.
+- [x] Documentation PR #46 merged into main on 5 December 2026.
 - [ ] Reconcile stale roadmap baseline metadata.
 
 Exit: repository owner accepts the baseline and implementation backlog.
 
 ### WP-1 — reproducible build and supply-chain controls
-- [ ] Review root and nested package scripts; define one canonical Pages build/deploy path.
+- [x] Remove the legacy root Wrangler production deploy script; standardize root build/test convenience scripts on the nested app package.
+- [ ] Finish canonical Pages build/deploy path review and staging deployment workflow.
 - [ ] Pin Node and Wrangler versions consistently; commit lockfiles for deployable packages.
 - [ ] Verify third-party GitHub Actions are pinned to full commit SHAs.
-- [ ] Set least-privilege workflow permissions and safe fork-PR behavior.
+- [x] Pages production deployment now requires manual dispatch from main and an explicit boolean approval input; ordinary pushes run validation only.
+- [ ] Complete least-privilege workflow permissions and safe fork-PR behavior review.
 - [ ] Add SBOM generation and dependency/license review.
 - [ ] Add artifact attestation/provenance and verify release artifacts.
 - [ ] Add secret scanning and push protection where available.
@@ -175,11 +177,12 @@ Source changes cannot create or approve external accounts or secrets. The reposi
 
 | Date | Change | Branch / PR | Owner approval |
 |---|---|---|---|
-| 2026-12-05 | Baseline inspection and execution plan authored | docs/full-implementation-plan | Pending |
+| 2026-12-05 | Baseline inspection and execution plan authored; PR #46 merged | docs/full-implementation-plan → main | Approved by repository owner |
+| 2026-12-05 | Production Pages deployment gated behind explicit manual approval; legacy root deploy command removed | main commits f85a48a and a57c990 | Authorized direct-main implementation
 | — | Implementation packages | Separate branches to be created | Required before merge |
 | — | Staging deployment | Owner-gated | Required |
 | — | Production deployment | Owner-gated | Required |
 
 ## 8. Final release statement
 
-The target is production, but the implementation path is staging-first. No deployment or merge is authorized by this plan. The project remains a demo until applicable security, privacy, operational and release gates have objective evidence and explicit owner approval.
+The target is production, but the implementation path is staging-first. No deployment is authorized by this plan. Production deployment requires the manual workflow dispatch approval input and all release gates. Staging deployment and external resource changes remain owner-gated. The project remains a demo until applicable security, privacy, operational and release gates have objective evidence and explicit owner approval.
