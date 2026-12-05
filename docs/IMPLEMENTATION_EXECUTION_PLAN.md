@@ -137,6 +137,7 @@ Exit: sync is opt-in, reversible, owner-scoped and documented.
 - [ ] Add axe-core assertions for primary routes and interactive states.
 - [ ] Add keyboard navigation, focus order, labels, contrast and reduced-motion checks.
 - [ ] Add mobile viewport and cross-browser tests.
+- [x] Add Pages smoke-test target validation so production checks require the canonical production hostname and staging checks require a dedicated non-production Pages hostname; include regression tests in the full suite.
 - [ ] Add CSP/header integration tests against artifact and live staging host.
 - [ ] Add XSS-safe rendering tests for content and user-controlled text.
 - [ ] Add service-worker cache isolation tests; never cache private API responses.
@@ -213,3 +214,8 @@ The target is production, but the implementation path is staging-first. No deplo
 ## 10. Rollback and recovery documentation update
 
 - 5 December 2026: Added docs/ROLLBACK_AND_RECOVERY_RUNBOOK.md covering Cloudflare Pages and Worker version recovery, database migration/restore boundaries, environment separation, post-recovery acceptance and evidence capture. Linked it from README. This is documentation only: no provider rollback, deployment, database restore or live disaster-recovery rehearsal was performed. RTO/RPO, backups and live rehearsal remain open.
+
+
+## 11. Pages deployment-target isolation update
+
+- 5 December 2026: Hardened the shared Pages post-deployment smoke test. CI now declares `DEPLOYMENT_ENV` explicitly; production checks accept only the canonical production Pages origin, while staging checks accept only a dedicated non-production `*.pages.dev` hostname. The validator rejects non-HTTPS URLs, credentials, ports, paths, queries and fragments. Added automated regression tests and included them in `test:all`. This is a guardrail test change; no Pages deployment was performed by this commit.
