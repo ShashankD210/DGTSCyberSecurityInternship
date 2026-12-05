@@ -36,6 +36,10 @@ Staging Pages deployment is a separate manual workflow. It requires an explicit 
 - [Backend implementation and activation runbook](docs/PRODUCTION_BACKEND_IMPLEMENTATION.md)
 - [Worker API and Supabase database foundation](backend/README.md)
 - [Privacy and learner data lifecycle checklist](docs/PRIVACY_DATA_LIFECYCLE.md)
+- [GRC control matrix](docs/GRC_CONTROL_MATRIX.md)
+- [IT audit evidence register](docs/IT_AUDIT_EVIDENCE_REGISTER.md)
+- [Security, privacy and operational risk register](docs/RISK_REGISTER.md)
+- [Security and privacy incident response plan](docs/INCIDENT_RESPONSE_PLAN.md)
 - [Supabase database migration and staging setup](backend/database/README.md)
 
 The API verifies asymmetric Supabase Auth JWTs and forwards the user token to PostgreSQL RLS. The database baseline includes learner-only signup, owner-scoped progress, trusted mentor assignments and metadata-only audit events. It is a scaffold, not a live service; Firebase sync and the browser demo login remain disabled for real accounts.
@@ -97,12 +101,11 @@ Only report tests as passed when the corresponding CI run is complete and succes
 
 ## Release policy
 
-1. Work on a feature branch.
-2. Open a pull request and review all changes.
-3. Require syntax, HTML, browser and security checks to pass.
-4. Deploy production only from protected `main`.
-5. Verify live response headers, page routes, PWA/offline behavior and rollback.
-6. Do not enable cloud sync or collect real learner records until managed authentication, server-side authorization, database row-level security, privacy processes and backup/restore are implemented and tested.
+1. Follow the repository owner's currently authorised change process; direct commits to `main` are permitted only when explicitly authorised.
+2. Require relevant syntax, HTML, browser, backend, database and security checks to pass.
+3. Ordinary pushes validate only; staging and production deployments require separate explicit approval.
+4. Verify deployed commit, response headers, routes, PWA/offline behavior and rollback.
+5. Do not enable cloud sync or collect real learner records until managed authentication, server-side authorization, database row-level security, privacy processes and backup/restore are implemented and tested.
 
 ## Automated security operations
 
