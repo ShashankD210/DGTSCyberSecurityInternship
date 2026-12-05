@@ -1,6 +1,8 @@
 name: Worker staging deployment
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       approve_staging_worker_deploy:
@@ -18,10 +20,12 @@ concurrency:
 
 jobs:
   deploy-and-smoke:
-    if: github.ref == 'refs/heads/main' && inputs.approve_staging_worker_deploy == true
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.approve_staging_worker_deploy == true)
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    environment: staging
+    environment:
+      name: staging
+      url: ${{ vars.STAGING_API_URL }}
     defaults:
       run:
         working-directory: backend/worker
@@ -29,7 +33,7 @@ jobs:
       - name: Checkout reviewed main
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: main
+          ref: ${{ github.sha }}
           persist-credentials: false
 
       - name: Setup Node
@@ -127,3 +131,13 @@ jobs:
           path: ${{ runner.temp }}/staging-api-acceptance.json
           if-no-files-found: ignore
           retention-days: 30
+
+      - name: Record deployment failure details
+        if: failure()
+        run: |
+          {
+            echo "## Cloudflare Worker staging deployment failed"
+            echo
+            echo "Commit: $GITHUB_SHA"
+            echo "Inspect the failed step and preserve logs and any redacted acceptance evidence before retrying. No production deployment or database migration is performed by this workflow."
+          } >> "$GITHUB_STEP_SUMMARY"
