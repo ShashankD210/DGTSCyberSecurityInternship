@@ -209,4 +209,5 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
         env:
           DEPLOYMENT_URL: https://dgts-cyber-internship.pages.dev
+          DEPLOYMENT_ENV: production
         working-directory: current-v1.1.0/cyber-internship-app
