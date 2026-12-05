@@ -468,3 +468,26 @@ test("Supabase REST requests reject redirects and retain timeout protection", as
     globalThis.fetch = activeFetch;
   }
 });
+
+
+test("malformed and oversized Supabase JSON responses become sanitized gateway errors", async () => {
+  const activeFetch = globalThis.fetch;
+  const cases = [
+    new Response("{invalid-json", { status: 200, headers: { "content-type": "application/json" } }),
+    new Response("x".repeat(128 * 1024 + 1), { status: 200, headers: { "content-type": "application/json" } })
+  ];
+  let index = 0;
+  globalThis.fetch = async (url, init = {}) => {
+    if (String(url) === issuer + "/.well-known/jwks.json") return Response.json({ keys: [jwk] });
+    return cases[index++];
+  };
+  try {
+    for (let attempt = 0; attempt < cases.length; attempt += 1) {
+      const response = await worker.fetch(request("/v1/profile"), env);
+      assert.equal(response.status, 502);
+      assert.deepEqual(await response.json(), { error: "upstream_request_failed" });
+    }
+  } finally {
+    globalThis.fetch = activeFetch;
+  }
+});
