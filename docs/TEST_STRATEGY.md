@@ -84,6 +84,13 @@ Use synthetic principals: anonymous; Learner A; Learner B; assigned mentor; unas
 
 Test both SQL role/JWT context and direct API access. Include cross-learner access, role self-escalation, forged user IDs, revoked mentor assignment, MFA assurance and audit integrity.
 
+### JWKS and upstream trust-boundary tests
+- Reject JWKS responses larger than 64 KiB and key sets larger than 100 entries.
+- Reject malformed JWK metadata, signing-only key operations and non-signature key usage.
+- Reject JWKS and Supabase REST redirects rather than following them.
+- Verify JWKS response processing is bounded and upstream requests retain the 8-second abort timeout.
+- Verify a malformed or oversized upstream JSON response is mapped to a stable sanitized gateway error (follow-up test coverage).
+
 ### Additional Worker API boundary tests
 - Reject bearer tokens larger than 16 KiB before JWKS lookup.
 - Reject progress PUT requests without application/json media type (415).
