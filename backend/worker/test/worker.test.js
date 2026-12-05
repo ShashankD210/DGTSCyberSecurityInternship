@@ -343,3 +343,25 @@ test("bounds Supabase REST requests with an abort timeout", async () => {
   assert.ok(signal instanceof AbortSignal);
   assert.equal(signal.aborted, false);
 });
+
+test("bounds JWKS key retrieval with an abort timeout", async () => {
+  const jwksUrl = "https://timeout-test.example.test/auth/v1/.well-known/jwks.json";
+  const timeoutEnv = { ...env, SUPABASE_JWKS_URL: jwksUrl };
+  const activeFetch = globalThis.fetch;
+  let jwksSignal;
+  globalThis.fetch = async (url, init = {}) => {
+    if (String(url) === jwksUrl) {
+      jwksSignal = init.signal;
+      return Response.json({ keys: [jwk] });
+    }
+    return activeFetch(url, init);
+  };
+  try {
+    const response = await worker.fetch(request("/v1/profile"), timeoutEnv);
+    assert.equal(response.status, 200);
+    assert.ok(jwksSignal instanceof AbortSignal);
+    assert.equal(jwksSignal.aborted, false);
+  } finally {
+    globalThis.fetch = activeFetch;
+  }
+});
