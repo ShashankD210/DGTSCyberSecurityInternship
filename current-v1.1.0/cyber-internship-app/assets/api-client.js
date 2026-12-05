@@ -45,10 +45,31 @@
   async function readJson(response) {
     var declared = Number(response.headers.get('content-length') || 0);
     if (declared > MAX_RESPONSE_BYTES) throw new Error('API response exceeded the allowed size.');
-    var text = await response.text();
-    if (new TextEncoder().encode(text).byteLength > MAX_RESPONSE_BYTES) {
-      throw new Error('API response exceeded the allowed size.');
+    if (!response.body) return null;
+    var reader = response.body.getReader();
+    var chunks = [];
+    var total = 0;
+    try {
+      while (true) {
+        var part = await reader.read();
+        if (part.done) break;
+        total += part.value.byteLength;
+        if (total > MAX_RESPONSE_BYTES) {
+          await reader.cancel();
+          throw new Error('API response exceeded the allowed size.');
+        }
+        chunks.push(part.value);
+      }
+    } finally {
+      reader.releaseLock();
     }
+    var bytes = new Uint8Array(total);
+    var offset = 0;
+    chunks.forEach(function (chunk) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    });
+    var text = new TextDecoder().decode(bytes);
     if (!text) return null;
     try { return JSON.parse(text); } catch (_) {
       throw new Error('API returned an invalid response.');
