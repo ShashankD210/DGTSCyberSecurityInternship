@@ -150,10 +150,10 @@ async function verifyJwt(token, env) {
   try {
     let keys = await loadJwks(jwksUrl);
     let jwk = keys.find((key) => key.kid === header.kid && (key.use === undefined || key.use === "sig") &&
-      (key.key_ops === undefined || (Array.isArray(key.key_ops) && key.key_ops.includes("verify")));
+      (key.key_ops === undefined || (Array.isArray(key.key_ops) && key.key_ops.includes("verify"))));
     if (!jwk) {
       keys = await loadJwks(jwksUrl, true);
-      jwk = keys.find((key) => key.kid === header.kid && (key.use === undefined || key.use === "sig") &&\n        (key.key_ops === undefined || (Array.isArray(key.key_ops) && key.key_ops.includes("verify")));
+      jwk = keys.find((key) => key.kid === header.kid && (key.use === undefined || key.use === "sig") &&\n        (key.key_ops === undefined || (Array.isArray(key.key_ops) && key.key_ops.includes("verify"))));
     }
     if (!jwk || (jwk.alg && jwk.alg !== header.alg)) return null;
 
