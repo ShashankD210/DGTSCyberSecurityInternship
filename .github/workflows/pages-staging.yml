@@ -1,6 +1,8 @@
 name: Deploy Cloudflare Pages staging
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       approve_staging_deploy:
@@ -18,16 +20,17 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/main' && inputs.approve_staging_deploy == true
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.approve_staging_deploy == true)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment:
       name: staging
+      url: ${{ vars.STAGING_PAGES_URL }}
     steps:
       - name: Checkout reviewed main
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: main
+          ref: ${{ github.sha }}
           persist-credentials: false
 
       - name: Setup Node
@@ -41,6 +44,16 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
         working-directory: current-v1.1.0/cyber-internship-app
+
+      - name: Record deployment failure details
+        if: failure()
+        run: |
+          {
+            echo "## Cloudflare Pages staging deployment failed"
+            echo
+            echo "Commit: $GITHUB_SHA"
+            echo "Inspect the failed step and preserve its logs before retrying. No production deployment is performed by this workflow."
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
