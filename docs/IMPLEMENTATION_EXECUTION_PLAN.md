@@ -165,6 +165,7 @@ Exit: accountable owners approve policies, risk treatment, evidence and operatio
 - [ ] Run staged migration preflight, migration, schema verification and authenticated API acceptance.
 - [x] Add redacted authenticated staging acceptance evidence JSON, GitHub job summary and 30-day workflow artifact retention.
 - [ ] Deploy frontend and Worker to staging; run smoke, header, accessibility, auth, RLS and rollback tests.
+- [x] Document operator-controlled Pages/Worker rollback, database recovery boundaries and post-recovery acceptance in docs/ROLLBACK_AND_RECOVERY_RUNBOOK.md; live rehearsal remains outstanding.
 - [ ] Obtain security, privacy, product and operations sign-off.
 - [ ] Owner provisions separate production resources and production-only credentials.
 - [ ] Verify main branch protection, required checks, production reviewers and least-privilege tokens.
@@ -207,3 +208,8 @@ The target is production, but the implementation path is staging-first. No deplo
 - 5 December 2026: Worker API added a 16 KiB bearer-token size limit, application/json enforcement for progress writes and an Allow header for unsupported methods. Regression tests were added. CI initially caught an escaping error in the content-type regex; it was corrected in commit 9f2f9da. Backend Worker and database CI then passed in run 47479315760.
 - 5 December 2026: Added draft GRC control matrix, IT audit evidence register, risk register and incident response plan. These are governance artifacts, not evidence of operating controls or compliance. Owners, approvals, provider evidence and exercises remain outstanding.
 - 5 December 2026: Repository owner authorised direct commits to main. Staging/production deployment, external resources and real learner-data activation remain separately approval-gated.
+
+
+## 10. Rollback and recovery documentation update
+
+- 5 December 2026: Added docs/ROLLBACK_AND_RECOVERY_RUNBOOK.md covering Cloudflare Pages and Worker version recovery, database migration/restore boundaries, environment separation, post-recovery acceptance and evidence capture. Linked it from README. This is documentation only: no provider rollback, deployment, database restore or live disaster-recovery rehearsal was performed. RTO/RPO, backups and live rehearsal remain open.
