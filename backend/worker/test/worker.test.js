@@ -76,6 +76,8 @@ test("answers approved CORS preflight without credentialed wildcard access", asy
   assert.equal(response.status, 204);
   assert.equal(response.headers.get("access-control-allow-origin"), origin);
   assert.equal(response.headers.get("access-control-allow-credentials"), null);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.equal(response.headers.get("x-frame-options"), "DENY");
 });
 
 test("protected routes reject missing and invalid bearer tokens", async () => {
@@ -192,6 +194,8 @@ test("progress writes reject role escalation and unexpected request fields", asy
 test("progress deletion is scoped to the verified user id", async () => {
   const response = await worker.fetch(request("/v1/progress", "DELETE"), env);
   assert.equal(response.status, 204);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.equal(response.headers.get("x-content-type-options"), "nosniff");
   assert.match(upstreamCalls.at(-1).url, new RegExp("user_id=eq\\." + userId));
 });
 
