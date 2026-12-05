@@ -26,7 +26,7 @@ See [Hosting decision and deployment settings](PLATFORM_RECOMMENDATION.md).
 
 - [Security policy and private vulnerability reporting](SECURITY.md)
 - Dependabot is configured to propose weekly npm and GitHub Actions dependency updates (`.github/dependabot.yml`). Review and test updates before merging.
-- The production deployment job is gated by the GitHub Actions `production` environment; configure its branch restriction and environment-scoped Cloudflare secrets before deployment.
+- Pushes to `main` run validation only. Production Pages deployment requires a manual workflow dispatch from `main` with `approve_production_deploy=true`, plus the protected GitHub Actions `production` environment and its environment-scoped Cloudflare secrets. Staging deployment remains a separate, owner-approved workflow.
 
 
 ## Production backend foundation
