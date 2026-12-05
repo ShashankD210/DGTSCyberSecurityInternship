@@ -113,3 +113,7 @@ Only report tests as passed when the corresponding CI run is complete and succes
 ## Automated security operations
 
 The [Security Analysis workflow](.github/workflows/security.yml) runs CodeQL JavaScript/TypeScript analysis, audits locked npm dependencies for high/critical advisories, reviews dependency changes in pull requests, and repeats scheduled checks weekly. See [Security operations and production-readiness runbook](SECURITY_OPERATIONS.md) for release gates and account-owner configuration steps.
+
+## Staging backend deployment
+
+The Worker API has a separate manual-only staging workflow with an explicit approval input, staging-scoped Cloudflare/Supabase configuration, preflight validation, anonymous-access denial checks and two-learner progress-isolation acceptance. See the [Worker and Supabase staging deployment runbook](docs/STAGING_WORKER_DEPLOYMENT_RUNBOOK.md). The staging Worker workflow does not apply database migrations; those require the separate, explicitly confirmed migration workflow. No staging deployment is performed by ordinary pushes.
