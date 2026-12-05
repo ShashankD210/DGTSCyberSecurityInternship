@@ -14,8 +14,8 @@ This is an implementation backlog and release gate. It does not represent comple
 
 ## 2. Non-negotiable safeguards
 
-1. Preserve main and existing demo behavior unless a reviewed change explicitly modifies it.
-2. Work on purpose-specific branches and open draft PRs.
+1. Preserve existing demo behavior unless a reviewed change explicitly modifies it.
+2. Follow the repository owner's latest explicit change authorisation; direct commits to main are currently authorised. Do not infer deployment approval from code-change approval.
 3. Keep browser-local authentication labelled demo-only.
 4. Keep Firebase synchronization disabled and Firestore deny-all until identity/database architecture is implemented and tested.
 5. Never commit credentials, tokens, private keys, environment files or real learner data.
@@ -87,8 +87,10 @@ Exit: reproducible builds and supply-chain evidence pass in CI; owner confirms b
 - [ ] Verify rate limiter is mandatory and fail-closed on protected routes.
 - [x] Add 8-second abort timeouts to JWKS and Supabase REST requests; add regression tests for timeout signals.
 - [x] Apply baseline security headers and no-store policy to Worker 204 responses, with regression assertions.
-- [ ] Test request size, JSON depth/node/string limits, unexpected keys, content types and method handling.
-- [ ] Review cache/security headers for every response, including 204/OPTIONS/error responses.
+- [x] Add regression tests for oversized bearer tokens, JSON content-type enforcement and method handling.
+- [ ] Test request size, JSON depth/node/string limits and unexpected keys against edge runtime.
+- [x] Add no-store and baseline headers to Worker 204/OPTIONS responses with regression assertions.
+- [ ] Review cache/security headers for every response, including errors.
 - [ ] Review abuse controls, quotas, idempotency and observability.
 - [ ] Keep service-role credentials out of Worker/browser; forward verified user token to RLS where appropriate.
 
@@ -191,3 +193,10 @@ Source changes cannot create or approve external accounts or secrets. The reposi
 ## 8. Final release statement
 
 The target is production, but the implementation path is staging-first. No deployment is authorized by this plan. Production deployment requires the manual workflow dispatch approval input and all release gates. Staging deployment and external resource changes remain owner-gated. The project remains a demo until applicable security, privacy, operational and release gates have objective evidence and explicit owner approval.
+
+
+## 5. Work package status update
+
+- 5 December 2026: Worker API added 16 KiB bearer-token size limit, application/json enforcement for progress writes and Allow header for unsupported methods. Regression tests were added. An initial CI syntax failure identified an escaping error in the content-type regex; the regex was corrected in commit 9f2f9da. Re-run CI is pending.
+- 5 December 2026: Added draft GRC control matrix, IT audit evidence register, risk register and incident response plan. These are governance artifacts, not evidence of operating controls or compliance.
+- 5 December 2026: Repository owner authorised direct commits to main. Staging/production deployment, external resources and real learner-data activation remain separately approval-gated.
