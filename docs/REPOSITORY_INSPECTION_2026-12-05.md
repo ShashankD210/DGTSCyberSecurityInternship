@@ -2,7 +2,8 @@
 
 Repository: ShashankD210/DGTSCyberSecurityInternship  
 Inspected branch: main  
-Baseline: 2895faa5b3b67a4d38ba53a86b82ae20a2b35625  
+Inspection baseline: 2895faa5b3b67a4d38ba53a86b82ae20a2b35625
+Implementation updates through main: 6703c2880e738ff3859cd544044899d4e34558c8  
 Related review: https://github.com/ShashankD210/DGTSCyberSecurityInternship/pull/45
 
 ## Scope and limitation
@@ -44,7 +45,7 @@ CI evidence exists for static/browser/backend checks from earlier runs. These re
 Security consequence: client-side roles, browser storage and UI route guards must not authorize real learner, mentor or administrator data.
 
 ### Worker API
-The Worker source includes RS256/ES256 JWT verification using JWKS; issuer, audience, expiry, subject UUID and anonymous-session checks; CORS origin allowlisting; bounded JSON body reading and progress-envelope validation; profile and learner progress routes; a required configured rate-limit binding for protected API configuration; and sanitized upstream errors.
+The Worker source includes RS256/ES256 JWT verification using JWKS; issuer, audience, expiry, subject UUID and anonymous-session checks; CORS origin allowlisting; bounded JSON body reading and progress-envelope validation; profile and learner progress routes; a required configured rate-limit binding for protected API configuration; sanitized upstream errors; 8-second abort timeouts for JWKS/Supabase requests; and baseline security headers on 204 responses.
 
 Follow-up: validate the complete token-verification contract against a real staging Supabase project. Test key rotation, issuer/JWKS alignment, malformed tokens, origin behavior, rate-limit failure and upstream outages. Source inspection is not proof of live identity-provider compatibility.
 
@@ -55,9 +56,9 @@ Follow-up: run the migration and pgTAP matrix in isolated CI and then against a 
 
 ### CI/CD and hosting
 - Pages validation builds current-v1.1.0/pages-dist and checks artifact inclusion/exclusion.
-- Production Pages deployment runs only from main and uses the GitHub production environment.
+- Production Pages deployment is restricted to a manual workflow dispatch from main with an explicit boolean approval input and the GitHub production environment.
 - Production deployment requires CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
-- Staging Worker/database workflows are separate and manually/environment gated.
+- Staging Pages, Worker and database workflows are separate and manually/environment gated; Pages staging requires an explicit approval input and a pre-provisioned project.
 - GitHub Pages is disabled.
 - No live Cloudflare or Supabase environment was verified in this inspection.
 
@@ -72,8 +73,8 @@ Follow-up: configure a separate staging environment, staging-only secrets and pr
 | RI-03 | High | No live deployment evidence from this inspection | Use staging first; capture deployed commit, headers, routes, API health and rollback evidence |
 | RI-04 | High | Privacy notice, retention, deletion, backups and incident operations require owner approval | Complete privacy/data lifecycle decisions and operational exercises before real learner data |
 | RI-05 | High | Production secrets and environment protection are external account configuration | Configure least-privilege credentials, branch restrictions and required reviewers outside Git |
-| RI-06 | Medium | Root package scripts include an alternate/legacy deploy path alongside documented Pages workflow | Review and consolidate/deprecate only after checking consumers and runbooks |
-| RI-07 | Medium | Worker invokes Wrangler remotely and no Worker lockfile was present in inspected tree | Pin toolchain versions and commit reproducible lockfile; verify in CI |
+| RI-06 | Medium | Root package scripts previously included an alternate/legacy deploy path alongside documented Pages workflow | **Mitigated in main:** removed the unguarded root Wrangler deploy command and Wrangler dependency; root scripts now delegate build/test to the nested app package |
+| RI-07 | Medium | Worker has no dedicated lockfile; CI previously used a floating Wrangler major | **Partially mitigated in main:** Wrangler CLI pinned to 4.171.0 in Pages/backend/staging workflows; reproducible dependency lockfile and package-local install remain outstanding |
 | RI-08 | Medium | Existing roadmap baseline metadata is stale relative to inspected main SHA/date | Reconcile baseline and review metadata |
 | RI-09 | Medium | Accessibility and end-to-end coverage should expand beyond smoke/regression coverage | Add axe assertions, keyboard flows, mobile viewport tests and negative authorization cases |
 | RI-10 | Medium | SBOM, release provenance and artifact integrity are not evidenced as completed | Add SBOM generation, artifact attestation/provenance and release verification |
@@ -105,3 +106,19 @@ Not approved for real learner accounts, confidential data or production backend 
 - [ ] Authenticated staging acceptance completed.
 - [ ] Privacy, operational and security approvals recorded.
 - [ ] Production deployment and live acceptance approved by repository owner.
+
+
+## Implementation updates after the initial inspection
+
+The repository owner subsequently authorized direct commits to `main`. The following changes were pushed after the initial inspection baseline:
+
+- Production Pages deployment now requires manual dispatch from `main` and `approve_production_deploy=true`; normal pushes validate only.
+- The root-level unguarded Wrangler deploy script and floating root Wrangler dependency were removed.
+- Wrangler CLI usage in Pages, backend and Worker staging workflows is pinned to `4.171.0`.
+- Added a separate manual-only Pages staging workflow. It requires `approve_staging_deploy=true`, uses the GitHub `staging` environment, verifies a pre-existing staging project and never creates provider resources.
+- Added `docs/STAGING_DEPLOYMENT_RUNBOOK.md` describing required staging secrets, variables, reviewer controls and acceptance.
+- Worker JWKS and Supabase REST fetches now use 8-second abort timeouts; regression tests assert timeout signals.
+- Worker preflight and deletion 204 responses now receive no-store and baseline security headers; regression tests assert them.
+- Updated the README and implementation plan to reflect the new release controls.
+
+These changes have been pushed to main, but the latest GitHub Actions runs were still in progress at the time this update was authored. No staging or production deployment was executed. External Cloudflare/Supabase resources and GitHub environment secrets/reviewers remain owner-provisioned.
