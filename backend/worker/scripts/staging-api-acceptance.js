@@ -230,7 +230,7 @@ const evidence = {
 // Write a redacted, machine-readable evidence artifact when requested. The file excludes credentials,
 // bearer tokens, account identifiers, learner IDs, or progress payloads.
 if (process.env.STAGING_ACCEPTANCE_EVIDENCE_PATH) {
-  await writeFile(process.env.STAGING_ACCEPTANCE_EVIDENCE_PATH, JSON.stringify(evidence, null, 2) + "\\n", { encoding: "utf8", mode: 0o600 });
+  await writeFile(process.env.STAGING_ACCEPTANCE_EVIDENCE_PATH, JSON.stringify(evidence, null, 2) + "\n", { encoding: "utf8", mode: 0o600 });
 }
 if (process.env.GITHUB_STEP_SUMMARY) {
   const summary = [
