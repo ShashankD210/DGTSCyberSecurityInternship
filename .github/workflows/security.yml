@@ -62,6 +62,22 @@ jobs:
       - name: Audit direct and transitive dependencies
         run: npm audit --audit-level=high
 
+      - name: Generate CycloneDX software bill of materials
+        run: npm sbom --sbom-format=cyclonedx > "$RUNNER_TEMP/application-sbom.cdx.json"
+
+      - name: Validate SBOM output
+        run: |
+          test -s "$RUNNER_TEMP/application-sbom.cdx.json"
+          node -e "const fs=require('node:fs'); const sbom=JSON.parse(fs.readFileSync(process.argv[1],'utf8')); if(sbom.bomFormat!=='CycloneDX'||!sbom.components) process.exit(1)" "$RUNNER_TEMP/application-sbom.cdx.json"
+
+      - name: Upload CycloneDX SBOM
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: application-sbom-${{ github.sha }}
+          path: ${{ runner.temp }}/application-sbom.cdx.json
+          if-no-files-found: error
+          retention-days: 30
+
   dependency-review:
     name: Review pull request dependencies
     if: github.event_name == 'pull_request'
