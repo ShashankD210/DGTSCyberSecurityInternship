@@ -113,4 +113,17 @@ jobs:
           STAGING_LEARNER_A_PASSWORD: ${{ secrets.STAGING_LEARNER_A_PASSWORD }}
           STAGING_LEARNER_B_EMAIL: ${{ vars.STAGING_LEARNER_B_EMAIL }}
           STAGING_LEARNER_B_PASSWORD: ${{ secrets.STAGING_LEARNER_B_PASSWORD }}
+          STAGING_ACCEPTANCE_EVIDENCE_PATH: ${{ runner.temp }}/staging-api-acceptance.json
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
         run: npm run acceptance:staging
+
+      - name: Upload redacted staging acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: staging-api-acceptance-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/staging-api-acceptance.json
+          if-no-files-found: ignore
+          retention-days: 30
