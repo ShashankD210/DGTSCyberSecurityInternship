@@ -28,6 +28,7 @@ Staging Pages deployment is a separate manual workflow. It requires an explicit 
 
 - [Security policy and private vulnerability reporting](SECURITY.md)
 - [Software bill of materials and supply-chain assurance](docs/SOFTWARE_SUPPLY_CHAIN_ASSURANCE.md)
+- [Release integrity and GitHub repository protection](docs/RELEASE_INTEGRITY_AND_REPOSITORY_PROTECTION.md)
 - Dependabot is configured to propose weekly npm and GitHub Actions dependency updates (`.github/dependabot.yml`). Review and test updates before merging.
 - Pushes to `main` run validation only. Production Pages deployment requires a manual workflow dispatch from `main` with `approve_production_deploy=true`, plus the protected GitHub Actions `production` environment and its environment-scoped Cloudflare secrets. Staging deployment remains a separate, owner-approved workflow.
 
