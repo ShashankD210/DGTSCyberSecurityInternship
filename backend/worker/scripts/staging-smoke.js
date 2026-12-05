@@ -1,11 +1,10 @@
 import process from "node:process";
-import { assertStagingWorkerOrigin } from "./staging-origin.js";
+import { runStagingSmoke } from "./staging-probes.js";
 
-let base;
 try {
-  base = assertStagingWorkerOrigin(process.env.STAGING_API_URL || "");
+  await runStagingSmoke({ apiUrl: process.env.STAGING_API_URL || "" });
+  console.log("Staging Worker smoke checks passed: health endpoint is healthy and anonymous profile access is denied.");
 } catch (error) {
-  console.error(error.message);
-  process.exit(1);
+  console.error(error instanceof Error ? error.message : "Staging Worker smoke checks failed.");
+  process.exitCode = 1;
 }
-
