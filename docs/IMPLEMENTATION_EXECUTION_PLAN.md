@@ -110,7 +110,10 @@ Exit: pgTAP and real staging authorization matrix pass with redacted evidence.
 
 ### WP-4 — frontend managed identity integration
 - [ ] Choose and pin supported browser SDK/version and document redirect origins.
-- [ ] Implement signup, verified login, logout, email recovery and session refresh/expiry.
+- [x] Add a dormant, opt-in Worker API transport that accepts an in-memory managed-auth token getter; never persists bearer tokens.
+- [x] Add transport controls for HTTPS-origin validation, no-cookie/no-store requests, redirect rejection, bounded response bodies, request timeout, safe error codes and versioned progress envelopes.
+- [x] Add isolated unit tests for the transport security boundaries and include them in the full app test suite.
+- [ ] Implement signup, verified login, logout, email recovery and session refresh/expiry. The transport is intentionally not activated: provider project, SDK, redirect origins and CSP API origin are not yet configured.
 - [ ] Require MFA for privileged accounts.
 - [ ] Remove demo login from authenticated production mode; keep demo mode distinct.
 - [ ] Do not trust client-side roles, local storage or user metadata for permissions.
