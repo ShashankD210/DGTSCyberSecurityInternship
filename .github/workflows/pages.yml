@@ -15,6 +15,8 @@ on:
 
 permissions:
   contents: read
+  attestations: write
+  id-token: write
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -127,9 +129,21 @@ jobs:
         run: timeout 300 npm run test:all
         working-directory: current-v1.1.0/cyber-internship-app
 
-      - name: Build minimal Pages artifact
-        run: npm run build:pages
+      - name: Build minimal Pages artifact and create SHA-256 manifest
+        run: |
+          npm run build:pages
+          find ../pages-dist -type f -print0 | sort -z | xargs -0 sha256sum > ../pages-dist.SHA256SUMS
+          test -s ../pages-dist.SHA256SUMS
         working-directory: current-v1.1.0/cyber-internship-app
+
+      - name: Verify Pages artifact integrity
+        run: sha256sum -c ../pages-dist.SHA256SUMS
+        working-directory: current-v1.1.0/cyber-internship-app
+
+      - name: Attest Pages build provenance
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v3.0.0
+        with:
+          subject-path: current-v1.1.0/pages-dist/**
 
       - name: Check Cloudflare deployment credentials
         id: cloudflare-secrets
