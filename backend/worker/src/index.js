@@ -68,16 +68,55 @@ function isUuid(value) {
   return typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
+async function readResponseTextLimited(response, maxBytes) {
+  const declaredLength = Number(response.headers.get("content-length") || 0);
+  if (declaredLength > maxBytes || !response.body) throw new Error("JWKS response too large or empty");
+  const reader = response.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        throw new Error("JWKS response too large");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
+}
+
 async function loadJwks(url, force = false) {
   const cached = jwksCache.get(url);
   if (!force && cached && cached.expiresAt > Date.now()) return cached.keys;
   const response = await fetch(url, {
     headers: { accept: "application/json" },
+    redirect: "error",
     signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)
   });
   if (!response.ok) throw new Error("JWKS endpoint unavailable");
-  const body = await response.json();
-  if (!Array.isArray(body.keys)) throw new Error("Invalid JWKS response");
+  let body;
+  try {
+    body = JSON.parse(await readResponseTextLimited(response, 64 * 1024));
+  } catch {
+    throw new Error("Invalid or oversized JWKS response");
+  }
+  if (!Array.isArray(body.keys) || body.keys.length > 100 ||
+      body.keys.some((key) => !key || typeof key !== "object" || Array.isArray(key) ||
+        typeof key.kid !== "string" || key.kid.length < 1 || key.kid.length > 128)) {
+    throw new Error("Invalid JWKS response");
+  }
   jwksCache.set(url, { keys: body.keys, expiresAt: Date.now() + JWKS_TTL_MS });
   return body.keys;
 }
@@ -94,7 +133,7 @@ async function verifyJwt(token, env) {
     return null;
   }
   if (!header || !claims || (header.typ && header.typ !== "JWT") || header.crit) return null;
-  if (!["RS256", "ES256"].includes(header.alg) || typeof header.kid !== "string") return null;
+  if (!["RS256", "ES256"].includes(header.alg) || typeof header.kid !== "string" || header.kid.length < 1 || header.kid.length > 128) return null;
 
   const issuer = env.SUPABASE_ISSUER || (env.SUPABASE_URL ? env.SUPABASE_URL.replace(/\/$/, "") + "/auth/v1" : "");
   if (!issuer || claims.iss !== issuer) return null;
@@ -110,10 +149,10 @@ async function verifyJwt(token, env) {
   const jwksUrl = env.SUPABASE_JWKS_URL || issuer.replace(/\/$/, "") + "/.well-known/jwks.json";
   try {
     let keys = await loadJwks(jwksUrl);
-    let jwk = keys.find((key) => key.kid === header.kid && key.use !== "enc");
+    let jwk = keys.find((key) => key.kid === header.kid && (key.use === undefined || key.use === "sig") &&\n      (key.key_ops === undefined || (Array.isArray(key.key_ops) && key.key_ops.includes("verify")));
     if (!jwk) {
       keys = await loadJwks(jwksUrl, true);
-      jwk = keys.find((key) => key.kid === header.kid && key.use !== "enc");
+      jwk = keys.find((key) => key.kid === header.kid && (key.use === undefined || key.use === "sig") &&\n        (key.key_ops === undefined || (Array.isArray(key.key_ops) && key.key_ops.includes("verify")));
     }
     if (!jwk || (jwk.alg && jwk.alg !== header.alg)) return null;
 
