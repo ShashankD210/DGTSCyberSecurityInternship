@@ -228,6 +228,7 @@ async function supabaseRequest(env, token, path, init = {}) {
     return await fetch(base + "/rest/v1/" + path, {
       ...init,
       signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+      redirect: "error",
       headers: {
         apikey: env.SUPABASE_ANON_KEY,
         authorization: "Bearer " + token,
