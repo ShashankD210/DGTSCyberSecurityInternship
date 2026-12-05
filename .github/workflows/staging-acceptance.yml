@@ -1,0 +1,111 @@
+name: Staging release acceptance
+
+on:
+  workflow_run:
+    workflows: ["Worker staging deployment"]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: staging-acceptance-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
+jobs:
+  verify-both-deployments:
+    if: github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: staging
+      url: ${{ vars.STAGING_PAGES_URL }}
+    steps:
+      - name: Checkout the exact deployed commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+
+      - name: Wait for Pages and Worker deployments for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_SHA: ${{ github.event.workflow_run.head_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          pages_workflow=".github/workflows/pages-staging.yml"
+          worker_workflow=".github/workflows/worker-staging.yml"
+          pages_result=""
+          worker_result=""
+
+          for attempt in $(seq 1 90); do
+            pages_json="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/pages-staging.yml/runs?head_sha=$TARGET_SHA&per_page=20")"
+            worker_json="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/worker-staging.yml/runs?head_sha=$TARGET_SHA&per_page=20")"
+            pages_result="$(jq -r --arg sha "$TARGET_SHA" '[.workflow_runs[] | select(.head_sha == $sha)] | sort_by(.run_started_at) | last // empty | [.status // "", .conclusion // "", .html_url // ""] | @tsv' <<< "$pages_json")"
+            worker_result="$(jq -r --arg sha "$TARGET_SHA" '[.workflow_runs[] | select(.head_sha == $sha)] | sort_by(.run_started_at) | last // empty | [.status // "", .conclusion // "", .html_url // ""] | @tsv' <<< "$worker_json")"
+
+            if [[ -n "$pages_result" && -n "$worker_result" ]]; then
+              pages_status="$(cut -f1 <<< "$pages_result")"
+              pages_conclusion="$(cut -f2 <<< "$pages_result")"
+              worker_status="$(cut -f1 <<< "$worker_result")"
+              worker_conclusion="$(cut -f2 <<< "$worker_result")"
+
+              if [[ "$pages_status" == "completed" && "$worker_status" == "completed" ]]; then
+                printf 'Pages run: %s\nWorker run: %s\n' "$pages_result" "$worker_result"
+                if [[ "$pages_conclusion" != "success" || "$worker_conclusion" != "success" ]]; then
+                  echo "Both staging deployments must succeed for the same commit."
+                  exit 1
+                fi
+                exit 0
+              fi
+            fi
+            sleep 10
+          done
+
+          echo "Timed out waiting for Pages and Worker staging runs for $TARGET_SHA."
+          printf 'Latest Pages result: %s\nLatest Worker result: %s\n' "$pages_result" "$worker_result"
+          exit 1
+
+      - name: Verify Pages routes and security headers
+        env:
+          DEPLOYMENT_URL: ${{ vars.STAGING_PAGES_URL }}
+          DEPLOYMENT_ENV: staging
+        run: node scripts/verify-pages-deployment.js
+        working-directory: current-v1.1.0/cyber-internship-app
+
+      - name: Verify Worker health and anonymous access denial
+        env:
+          STAGING_API_URL: ${{ vars.STAGING_API_URL }}
+        run: npm run smoke:staging
+        working-directory: backend/worker
+
+      - name: Record combined staging acceptance
+        env:
+          PAGES_URL: ${{ vars.STAGING_PAGES_URL }}
+          API_URL: ${{ vars.STAGING_API_URL }}
+          TARGET_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          {
+            echo "## Combined staging acceptance passed"
+            echo
+            echo "- Commit: `$TARGET_SHA`"
+            echo "- Pages: $PAGES_URL"
+            echo "- Worker API: $API_URL"
+            echo "- Both deployment workflows succeeded for this exact commit."
+            echo "- Pages routes/security headers and Worker health/anonymous-denial probes passed."
+            echo "- Production resources and database migrations were not changed."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Record combined staging acceptance failure
+        if: failure()
+        env:
+          TARGET_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          {
+            echo "## Combined staging acceptance failed"
+            echo
+            echo "Commit: $TARGET_SHA"
+            echo "Do not promote this commit to production. Inspect the Pages, Worker, and acceptance workflow logs."
+          } >> "$GITHUB_STEP_SUMMARY"
