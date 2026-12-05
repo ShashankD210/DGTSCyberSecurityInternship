@@ -2,13 +2,14 @@
   "name": "dgts-cyber-internship",
   "version": "1.1.0",
   "private": true,
-  "description": "Root package.json for Cloudflare Pages deployment",
+  "description": "Root convenience scripts for the static Cloudflare Pages application",
   "scripts": {
-    "build": "cd current-v1.1.0/cyber-internship-app && npm ci && npm run build:hosted",
-    "build:hosted": "cd current-v1.1.0/cyber-internship-app && npm run build:hosted",
-    "deploy": "npx wrangler pages deploy current-v1.1.0/hosted --project-name=dgts-cyber-internship --branch=main"
+    "build": "npm run build:pages",
+    "build:pages": "cd current-v1.1.0/cyber-internship-app && npm ci && npm run build:pages",
+    "build:hosted": "cd current-v1.1.0/cyber-internship-app && npm ci && npm run build:hosted",
+    "test": "cd current-v1.1.0/cyber-internship-app && npm ci && npm run test:all"
   },
-  "devDependencies": {
-    "wrangler": "^3.114.17"
+  "engines": {
+    "node": ">=24 <25"
   }
 }
