@@ -19,6 +19,21 @@ function json(body, status, cors = {}) {
   });
 }
 
+function empty(status, cors = {}) {
+  return new Response(null, {
+    status,
+    headers: {
+      "cache-control": "no-store",
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "no-referrer",
+      "x-frame-options": "DENY",
+      "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+      "cross-origin-opener-policy": "same-origin",
+      ...cors
+    }
+  });
+}
+
 function parseOrigins(value) {
   return new Set(String(value || "").split(",").map((v) => v.trim()).filter(Boolean));
 }
@@ -299,7 +314,7 @@ async function handleAuthed(request, env, cors) {
     const response = await supabaseRequest(env, token,
       "learner_progress?user_id=eq." + encodeURIComponent(claims.sub), { method: "DELETE", headers: { prefer: "return=minimal" } });
     if (!response.ok) return json({ error: "upstream_request_failed" }, response.status === 401 ? 401 : 502, cors);
-    return new Response(null, { status: 204, headers: { "cache-control": "no-store", ...cors } });
+    return empty(204, cors);
   }
 
   return json({ error: "not_found" }, 404, cors);
@@ -314,8 +329,8 @@ export default {
     const cors = corsFor(request, env);
     if (cors === null) return json({ error: "origin_not_allowed" }, 403);
     if (request.method === "OPTIONS") {
-      if (!request.headers.get("Origin")) return new Response(null, { status: 204 });
-      return new Response(null, { status: 204, headers: cors });
+      if (!request.headers.get("Origin")) return empty(204);
+      return empty(204, cors);
     }
     if (url.pathname.startsWith("/v1/")) {
       if (!["GET", "PUT", "DELETE"].includes(request.method)) return json({ error: "method_not_allowed" }, 405, cors);
