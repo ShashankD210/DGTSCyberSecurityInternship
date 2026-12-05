@@ -287,7 +287,7 @@ async function handleAuthed(request, env, cors) {
 
   if (url.pathname === "/v1/progress" && request.method === "PUT") {
     const contentType = request.headers.get("Content-Type") || "";
-    if (!/^application\\/json(?:\\s*;|$)/i.test(contentType)) {
+    if (!/^application\/json(?:\s*;|$)/i.test(contentType)) {
       return json({ error: "unsupported_media_type" }, 415, cors);
     }
     let body;
