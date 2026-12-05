@@ -6,7 +6,7 @@ export function assertStagingWorkerOrigin(value) {
     throw new Error("STAGING_API_URL must be a valid absolute URL.");
   }
   if (parsed.protocol !== "https:" || parsed.username || parsed.password ||
-      parsed.pathname !== "/" || parsed.search || parsed.hash) {
+      parsed.pathname !== "/" || parsed.search || parsed.hash || parsed.port) {
     throw new Error("STAGING_API_URL must be an HTTPS origin without credentials, path, query or fragment.");
   }
   // The current deployment target is the dedicated workers.dev environment.
