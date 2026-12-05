@@ -64,7 +64,7 @@ jobs:
       - name: Verify staging configuration and existing Pages project
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           STAGING_PAGES_PROJECT_NAME: ${{ vars.STAGING_PAGES_PROJECT_NAME }}
           STAGING_PAGES_URL: ${{ vars.STAGING_PAGES_URL }}
         shell: bash
@@ -97,7 +97,7 @@ jobs:
       - name: Deploy staging Pages artifact
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           STAGING_PAGES_PROJECT_NAME: ${{ vars.STAGING_PAGES_PROJECT_NAME }}
         run: |
           npx --yes wrangler@4.171.0 pages deploy current-v1.1.0/pages-dist \
