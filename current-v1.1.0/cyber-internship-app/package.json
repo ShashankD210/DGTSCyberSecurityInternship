@@ -10,10 +10,11 @@
     "regen": "node scripts/regen-content.js",
     "test:behaviour": "node tests/run.js behaviour.test.js",
     "test:offline": "node tests/run.js offline.test.js",
-    "test:all": "npm run test:logging && node tests/run.js && node tests/run.js behaviour.test.js && node tests/run.js offline.test.js",
+    "test:all": "npm run test:logging && node tests/run.js && node tests/run.js behaviour.test.js && node tests/run.js offline.test.js && npm run test:api-client",
     "build:hosted": "node scripts/build-hosted.js",
     "build:pages": "node scripts/build-pages.js",
-    "check:security-config": "node scripts/check-security-config.js"
+    "check:security-config": "node scripts/check-security-config.js",
+    "test:api-client": "node --test tests/api-client.test.js"
   },
   "devDependencies": {
     "playwright": "^1.48.0",
