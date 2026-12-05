@@ -143,12 +143,12 @@ Exit: sync is opt-in, reversible, owner-scoped and documented.
 Exit: required browser, accessibility, security and performance checks pass in CI and staging.
 
 ### WP-7 — GRC, IT audit and operational readiness
-- [ ] Establish system scope, data-flow diagram, asset inventory and data classification.
-- [ ] Maintain risk register with owner, likelihood, impact, treatment, due date and evidence.
-- [ ] Prepare access control, acceptable use, secure development, change/release, vulnerability management, incident response, backup/recovery, vendor risk and retention policies.
-- [ ] Build control matrix mapped to ISO/IEC 27001:2022 Annex A, NIST CSF 2.0, CIS Controls v8.1 and OWASP ASVS.
-- [ ] Maintain evidence register and internal audit checklist.
-- [ ] Define incident severity, response contacts, escalation, containment, evidence preservation and lessons learned.
+- [ ] Approve system scope, data-flow diagram, asset inventory and data classification; initial repository scope is documented.
+- [x] Create draft risk register with likelihood, impact, treatment priorities and acceptance record (docs/RISK_REGISTER.md); owners and due dates remain to be assigned.
+- [ ] Prepare and approve access control, acceptable use, secure development, change/release, vulnerability management, backup/recovery, vendor risk and retention policies.
+- [x] Create draft control matrix referencing NIST CSF 2.0, ISO/IEC 27001:2022 themes, CIS Controls and OWASP (docs/GRC_CONTROL_MATRIX.md); formal scope and control validation remain open.
+- [x] Create IT audit evidence register and test work programme (docs/IT_AUDIT_EVIDENCE_REGISTER.md); provider/operational evidence remains outstanding.
+- [x] Draft incident severity, response lifecycle and playbooks (docs/INCIDENT_RESPONSE_PLAN.md); named contacts and exercises remain outstanding.
 - [ ] Define RTO/RPO, backup encryption, restore tests and deletion from backups.
 - [ ] Complete vendor/subprocessor, region, quota, cost and availability review.
 - [ ] Complete applicable Indian privacy-law review with qualified counsel and approve privacy notice/grievance process.
@@ -186,7 +186,8 @@ Source changes cannot create or approve external accounts or secrets. The reposi
 | 2026-12-05 | Production Pages deployment gated behind explicit manual approval; legacy root deploy command removed | main commits f85a48a and a57c990 | Authorized direct-main implementation
 | 2026-12-05 | Worker upstream timeouts and 204 response security headers with regression tests | main commits 657dba7, f973d79, 29f8bea, 8bd9b73, a7974b6 | Authorized direct-main implementation
 | 2026-12-05 | Staging Pages workflow, pinned Wrangler CLI and staging runbook | main commits 456fd9e, 75a3819, 9c721f8, 32a8748, f325017 | Authorized direct-main implementation
-| — | Implementation packages | Separate branches to be created | Required before merge |
+| 2026-12-05 | Worker request hardening: bearer-token size limit, JSON media type enforcement and Allow header; fixed regex after CI caught escaping error | main commits 814c759, a0685a8, 9f2f9da | Authorized direct-main implementation; backend CI passed on 9f2f9da |
+| 2026-12-05 | Draft GRC control matrix, IT audit evidence register, risk register and incident response plan added | main commits d2d8a2e, fa70f95, b742e24, feb2e85 | Authorized direct-main implementation; approvals/evidence remain open |
 | — | Staging deployment | Owner-gated | Required |
 | — | Production deployment | Owner-gated | Required |
 
@@ -195,8 +196,8 @@ Source changes cannot create or approve external accounts or secrets. The reposi
 The target is production, but the implementation path is staging-first. No deployment is authorized by this plan. Production deployment requires the manual workflow dispatch approval input and all release gates. Staging deployment and external resource changes remain owner-gated. The project remains a demo until applicable security, privacy, operational and release gates have objective evidence and explicit owner approval.
 
 
-## 5. Work package status update
+## 9. Work package status update
 
-- 5 December 2026: Worker API added 16 KiB bearer-token size limit, application/json enforcement for progress writes and Allow header for unsupported methods. Regression tests were added. An initial CI syntax failure identified an escaping error in the content-type regex; the regex was corrected in commit 9f2f9da. Re-run CI is pending.
-- 5 December 2026: Added draft GRC control matrix, IT audit evidence register, risk register and incident response plan. These are governance artifacts, not evidence of operating controls or compliance.
+- 5 December 2026: Worker API added a 16 KiB bearer-token size limit, application/json enforcement for progress writes and an Allow header for unsupported methods. Regression tests were added. CI initially caught an escaping error in the content-type regex; it was corrected in commit 9f2f9da. Backend Worker and database CI then passed in run 47479315760.
+- 5 December 2026: Added draft GRC control matrix, IT audit evidence register, risk register and incident response plan. These are governance artifacts, not evidence of operating controls or compliance. Owners, approvals, provider evidence and exercises remain outstanding.
 - 5 December 2026: Repository owner authorised direct commits to main. Staging/production deployment, external resources and real learner-data activation remain separately approval-gated.
