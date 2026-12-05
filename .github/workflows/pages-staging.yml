@@ -45,16 +45,6 @@ jobs:
         run: npm ci
         working-directory: current-v1.1.0/cyber-internship-app
 
-      - name: Record deployment failure details
-        if: failure()
-        run: |
-          {
-            echo "## Cloudflare Pages staging deployment failed"
-            echo
-            echo "Commit: $GITHUB_SHA"
-            echo "Inspect the failed step and preserve its logs before retrying. No production deployment is performed by this workflow."
-          } >> "$GITHUB_STEP_SUMMARY"
-
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
         working-directory: current-v1.1.0/cyber-internship-app
@@ -133,3 +123,12 @@ jobs:
             echo "Commit: $GITHUB_SHA"
           } >> "$GITHUB_STEP_SUMMARY"
         working-directory: current-v1.1.0/cyber-internship-app
+      - name: Record deployment failure details
+        if: failure()
+        run: |
+          {
+            echo "## Cloudflare Pages staging deployment failed"
+            echo
+            echo "Commit: $GITHUB_SHA"
+            echo "Inspect the failed step and preserve its logs before retrying. No production deployment is performed by this workflow."
+          } >> "$GITHUB_STEP_SUMMARY"
