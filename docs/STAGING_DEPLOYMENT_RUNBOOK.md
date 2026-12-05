@@ -13,7 +13,7 @@ Open [Repository environments](https://github.com/ShashankD210/DGTSCyberSecurity
 Recommended environment controls:
 
 - Restrict deployment branches to `main`.
-- Add required reviewers where the repository plan supports them.
+- For fully automatic staging, do not require manual reviewers on `staging`; branch-restrict it to `main`. Add reviewers only if you intentionally want a human approval gate before every staging deployment. Keep required reviewers on `production`.
 - Do not allow production secrets to be inherited or reused by staging.
 - Review environment access whenever a maintainer or deployment credential changes.
 
