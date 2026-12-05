@@ -105,7 +105,7 @@ The Worker workflow writes the staging Supabase anon key as a Worker secret for 
 - [ ] Workflow changes and the target `main` commit have been reviewed.
 - [ ] The reviewed change is merged to `main`; staging deployments then start automatically.
 - [ ] Manual retries are explicitly approved through the workflow dispatch input.
-- [ ] Pages and Worker runs are both successful for the same commit SHA before accepting staging.
+- [ ] The `Staging release acceptance` workflow succeeds for the same commit SHA.
 
 ## GitHub repository governance recommendations
 
@@ -153,7 +153,8 @@ If staging acceptance fails, stop further rollout, preserve the failed run and r
 - Both workflows retain `workflow_dispatch` for an explicitly approved manual retry. The approval input defaults to `false` and is required for manual dispatch.
 - Each workflow checks out `${{ github.sha }}` rather than a moving `main` ref, so the deployed source corresponds to the triggering commit.
 - Pages and Worker deployments have separate concurrency groups. Each workflow queues rather than cancelling an in-progress deployment of its own target.
+- `.github/workflows/staging-acceptance.yml` runs after a successful Worker staging run, waits for both Pages and Worker workflows for the same commit SHA, and then rechecks Pages routes/security headers plus Worker health/anonymous denial. Its success is the combined staging acceptance signal.
 - Each workflow writes a failure summary to the Actions run summary when a deployment step fails. Investigate the failed job and verify the target before retrying.
-- Pages and Worker are separate workflows and can execute concurrently. Treat staging as accepted only after both workflows for the same commit have succeeded and their respective smoke/acceptance checks pass.
+- Pages and Worker are separate workflows and can execute concurrently. Treat staging as accepted only when the combined `Staging release acceptance` workflow succeeds for the same commit SHA.
 - GitHub Actions does not send external Slack/email notifications from these workflows yet. Configure repository Actions notifications or add a separately authorized notification integration if operational alerting is required.
 - GitHub environment variables/secrets, environment reviewer rules, and repository rulesets must be configured in GitHub settings; workflow files cannot create those account-level settings.
