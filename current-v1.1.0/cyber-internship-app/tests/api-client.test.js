@@ -8,7 +8,7 @@ const source = fs.readFileSync(path.join(__dirname, '../assets/api-client.js'), 
 function makeClient(fetchImpl) {
   const window = {};
   const context = {
-    window, URL, TextEncoder, AbortController, setTimeout, clearTimeout,
+    window, URL, TextEncoder, TextDecoder, AbortController, setTimeout, clearTimeout,
     fetch: fetchImpl
   };
   vm.runInNewContext(source, context);
