@@ -95,6 +95,7 @@ jobs:
       - name: Verify staging routes and security headers
         env:
           DEPLOYMENT_URL: ${{ vars.STAGING_PAGES_URL }}
+          DEPLOYMENT_ENV: staging
         run: |
           test -n "$DEPLOYMENT_URL" || { echo "Missing STAGING_PAGES_URL environment variable"; exit 1; }
           node scripts/verify-pages-deployment.js
