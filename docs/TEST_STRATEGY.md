@@ -84,6 +84,12 @@ Use synthetic principals: anonymous; Learner A; Learner B; assigned mentor; unas
 
 Test both SQL role/JWT context and direct API access. Include cross-learner access, role self-escalation, forged user IDs, revoked mentor assignment, MFA assurance and audit integrity.
 
+### Additional Worker API boundary tests
+- Reject bearer tokens larger than 16 KiB before JWKS lookup.
+- Reject progress PUT requests without application/json media type (415).
+- Return an Allow header with the supported methods for 405 responses.
+- Verify no-store and baseline browser security headers on 204/OPTIONS responses.
+
 ## 6. CI/CD and supply-chain tests
 - Confirm workflow permissions are least privilege.
 - Confirm actions are pinned to full commit SHAs.
