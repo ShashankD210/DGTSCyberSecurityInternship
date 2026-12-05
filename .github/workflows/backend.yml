@@ -47,8 +47,8 @@ jobs:
         run: npm run check
       - name: Validate production and staging Wrangler configurations
         run: |
-          npx --yes wrangler@4 deploy --dry-run
-          npx --yes wrangler@4 deploy --dry-run --env staging
+          npx --yes wrangler@4.171.0 deploy --dry-run
+          npx --yes wrangler@4.171.0 deploy --dry-run --env staging
       - name: Worker unit and security tests
         run: npm test
       - name: Check migration security invariants
