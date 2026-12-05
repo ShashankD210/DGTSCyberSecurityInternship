@@ -27,7 +27,8 @@ test("rejects insecure, path-based and credential-bearing URLs", () => {
   for (const value of [
     "http://cyber-internship-api-staging.account-123.workers.dev",
     "https://cyber-internship-api-staging.account-123.workers.dev/v1",
-    "https://user:pass@cyber-internship-api-staging.account-123.workers.dev"
+    "https://user:pass@cyber-internship-api-staging.account-123.workers.dev",
+    "https://cyber-internship-api-staging.account-123.workers.dev:8443"
   ]) {
     assert.throws(() => assertStagingWorkerOrigin(value));
   }
