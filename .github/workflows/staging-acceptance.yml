@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   verify-both-deployments:
-    if: github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.conclusion == 'success'
+    if: github.event.workflow_run.head_branch == 'main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment:
@@ -28,7 +28,7 @@ jobs:
           ref: ${{ github.event.workflow_run.head_sha }}
           persist-credentials: false
 
-      - name: Wait for Pages and Worker deployments for this commit
+      - name: Wait for Pages and Worker deployments for this commit (including failed runs)
         env:
           GH_TOKEN: ${{ github.token }}
           TARGET_SHA: ${{ github.event.workflow_run.head_sha }}
@@ -55,7 +55,7 @@ jobs:
               if [[ "$pages_status" == "completed" && "$worker_status" == "completed" ]]; then
                 printf 'Pages run: %s\nWorker run: %s\n' "$pages_result" "$worker_result"
                 if [[ "$pages_conclusion" != "success" || "$worker_conclusion" != "success" ]]; then
-                  echo "Both staging deployments must succeed for the same commit."
+                  echo "Both staging deployments must succeed for the same commit. A failed deployment is reported here so the release has one explicit acceptance result."
                   exit 1
                 fi
                 exit 0
