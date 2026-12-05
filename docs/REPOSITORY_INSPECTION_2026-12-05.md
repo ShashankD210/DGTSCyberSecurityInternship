@@ -122,3 +122,13 @@ The repository owner subsequently authorized direct commits to `main`. The follo
 - Updated the README and implementation plan to reflect the new release controls.
 
 These changes have been pushed to main, but the latest GitHub Actions runs were still in progress at the time this update was authored. No staging or production deployment was executed. External Cloudflare/Supabase resources and GitHub environment secrets/reviewers remain owner-provisioned.
+
+
+## Follow-up implementation evidence — 5 December 2026
+
+- Worker request validation was strengthened with a 16 KiB bearer-token size limit, application/json enforcement for progress writes and an Allow header on 405 responses.
+- Regression tests cover oversized tokens (including rejection before JWKS lookup), non-JSON progress writes and supported-method response headers.
+- An initial Worker CI run caught a malformed regular-expression escape; the source was corrected in commit 9f2f9da61cc423aee5f369e5e292c9b2d82a2c9f.
+- Backend workflow run 47479315760 passed for that corrected Worker commit: Worker syntax, Wrangler configuration, unit/security tests, migration security checks and the disposable PostgreSQL RLS matrix all passed.
+- Draft GRC control matrix, IT audit evidence register, risk register and incident response plan were added under docs/. They do not constitute independent assurance or proof of compliance.
+- The Pages validation run 47478713497 passed on commit ddadd1a87d8f2122a26dc95f1615eb73d4c4c2d6. Validation for subsequent documentation-only commits remains separate and must be checked; no staging or production deployment was executed.
