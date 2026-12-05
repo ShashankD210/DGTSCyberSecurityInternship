@@ -97,6 +97,14 @@ async function readResponseTextLimited(response, maxBytes) {
   return new TextDecoder().decode(bytes);
 }
 
+async function parseUpstreamJson(response) {
+  try {
+    return JSON.parse(await readResponseTextLimited(response, 128 * 1024));
+  } catch {
+    return null;
+  }
+}
+
 async function loadJwks(url, force = false) {
   const cached = jwksCache.get(url);
   if (!force && cached && cached.expiresAt > Date.now()) return cached.keys;
@@ -313,8 +321,9 @@ async function handleAuthed(request, env, cors) {
     const response = await supabaseRequest(env, token,
       "profiles?select=id,display_name,created_at&id=eq." + encodeURIComponent(claims.sub) + "&limit=1");
     if (!response.ok) return json({ error: "upstream_request_failed" }, response.status === 401 ? 401 : 502, cors);
-    const rows = await response.json();
-    if (!Array.isArray(rows) || !rows[0]) return json({ error: "profile_not_found" }, 404, cors);
+    const rows = await parseUpstreamJson(response);
+    if (!Array.isArray(rows)) return json({ error: "upstream_request_failed" }, 502, cors);
+    if (!rows[0]) return json({ error: "profile_not_found" }, 404, cors);
     return json({ profile: rows[0] }, 200, cors);
   }
 
@@ -322,9 +331,10 @@ async function handleAuthed(request, env, cors) {
     const response = await supabaseRequest(env, token,
       "learner_progress?select=progress,updated_at&user_id=eq." + encodeURIComponent(claims.sub) + "&limit=1");
     if (!response.ok) return json({ error: "upstream_request_failed" }, response.status === 401 ? 401 : 502, cors);
-    const rows = await response.json();
-    return json({ progress: Array.isArray(rows) && rows[0] ? rows[0].progress : null,
-      updated_at: Array.isArray(rows) && rows[0] ? rows[0].updated_at : null }, 200, cors);
+    const rows = await parseUpstreamJson(response);
+    if (!Array.isArray(rows)) return json({ error: "upstream_request_failed" }, 502, cors);
+    return json({ progress: rows[0] ? rows[0].progress : null,
+      updated_at: rows[0] ? rows[0].updated_at : null }, 200, cors);
   }
 
   if (url.pathname === "/v1/progress" && request.method === "PUT") {
@@ -353,8 +363,9 @@ async function handleAuthed(request, env, cors) {
       body: JSON.stringify({ user_id: claims.sub, progress: body.progress })
     });
     if (!response.ok) return json({ error: "upstream_request_failed" }, response.status === 401 ? 401 : 502, cors);
-    const rows = await response.json();
-    return json({ saved: true, updated_at: Array.isArray(rows) && rows[0] ? rows[0].updated_at : null }, 200, cors);
+    const rows = await parseUpstreamJson(response);
+    if (!Array.isArray(rows)) return json({ error: "upstream_request_failed" }, 502, cors);
+    return json({ saved: true, updated_at: rows[0] ? rows[0].updated_at : null }, 200, cors);
   }
 
   if (url.pathname === "/v1/progress" && request.method === "DELETE") {
