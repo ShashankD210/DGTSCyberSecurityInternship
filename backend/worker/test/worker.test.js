@@ -202,6 +202,7 @@ test("progress deletion is scoped to the verified user id", async () => {
 test("unknown methods are rejected and unknown routes remain unavailable", async () => {
   const response = await worker.fetch(request("/v1/profile", "POST"), env);
   assert.equal(response.status, 405);
+  assert.equal(response.headers.get("allow"), "GET, PUT, DELETE, OPTIONS");
   const unknown = await worker.fetch(request("/v1/admin"), env);
   assert.equal(unknown.status, 404);
 });
@@ -369,3 +370,33 @@ test("bounds JWKS key retrieval with an abort timeout", async () => {
     globalThis.fetch = activeFetch;
   }
 });
+
+test("rejects bearer tokens larger than the configured header budget before JWKS access", async () => {
+  const activeFetch = globalThis.fetch;
+  let jwksCalls = 0;
+  globalThis.fetch = async (url, init = {}) => {
+    if (String(url) === issuer + "/.well-known/jwks.json") jwksCalls += 1;
+    return activeFetch(url, init);
+  };
+  try {
+    const oversized = "Bearer " + "a".repeat(16 * 1024 + 1);
+    const response = await worker.fetch(request("/v1/profile", "GET", oversized), env);
+    assert.equal(response.status, 401);
+    assert.deepEqual(await response.json(), { error: "unauthorized" });
+    assert.equal(jwksCalls, 0);
+  } finally {
+    globalThis.fetch = activeFetch;
+  }
+});
+
+test("requires application/json for progress writes", async () => {
+  const pending = new Request("https://api.example.test/v1/progress", {
+    method: "PUT",
+    headers: { Origin: origin, Authorization: "Bearer " + signedToken, "Content-Type": "text/plain" },
+    body: JSON.stringify({ progress: { schema_version: 1, data: {} } })
+  });
+  const response = await worker.fetch(pending, env);
+  assert.equal(response.status, 415);
+  assert.deepEqual(await response.json(), { error: "unsupported_media_type" });
+});
+
