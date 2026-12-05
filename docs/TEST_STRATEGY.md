@@ -162,3 +162,8 @@ Test both SQL role/JWT context and direct API access. Include cross-learner acce
 - Not applicable: explain why it does not apply.
 
 Never label a blocked, skipped or not-run test as passed. Never describe CI success as proof of production deployment or compliance certification.
+
+
+## Implemented Worker regression coverage — 5 December 2026
+
+The Worker suite currently contains 49 passing Node tests in backend workflow run 47480049853 (commit dd1af1933621933ff1391c1fb30b357a99cb5974). In addition to JWT, CORS, ownership, rate-limit and payload validation, tests cover bounded JWKS response bodies and key counts, JWK signature-use/key-operation validation, JWKS and Supabase redirect rejection, upstream timeout signals, malformed/oversized Supabase JSON responses and sanitized gateway errors. This is CI unit-test evidence; live provider behavior remains a staging acceptance test.
