@@ -6,7 +6,9 @@ This workflow deploys the API Worker to the isolated `staging` environment only.
 
 Workflow: [Worker staging deployment](../.github/workflows/worker-staging.yml)
 
-The staging API URL is deliberately restricted to the dedicated `cyber-internship-api-staging.<account-subdomain>.workers.dev` hostname. The workflow and both smoke/acceptance scripts reject production Worker hostnames and arbitrary HTTPS hosts before making requests. A future custom staging domain must be added through a reviewed explicit allowlist change; do not weaken this check to accept arbitrary origins.\n\nThe staging database baseline is applied separately through [the staging database migration workflow](../.github/workflows/staging-database-migration.yml), which requires the exact confirmation string `APPLY_STAGING_BASELINE`. Review the migration and target project before authorizing it.
+The staging API URL is deliberately restricted to the dedicated `cyber-internship-api-staging.<account-subdomain>.workers.dev` hostname. The workflow and both smoke/acceptance scripts reject production Worker hostnames and arbitrary HTTPS hosts before making requests. A future custom staging domain must be added through a reviewed explicit allowlist change; do not weaken this check to accept arbitrary origins.
+
+The staging database baseline is applied separately through [the staging database migration workflow](../.github/workflows/staging-database-migration.yml), which requires the exact confirmation string `APPLY_STAGING_BASELINE`. Review the migration and target project before authorizing it.
 
 ## Required GitHub Actions environment
 
