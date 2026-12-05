@@ -1,5 +1,6 @@
 import process from "node:process";
 import { appendFile } from "node:fs/promises";
+import { assertStagingWorkerOrigin } from "./staging-origin.js";
 
 const required = [
   "STAGING_API_URL", "STAGING_SUPABASE_URL", "STAGING_SUPABASE_ANON_KEY",
@@ -24,7 +25,7 @@ function httpsOrigin(value, name) {
   return parsed.origin;
 }
 
-const api = httpsOrigin(process.env.STAGING_API_URL, "STAGING_API_URL");
+const api = assertStagingWorkerOrigin(process.env.STAGING_API_URL || "");
 const supabase = httpsOrigin(process.env.STAGING_SUPABASE_URL, "STAGING_SUPABASE_URL");
 const anonKey = process.env.STAGING_SUPABASE_ANON_KEY;
 
