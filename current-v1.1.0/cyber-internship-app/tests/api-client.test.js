@@ -83,3 +83,24 @@ test('disable removes the active auth integration', async () => {
   assert.equal(api.isConfigured(), false);
   await assert.rejects(api.getProfile(), /not configured/);
 });
+
+
+test('API client streams and rejects oversized response bodies', async () => {
+  const api = makeClient(async () => new Response('x'.repeat(128 * 1024 + 1), {
+    status: 200, headers: { 'content-type': 'application/json' }
+  }));
+  api.configure({ baseUrl: 'https://api.example.test', getAccessToken: async () => 'token' });
+  await assert.rejects(api.getProfile(), /exceeded the allowed size/);
+});
+
+test('API client rejects malformed JSON without exposing response contents', async () => {
+  const api = makeClient(async () => new Response('provider-secret-detail', {
+    status: 200, headers: { 'content-type': 'application/json' }
+  }));
+  api.configure({ baseUrl: 'https://api.example.test', getAccessToken: async () => 'token' });
+  await assert.rejects(api.getProfile(), (error) => {
+    assert.match(error.message, /invalid response/);
+    assert.equal(error.message.includes('provider-secret-detail'), false);
+    return true;
+  });
+});
