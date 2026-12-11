@@ -71,7 +71,7 @@ jobs:
           node -e "const fs=require('node:fs'); const sbom=JSON.parse(fs.readFileSync(process.argv[1],'utf8')); if(sbom.bomFormat!=='CycloneDX'||!sbom.components) process.exit(1)" "$RUNNER_TEMP/application-sbom.cdx.json"
 
       - name: Upload CycloneDX SBOM
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: application-sbom-${{ github.sha }}
           path: ${{ runner.temp }}/application-sbom.cdx.json
